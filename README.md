@@ -7,7 +7,7 @@ Alamat: https://marcus-spko.github.io/games/
 |---|---|
 | The Undercover Samurai (3–8 pemain) | Prototipe v0.1.0 |
 | Pasien Nol (5–8 pemain, tema Medis & Desa Samurai) | Prototipe v0.1.0 |
-| Kartu Kilat | Rencana |
+| Kartu Kilat (1–8 pemain, bot, main solo offline, Mode Tim) | Prototipe v0.1.0 |
 | Tembak Kapal | Rencana |
 | Catur Berempat | Rencana |
 
@@ -17,17 +17,18 @@ Alamat: https://marcus-spko.github.io/games/
 |---|---|
 | `index.html` | Beranda kumpulan game |
 | `undercover/` | The Undercover Samurai: `engine.js` (aturan), `words.js` (bank kata), `app.js` (tampilan + sambungan) |
+| `kartu-kilat/` | Kartu Kilat: `engine.js` (aturan + bot), `app.js` (online + solo) |
 | `pasien-nol/` | Pasien Nol: `engine.js` (aturan infeksi + inkubasi), `app.js` (tampilan + sambungan) |
 | `js/db.js` | Sambungan Firebase (proyek `mw-games-d6e16`) + database tiruan untuk uji (`?mock=1`) |
 | `js/firebase-*.js` | Firebase JS SDK 13.5.0 (Apache-2.0), disalin dari paket npm resmi |
 | `js/qrcode.mjs` | qrcode-generator 2.0.4 (MIT, Kazuhiko Arase) |
 | `database.rules.json` | Aturan keamanan Realtime Database (ditempel ke konsol Firebase → Realtime Database → Rules) |
 | `sw.js`, `manifest.webmanifest` | Bisa dipasang di layar utama HP; hanya berlaku di folder `/games/` |
-| `tests/` | Uji otomatis aturan game: `node --test tests/engine.test.mjs tests/pasien-nol.test.mjs` |
+| `tests/` | Uji otomatis aturan game: `node --test tests/engine.test.mjs tests/pasien-nol.test.mjs tests/kartu-kilat.test.mjs` |
 
 ## Catatan
 
 - Bank kata Undercover 347 pasangan; sengaja tidak diperiksa dr. Marcus agar tetap bisa ikut main.
-- Room setiap game ditandai `meta.game` (`uc` / `pn`); kode room satu game ditolak di game lain.
+- Room setiap game ditandai `meta.game` (`uc` / `pn` / `kk`); kode room satu game ditolak di game lain.
 - Semua data penyimpanan lokal memakai awalan `mwg_` agar tidak bertabrakan dengan SakuSKO/Guardians (satu alamat `marcus-spko.github.io`).
 - Mode uji tanpa internet: tambahkan `?mock=1` di alamat (data hanya tersimpan di browser itu).

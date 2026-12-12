@@ -1,9 +1,10 @@
 // Service worker MW Games: utamakan versi terbaru dari internet, simpan salinan untuk dibuka saat sinyal lemah.
 // Hanya berlaku di folder /games/ (tidak mengganggu SakuSKO atau Guardians).
-const CACHE = 'mwg-v0.3.0';
+const CACHE = 'mwg-v0.4.0';
 const CORE = ['./', './index.html', './css/app.css', './manifest.webmanifest', './icons/icon-192.png',
   './undercover/', './undercover/index.html', './undercover/app.js', './undercover/engine.js', './undercover/words.js',
   './pasien-nol/', './pasien-nol/index.html', './pasien-nol/app.js', './pasien-nol/engine.js',
+  './kartu-kilat/', './kartu-kilat/index.html', './kartu-kilat/app.js', './kartu-kilat/engine.js',
   './js/db.js', './js/qrcode.mjs', './js/firebase-app.js', './js/firebase-auth.js', './js/firebase-database.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
