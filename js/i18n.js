@@ -15,3 +15,5 @@ export function makeT(dict) {
 }
 export function langButton() { return `<button class="btn sm ghost langbtn" data-a="lang" aria-label="Language">${getLang() === 'id' ? 'EN' : 'ID'}</button>`; }
 document.documentElement.lang = getLang();
+// teks sebaris: L('teks Indonesia', 'English text')
+export const L = (id, en) => (getLang() === 'en' ? en : id);

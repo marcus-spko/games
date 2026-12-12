@@ -2,6 +2,11 @@
 // Pola sama dengan Kartu Kilat: HP host menjalankan mesin (hostonly.state), publik di game.pub, armada pribadi di secret/{uid}.
 
 import { TS, MOCK } from '../js/db.js';
+import { getLang, setLang, L, langButton } from '../js/i18n.js';
+import { makeTranslator } from '../js/tr.js';
+import { EXACT, PATTERNS } from './en.js';
+const TR = makeTranslator(EXACT, PATTERNS);
+const confirmT = (m) => confirm(TR.tr(m));
 import * as T from './engine.js';
 import qrcode from '../js/qrcode.mjs';
 
@@ -35,7 +40,7 @@ const now = () => (db ? db.now() : Date.now());
 const online = (p) => p && p.seen && now() - p.seen < 40000;
 const hostStale = () => S.meta && S.meta.hostSeen && now() - S.meta.hostSeen > HOST_STALE_MS;
 const isBot = (id) => typeof id === 'string' && id.startsWith('bot');
-function toast(m, ms = 2600) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+function toast(m, ms = 2600) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = TR.tr(m); document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
 function lobbyPlayers() { return Object.entries(S.players || {}).map(([uid, p]) => ({ uid, ...p })).sort((a, b) => (a.joined || 0) - (b.joined || 0)); }
 const humanList = () => lobbyPlayers().filter(p => !(S.meta?.bandar && p.uid === S.meta.host));
 function code(len = 4) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: len }, () => A[Math.floor(Math.random() * A.length)]).join(''); }
@@ -99,7 +104,7 @@ function leaveListeners() {
   roomUnsubs.forEach(u => u()); roomUnsubs = []; hostUnsubs.forEach(u => u()); hostUnsubs = []; if (groupUnsub) { groupUnsub(); groupUnsub = null; }
   Object.assign(S, { code: null, meta: null, settings: null, game: null, players: null, secret: null, hostonly: null, acts: null, group: null, _hostListening: false, _groupId: null, _seenSelf: false, place: null });
 }
-async function leaveRoom() { if (!confirm('Keluar dari room?')) return; try { if (g().status === 'lobby' && S.players?.[me]) await db.remove(R(`players/${me}`)); } catch {} LS.del('tk_room'); leaveListeners(); render(); }
+async function leaveRoom() { if (!confirmT('Keluar dari room?')) return; try { if (g().status === 'lobby' && S.players?.[me]) await db.remove(R(`players/${me}`)); } catch {} LS.del('tk_room'); leaveListeners(); render(); }
 function onState() {
   if (isHost() && !S._hostListening) { S._hostListening = true; hostUnsubs.push(db.listen(R('hostonly'), v => { S.hostonly = v; onState(); })); hostUnsubs.push(db.listen(R('acts'), v => { S.acts = v; onState(); })); }
   else if (!isHost() && S._hostListening) { S._hostListening = false; hostUnsubs.forEach(u => u()); hostUnsubs = []; S.hostonly = null; S.acts = null; }
@@ -211,7 +216,7 @@ async function direct() {
 async function hostAction(a) {
   if (a === 'again') return startGame(false);
   if (a === 'lobby') return db.update(R('game'), { status: 'lobby' });
-  if (a === 'end' && confirm('Akhiri game ini tanpa pemenang?')) return db.update(R('game'), { status: 'lobby' });
+  if (a === 'end' && confirmT('Akhiri game ini tanpa pemenang?')) return db.update(R('game'), { status: 'lobby' });
 }
 async function takeOver() { try { await db.update(R('meta'), { host: me, hostSeen: TS }); toast('Kamu sekarang host.'); } catch (e) { toast('Belum bisa mengambil alih: ' + (e.code || e.message)); } }
 
@@ -278,21 +283,26 @@ function render() {
   else if (!S.code) html = viewHome();
   else if (!S.meta || !S.game) html = '<div class="wrap"><p class="muted center" style="margin-top:40vh">Memuat room…</p></div>';
   else html = viewRoom();
-  app.innerHTML = html;
+  app.innerHTML = html; TR.apply(app);
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); } }
   updateTimers();
 }
 function topBar() {
-  return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Semua game</a><span class="brand">🚢 Tembak Kapal</span>
-    <span class="right">${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : S.solo ? '<button class="btn sm ghost" data-a="soloquit">Selesai</button>' : ''}</span></div>`;
+  return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Game</a><span class="brand">🚢 Tembak Kapal</span>
+    <span class="right">${langButton()}${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : S.solo ? '<button class="btn sm ghost" data-a="soloquit">Selesai</button>' : ''}</span></div>`;
 }
 function rulesCard() {
-  return `<details class="card"><summary><b>Cara main singkat</b></summary><div class="small" style="margin-top:8px">
+  return `<details class="card"><summary><b>${L('Cara main singkat', 'Quick rules')}</b></summary><div class="small" style="margin-top:8px" data-notr>${L(`
     <p>1. Susun armadamu di papan rahasia (kapal lurus, tidak boleh bersentuhan termasuk menyerong).</p>
     <p>2. Tembak petak di papan lawan: · meleset, 🔥 kena, ☠️ tenggelam. Armada terakhir yang tersisa menang.</p>
     <p>3. <b>2 pemain:</b> bergiliran. <b>3–4 pemain:</b> Serentak, semua memilih tembakan lalu dibuka bersamaan.</p>
     <p>4. <b>Mode Seru:</b> 📡 Radar (jumlah petak kapal di area 3×3), 💣 Bom Silang (5 petak), 🚀 Torpedo (sepanjang baris sampai kapal pertama), masing-masing sekali per game; 💥 ranjau tersembunyi: penembaknya kehilangan tembakan berikutnya dan satu petak kapalnya terbongkar.</p>
-    <p>5. Poin: kena +1, tenggelam + ukuran kapal, menang +10.</p></div></details>`;
+    <p>5. Poin: kena +1, tenggelam + ukuran kapal, menang +10.</p>`, `
+    <p>1. Place your fleet on your secret board (ships are straight and may not touch, not even diagonally).</p>
+    <p>2. Fire at squares on a rival's board: · miss, 🔥 hit, ☠️ sunk. The last fleet afloat wins.</p>
+    <p>3. <b>2 players:</b> take turns. <b>3–4 players:</b> Simultaneous: everyone picks a shot, then all shots are revealed together.</p>
+    <p>4. <b>Wild mode:</b> 📡 Radar (counts ship squares in a 3×3 area), 💣 Cross Bomb (5 squares), 🚀 Torpedo (runs along a row until the first ship), each once per game; 💥 hidden mine: whoever hits it loses their next shot and one square of their own fleet is revealed.</p>
+    <p>5. Points: hit +1, sink + ship size, win +10.</p>`)}</div></details>`;
 }
 function viewHome() {
   const name = LS.get('name') || ''; const grp = LS.get('uc_group'); const c = S.soloCfg; const ok = !!db;
@@ -368,7 +378,7 @@ function gridHtml(n, cellFn, small = false) {
   return h + '</div>';
 }
 function viewGame(v) {
-  const nm = (id) => (v.names[id] || id) + (id === v.me ? ' (kamu)' : '');
+  const nm = (id) => TR.tr(v.names[id] || id) + (id === v.me ? L(' (kamu)', ' (you)') : '');
   if (v.status === 'place') return viewPlace(v, nm);
   if (v.status === 'over') return viewOver(v, nm);
   return viewBattle(v, nm);
@@ -414,14 +424,15 @@ function placeTap(i) {
 }
 // ----- pertempuran -----
 function logText(e, nm) {
-  if (e.skipped) return `⏭️ ${esc(nm(e.skipped))} kehilangan tembakan (kena ranjau).`;
-  const by = e.by.map(nm).map(esc).join(' & '); const w = e.kind !== 'shot' ? ` (${T.WEAPONS[e.kind]})` : '';
-  if (e.kind === 'radar') return `📡 ${by} memindai papan ${esc(nm(e.target))}.`;
+  if (e.skipped) return L(`⏭️ ${esc(nm(e.skipped))} kehilangan tembakan (kena ranjau).`, `⏭️ ${esc(nm(e.skipped))} loses a shot (hit a mine).`);
+  const by = e.by.map(nm).map(esc).join(' & '); const W = { shot: L('Tembak', 'Shot'), radar: 'Radar', bomb: L('Bom Silang', 'Cross Bomb'), torp: 'Torpedo' };
+  const w = e.kind !== 'shot' ? ` (${W[e.kind]})` : '';
+  if (e.kind === 'radar') return L(`📡 ${by} memindai papan ${esc(nm(e.target))}.`, `📡 ${by} scanned ${esc(nm(e.target))}'s board.`);
   let t = `${by} → ${esc(nm(e.target))}${w}: `;
-  t += e.hits ? `🔥 ${e.hits} kena` : '💧 meleset';
-  if (e.sunk?.length) t += `, ☠️ menenggelamkan ${e.sunk.map(z => `kapal ${z} petak`).join(' & ')}`;
-  if (e.mine) t += ', 💥 kena ranjau!';
-  if (e.out) t += ` · armada ${esc(nm(e.target))} habis!`;
+  t += e.hits ? L(`🔥 ${e.hits} kena`, `🔥 ${e.hits} hit${e.hits > 1 ? 's' : ''}`) : L('💧 meleset', '💧 miss');
+  if (e.sunk?.length) t += L(`, ☠️ menenggelamkan ${e.sunk.map(z => `kapal ${z} petak`).join(' & ')}`, `, ☠️ sank ${e.sunk.map(z => `a ${z}-square ship`).join(' & ')}`);
+  if (e.mine) t += L(', 💥 kena ranjau!', ', 💥 hit a mine!');
+  if (e.out) t += L(` · armada ${esc(nm(e.target))} habis!`, ` · ${esc(nm(e.target))}'s fleet is gone!`);
   return t;
 }
 function viewBattle(v, nm) {
@@ -447,7 +458,7 @@ function viewBattle(v, nm) {
   const mine = v.board ? gridHtml(n, i => { const m = (p.shots[v.me] || {})[i]; const ship = v.board.ships.some(s => s.cells.includes(i)); return [(ship ? 'ship ' : '') + (m ? MARKCLS[m] : ''), m ? MARK[m] : (v.board.mine === i ? '💥' : ''), '']; }, true) : '';
   const partner = v.partner ? gridHtml(n, i => { const pid = p.players.find(x => x !== v.me && p.teams && p.teams[x] === p.teams[v.me]); const m = (p.shots[pid] || {})[i]; const ship = v.partner.ships.some(s => s.cells.includes(i)); return [(ship ? 'ship ' : '') + (m ? MARKCLS[m] : ''), m ? MARK[m] : '', '']; }, true) : '';
   const radar = (v.radar || []).map(r => `<li class="small">📡 ${esc(nm(r.target))}, area sekitar ${coord(r.cell, n)}: <b>${r.count}</b> petak kapal</li>`).join('');
-  const log = (p.log || []).map(e => `<li class="small">${logText(e, nm)}</li>`).join('');
+  const log = (p.log || []).map(e => `<li class="small" data-notr>${logText(e, nm)}</li>`).join('');
   return `${header}${chips}
     <div class="card" style="margin-top:10px"><div class="row"><b class="grow">${status}</b></div></div>
     ${log ? `<div class="card"><h3>📢 Laporan ${o.firing === 'turn' ? 'tembakan terakhir' : 'ronde ' + (p.round - 1)}</h3><ul class="list">${log}</ul></div>` : ''}
@@ -476,7 +487,7 @@ function hostBar() {
 }
 function updateTimers() {
   document.querySelectorAll('[data-endspill]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.endspill - now()) / 1000)); el.textContent = '⏱ ' + left; });
-  document.querySelectorAll('[data-ends]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.ends - now()) / 1000)); el.textContent = left > 0 ? left : 'Waktu habis'; });
+  document.querySelectorAll('[data-ends]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.ends - now()) / 1000)); el.textContent = left > 0 ? left : TR.tr('Waktu habis'); });
 }
 
 // ---------- interaksi ----------
@@ -484,6 +495,7 @@ async function saveSettings(patch) { const st = { ...(S.settings || DEFAULT_SETT
 app.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return; const a = el.dataset.a, v = el.dataset.v;
   switch (a) {
+    case 'lang': setLang(getLang() === 'id' ? 'en' : 'id'); render(); break;
     case 'tab': S.homeTab = S.homeTab === v ? null : v; render(); break;
     case 'gcreate': await createGroup(document.getElementById('gname').value); break;
     case 'gjoin': await joinGroup(document.getElementById('gcode').value); break;
@@ -495,7 +507,7 @@ app.addEventListener('click', async (ev) => {
     case 'board': S.showBoard = !S.showBoard; render(); break;
     case 'reveal': S.showReveal = !S.showReveal; render(); break;
     case 'share': { const url = joinUrl(); try { if (navigator.share) await navigator.share({ title: 'Tembak Kapal', text: `Gabung room ${S.code}`, url }); else { await navigator.clipboard.writeText(url); toast('Link disalin.'); } } catch {} break; }
-    case 'kick': if (confirm('Keluarkan pemain ini?')) await db.remove(R(`players/${v}`)); break;
+    case 'kick': if (confirmT('Keluarkan pemain ini?')) await db.remove(R(`players/${v}`)); break;
     case 'mode': await saveSettings({ mode: v }); break;
     case 'firing': await saveSettings({ firing: v }); break;
     case 'blevel': await saveSettings({ botLevel: v }); break;
@@ -519,7 +531,7 @@ app.addEventListener('click', async (ev) => {
     case 'smode': S.soloCfg.mode = v; render(); break;
     case 'slevel': S.soloCfg.level = v; render(); break;
     case 'solo': case 'soloagain': soloStart(); break;
-    case 'soloquit': if (S.solo && S.solo.state.phase !== 'over' && !confirm('Akhiri main solo?')) return; S.solo = null; S.place = null; render(); break;
+    case 'soloquit': if (S.solo && S.solo.state.phase !== 'over' && !confirmT('Akhiri main solo?')) return; S.solo = null; S.place = null; render(); break;
   }
 });
 app.addEventListener('change', async (ev) => {

@@ -1,12 +1,12 @@
 // Service worker MW Games: utamakan versi terbaru dari internet, simpan salinan untuk dibuka saat sinyal lemah.
 // Hanya berlaku di folder /games/ (tidak mengganggu SakuSKO atau Guardians).
-const CACHE = 'mwg-v0.6.0';
+const CACHE = 'mwg-v0.7.0';
 const CORE = ['./', './index.html', './css/app.css', './manifest.webmanifest', './icons/icon-192.png',
   './undercover/', './undercover/index.html', './undercover/app.js', './undercover/engine.js', './undercover/words.js',
   './pasien-nol/', './pasien-nol/index.html', './pasien-nol/app.js', './pasien-nol/engine.js',
   './kartu-kilat/', './kartu-kilat/index.html', './kartu-kilat/app.js', './kartu-kilat/engine.js',
   './tembak-kapal/', './tembak-kapal/index.html', './tembak-kapal/app.js', './tembak-kapal/engine.js',
-  './catur-berempat/', './catur-berempat/index.html', './catur-berempat/app.js', './catur-berempat/engine.js', './js/i18n.js',
+  './catur-berempat/', './catur-berempat/index.html', './catur-berempat/app.js', './catur-berempat/engine.js', './js/i18n.js', './js/tr.js', './js/tr-common.js', './undercover/en.js', './undercover/words-en.js', './pasien-nol/en.js', './kartu-kilat/en.js', './tembak-kapal/en.js',
   './js/db.js', './js/qrcode.mjs', './js/firebase-app.js', './js/firebase-auth.js', './js/firebase-database.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

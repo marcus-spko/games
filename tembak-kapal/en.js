@@ -1,0 +1,41 @@
+// Kamus ID → EN khusus Tembak Kapal (kamus bersama ada di js/tr-common.js).
+const SHIPS = { 'Kapal Induk': 'Carrier', 'Kapal Perang': 'Battleship', 'Kapal Selam': 'Submarine', 'Kapal Patroli': 'Patrol Boat', 'Sekoci': 'Dinghy' };
+const MODES = { Keluarga: 'Family', Biasa: 'Normal', Seru: 'Wild' };
+export const EXACT = {
+  '🚢 Tembak Kapal': '🚢 Sink the Fleet', 'Tembak Kapal': 'Sink the Fleet', ...MODES,
+  'Susun armada rahasia di HP-mu, tenggelamkan armada lawan! 2–4 pemain, bisa ditemani bot, atau main solo tanpa internet.': 'Hide your fleet on your phone and sink your rivals! 2–4 players, add bots, or play solo offline.',
+  'HP ini hanya menjadi layar laporan, tidak ikut main.': 'This device only shows the battle report; it does not play.',
+  'Papan 6×6, 3 kapal.': '6×6 board, 3 ships.', 'Papan 8×8, 5 kapal.': '8×8 board, 5 ships.', 'Papan 8×8, 5 kapal + Radar, Bom Silang, Torpedo, dan ranjau.': '8×8 board, 5 ships + Radar, Cross Bomb, Torpedo and mines.',
+  'Cara menembak': 'Firing', 'Otomatis': 'Auto', 'Giliran': 'Turns', 'Serentak': 'Simultaneous', 'Sekarang:': 'Now:', '(2 pemain Giliran, 3–4 Serentak)': '(2 players Turns, 3–4 Simultaneous)',
+  'Mode Tim 2 lawan 2': 'Teams mode 2 vs 2', 'Tepat 4 pemain (termasuk bot); rekan saling melihat armada.': 'Exactly 4 players (bots included); partners see each other’s fleets.',
+  'Waktu per tembakan (dtk)': 'Time per shot (sec)', '· Tim': '· Teams', 'Tim: tepat 4': 'Teams: exactly 4',
+  'Belum ada game Tembak Kapal tercatat di grup ini.': 'No Sink the Fleet games recorded in this group yet.', 'Peringkat Tembak Kapal': 'Sink the Fleet rankings',
+  'Pemain sedang menyusun armada': 'Players are placing their fleets', '✅ Armadamu siap': '✅ Your fleet is ready', '⚓ Susun armadamu': '⚓ Place your fleet',
+  'Ketuk petak kosong untuk menaruh ranjau 💥.': 'Tap an empty square to place your mine 💥.',
+  'Pilih kapal, lalu ketuk petak awal (kapal memanjang ke kanan/bawah). Ketuk kapal yang sudah ditaruh untuk mengangkatnya.': 'Pick a ship, then tap its first square (it extends right/down). Tap a placed ship to pick it up.',
+  '💥 Ranjau': '💥 Mine', '✓ 💥 Ranjau': '✓ 💥 Mine', '↕ Tegak': '↕ Vertical', '↔ Datar': '↔ Horizontal', '🎲 Acak': '🎲 Random', 'Kosongkan': 'Clear', 'Siap!': 'Ready!',
+  'Ranjau harus di petak kosong.': 'The mine must go on an empty square.', 'Kapal keluar papan. Coba putar arah atau geser.': 'The ship goes off the board. Rotate it or move it.',
+  'Kapal tidak boleh bersentuhan dengan kapal lain.': 'Ships may not touch each other.',
+  'Kamu menonton (Bandar).': 'You are watching (host screen).', 'Armadamu sudah tenggelam. Kamu menonton.': 'Your fleet has sunk. You are watching.',
+  '🎯 Giliranmu menembak!': '🎯 Your turn to fire!', '⏭️ Kamu kehilangan tembakan ronde ini (ranjau).': '⏭️ You lose your shot this round (mine).', '🎯 Pilih tembakanmu ronde ini!': '🎯 Pick your shot for this round!',
+  '🎯 Tembak': '🎯 Shot', '📡 Radar': '📡 Radar', '💣 Bom': '💣 Bomb', '🚀 Torpedo': '🚀 Torpedo', '💣 Bom ✓': '💣 Bomb ✓', '📡 Radar ✓': '📡 Radar ✓', '🚀 Torpedo ✓': '🚀 Torpedo ✓',
+  'Ketuk petak di papan lawan.': "Tap a square on a rival's board.", 'Ketuk nama lawan di atas untuk ganti papan.': "Tap a rival's name above to switch boards.",
+  '💥 Tembak!': '💥 Fire!', 'Hasil radarku': 'My radar results', 'Armadaku': 'My fleet', 'Armada rekanku': "My partner's fleet", '📢 Laporan tembakan terakhir': '📢 Last shot report',
+  '🤝 Seri! Armada terakhir tenggelam bersamaan': '🤝 Draw! The last fleets sank at the same time', 'Lihat semua armada': 'Show all fleets', 'Akhiri main solo?': 'End the solo game?',
+  'petak kapal': 'ship squares', 'Armada belum disusun.': 'Fleet not placed yet.', 'Semua kapal harus ditempatkan.': 'All ships must be placed.', 'Kapal keluar papan.': 'A ship goes off the board.',
+  'Kapal harus lurus dan bersambung.': 'Ships must be straight and connected.', 'Kapal saling tumpang tindih.': 'Ships overlap.', 'Kapal tidak boleh bersentuhan, termasuk menyerong.': 'Ships may not touch, not even diagonally.',
+  'Pasang ranjau dulu.': 'Place your mine first.', 'Belum giliranmu.': 'Not your turn yet.', 'Pilih papan lawan.': "Pick a rival's board.", 'Armada itu sudah tenggelam.': 'That fleet has already sunk.',
+  'Senjata spesial hanya di Mode Seru.': 'Special weapons are only in Wild mode.', 'Pilih baris.': 'Pick a row.', 'Pilih petak.': 'Pick a square.', 'Petak itu sudah ditembak.': 'That square has already been hit.',
+};
+export const PATTERNS = [
+  [/^(✓ )?(Kapal Induk|Kapal Perang|Kapal Selam|Kapal Patroli|Sekoci) \((\d)\)$/, (ok, n, len) => `${ok || ''}${SHIPS[n]} (${len})`],
+  [/^(\d+)\/(\d+) armada siap$/, '$1/$2 fleets ready'],
+  [/^(Keluarga|Biasa|Seru) · Giliran$/, (m) => `${MODES[m]} · Turns`], [/^(Keluarga|Biasa|Seru) · Serentak, ronde (\d+)$/, (m, r) => `${MODES[m]} · Simultaneous, round ${r}`],
+  [/^Giliran (.+)$/, "$1's turn"], [/^✅ Tembakanmu terkunci\. Menunggu (\d+) pemain…$/, '✅ Your shot is locked in. Waiting for $1 player(s)…'],
+  [/^Torpedo di baris (\d+)$/, 'Torpedo on row $1'], [/^Tembak ke (\w+)$/, 'Shot at $1'], [/^Radar ke (\w+)$/, 'Radar at $1'], [/^Bom Silang ke (\w+)$/, 'Cross Bomb at $1'],
+  [/^📡 (.+), area sekitar (\w+):$/, '📡 $1, area around $2:'], [/^📢 Laporan ronde (\d+)$/, '📢 Round $1 report'], [/^🎯 Papan (.+)$/, "🎯 $1's board"],
+  [/^🏆 (.+) menang!$/, '🏆 $1 wins!'], [/^Armada (.+)$/, "$1's fleet"], [/^(Tembak|Radar|Bom Silang|Torpedo) sudah dipakai\.$/, 'Already used.'],
+  [/^(Keluarga|Biasa|Seru)$/, (m) => MODES[m]],
+  [/^· (Giliran|Serentak)( · Tim)?( · (\d+) bot)?$/, (f, t, b, n) => `· ${f === 'Giliran' ? 'Turns' : 'Simultaneous'}${t ? ' · Teams' : ''}${b ? ` · ${n} bots` : ''}`],
+  [/^🤖 (Laksamana|Kapten|Nakhoda) Bot( 🏆)?$/, (n, t) => `🤖 ${{ Laksamana: 'Admiral', Kapten: 'Captain', Nakhoda: 'Skipper' }[n]} Bot${t || ''}`],
+];

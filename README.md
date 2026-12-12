@@ -21,6 +21,8 @@ Alamat: https://marcus-spko.github.io/games/
 | `tembak-kapal/` | Tembak Kapal: `engine.js` (aturan, senjata, ranjau, bot), `app.js` (online + solo) |
 | `catur-berempat/` | Catur Berempat: `engine.js` (aturan papan silang + klasik, jam, bot), `app.js` (online + solo, dua bahasa) |
 | `js/i18n.js` | Pilihan bahasa ID/EN per HP (`mwg_lang`) |
+| `js/tr.js`, `js/tr-common.js`, `*/en.js` | Penerjemah tampilan ID → EN untuk 4 game lama (kamus bersama + kamus per game); teks yang tidak boleh diterjemahkan diberi `data-notr` |
+| `undercover/words-en.js` | Bank kata Inggris Undercover (208 pasangan, terpisah dari bank Indonesia; bahasa kata dipilih host) |
 | `pasien-nol/` | Pasien Nol: `engine.js` (aturan infeksi + inkubasi), `app.js` (tampilan + sambungan) |
 | `js/db.js` | Sambungan Firebase (proyek `mw-games-d6e16`) + database tiruan untuk uji (`?mock=1`) |
 | `js/firebase-*.js` | Firebase JS SDK 13.5.0 (Apache-2.0), disalin dari paket npm resmi |
@@ -31,7 +33,8 @@ Alamat: https://marcus-spko.github.io/games/
 
 ## Catatan
 
-- Bank kata Undercover 347 pasangan; sengaja tidak diperiksa dr. Marcus agar tetap bisa ikut main.
+- Bank kata Undercover: 347 pasangan Indonesia + 208 pasangan Inggris; sengaja tidak diperiksa dr. Marcus agar tetap bisa ikut main.
+- Semua game punya tombol ID/EN. Uji Inggris: jalankan skrip uji dengan `LANG_EN=1`; teks yang terlewat dilaporkan dari `window.__mwgMiss`.
 - Room setiap game ditandai `meta.game` (`uc` / `pn` / `kk` / `tk` / `cb`); kode room satu game ditolak di game lain.
 - Semua data penyimpanan lokal memakai awalan `mwg_` agar tidak bertabrakan dengan SakuSKO/Guardians (satu alamat `marcus-spko.github.io`).
 - Mode uji tanpa internet: tambahkan `?mock=1` di alamat (data hanya tersimpan di browser itu).

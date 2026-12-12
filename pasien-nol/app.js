@@ -2,7 +2,13 @@
 // HP host = moderator/wasit; status permainan di database; host bisa diambil alih bila HP-nya mati.
 
 import { connect, TS, MOCK } from '../js/db.js';
+import { getLang, setLang, L, langButton } from '../js/i18n.js';
+import { makeTranslator } from '../js/tr.js';
+import { EXACT, PATTERNS } from './en.js';
+const TR = makeTranslator(EXACT, PATTERNS);
+const confirmT = (m) => confirm(TR.tr(m));
 import * as P from './engine.js';
+import { THEMES_EN } from './en.js';
 import qrcode from '../js/qrcode.mjs';
 
 const VERSION = '0.2.0';
@@ -26,7 +32,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 const R = (p = '') => `rooms/${S.code}${p ? '/' + p : ''}`;
 const isHost = () => !!(S.meta && S.meta.host === me);
 const g = () => S.game || { status: 'lobby' };
-const T = () => P.THEMES[(S.game?.theme) || S.settings?.theme || 'medis'];
+const T = () => (getLang() === 'en' ? THEMES_EN : P.THEMES)[(S.game?.theme) || S.settings?.theme || 'medis'];
 const nameOf = (u) => g().names?.[u] || S.players?.[u]?.name || 'Pemain';
 const aliveIds = () => Object.keys(g().alive || {});
 const participants = () => g().part || [];
@@ -35,7 +41,7 @@ const amAlive = () => !!g().alive?.[me];
 const online = (p) => p && p.seen && db.now() - p.seen < 40000;
 const hostStale = () => S.meta && S.meta.hostSeen && db.now() - S.meta.hostSeen > HOST_STALE_MS;
 const nightKey = () => `${g().no}-n${g().night}`;
-function toast(m, ms = 2600) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+function toast(m, ms = 2600) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = TR.tr(m); document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
 function lobbyPlayers() { return Object.entries(S.players || {}).map(([uid, p]) => ({ uid, ...p })).sort((a, b) => (a.joined || 0) - (b.joined || 0)); }
 const playingList = () => lobbyPlayers().filter(p => !(S.meta?.bandar && p.uid === S.meta.host));
 
@@ -111,7 +117,7 @@ function leaveListeners() {
   Object.assign(S, { code: null, meta: null, settings: null, game: null, players: null, secret: null, hostonly: null, acts: null, group: null, _hostListening: false, _groupId: null, _seenSelf: false });
 }
 async function leaveRoom() {
-  if (!confirm('Keluar dari room?')) return;
+  if (!confirmT('Keluar dari room?')) return;
   try { if (g().status === 'lobby' && S.players?.[me]) await db.remove(R(`players/${me}`)); } catch {}
   LS.del('pn_room'); leaveListeners(); render();
 }
@@ -152,7 +158,7 @@ function narrate() {
   if (G.status === 'day') text = T().morning;
   if (G.status === 'over') text = G.winner === 'good' ? T().winGood.replace(/^\S+\s/, '') : T().winTeam.replace(/^\S+\s/, '');
   if (!text) return;
-  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'id-ID'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = getLang() === 'en' ? 'en-US' : 'id-ID'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
 }
 function buzz() { const G = g(); const k = `${G.no}-${G.status}-${G.night}`; if (k !== lastBuzz && (G.status === 'night' || G.status === 'vote') && amAlive()) { lastBuzz = k; try { navigator.vibrate?.(150); } catch {} } }
 
@@ -319,7 +325,7 @@ async function hostAction(a) {
     if (a === 'count') await resolveVote();
     if (a === 'next') await afterJail();
     if (a === 'lobby') await G2({ status: 'lobby' });
-    if (a === 'end' && confirm('Akhiri game ini? Semua peran akan dibuka tanpa pemenang.')) {
+    if (a === 'end' && confirmT('Akhiri game ini? Semua peran akan dibuka tanpa pemenang.')) {
       const h = H(); await G2({ status: 'over', winner: 'none', pts: {}, saved: true, reveal: { roles: h.roles, orig: h.orig, history: h.history || [], tests: h.tests || [], pending: h.pending || null } });
     }
   } catch (e) { toast('Gagal: ' + (e.code || e.message)); }
@@ -340,14 +346,14 @@ function render() {
   else if (!S.code) html = viewHome();
   else if (!S.meta || !S.game) html = `<div class="wrap"><p class="muted center" style="margin-top:40vh">Memuat room…</p></div>`;
   else html = viewRoom();
-  app.innerHTML = html;
+  app.innerHTML = html; TR.apply(app);
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); } }
   if (S.holding) setHold(true);
   updateTimers();
 }
 function topBar() {
-  return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Semua game</a><span class="brand">${esc(T().title)}</span>
-    <span class="right">${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : ''}</span></div>`;
+  return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Game</a><span class="brand">${esc(T().title)}</span>
+    <span class="right">${langButton()}${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : ''}</span></div>`;
 }
 function viewHome() {
   const name = LS.get('name') || ''; const grp = LS.get('uc_group');
@@ -384,7 +390,7 @@ function qrSvg(t) { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.c
 const joinUrl = () => `${location.origin}${location.pathname}?room=${S.code}${MOCK ? '&mock=1' : ''}`;
 
 function viewLobby() {
-  const st = S.settings || DEFAULT_SETTINGS; const ps = lobbyPlayers(); const n = playingList().length; const host = isHost(); const th = P.THEMES[st.theme];
+  const st = S.settings || DEFAULT_SETTINGS; const ps = lobbyPlayers(); const n = playingList().length; const host = isHost(); const th = (getLang() === 'en' ? THEMES_EN : P.THEMES)[st.theme];
   return `<div class="stack">
     <div class="card center"><div class="small muted">Kode room</div><div class="code">${esc(S.code)}</div>
       ${S.meta.groupName ? `<div class="small muted">Grup: <b>${esc(S.meta.groupName)}</b></div>` : '<div class="small muted">Tanpa grup</div>'}
@@ -404,14 +410,18 @@ function viewLobby() {
       <div class="grid2"><div><label for="ns">Waktu malam (dtk)</label><input id="ns" type="number" inputmode="numeric" min="15" max="180" value="${st.nightSec}" data-set="nightSec"></div>
         <div><label for="ds">Diskusi (dtk, 0 = bebas)</label><input id="ds" type="number" inputmode="numeric" min="0" max="900" value="${st.discussSec}" data-set="discussSec"></div></div>
       <label class="toggle"><span><b>Narasi suara</b><br><span class="small muted">HP host membacakan "Malam tiba…" dan "Pagi tiba…"</span></span><input type="checkbox" data-a="voice" ${st.voice ? 'checked' : ''}></label>
-      <p class="small">Peran: ${n === 4 ? `1 ${th.role.pn} · 1 ${th.role.dok} · 2 ${th.role.war} (4 pemain: tanpa ${th.role.epi})` : `1 ${th.role.pn} · 1 ${th.role.dok} · 1 ${th.role.epi} · ${Math.max(0, n - 3)} ${th.role.war}`}</p>
+      <p class="small" data-notr>${L('Peran', 'Roles')}: ${n === 4 ? `1 ${th.role.pn} · 1 ${th.role.dok} · 2 ${th.role.war} (${L('4 pemain: tanpa', '4 players: no')} ${th.role.epi})` : `1 ${th.role.pn} · 1 ${th.role.dok} · 1 ${th.role.epi} · ${Math.max(0, n - 3)} ${th.role.war}`}</p>
       <button class="btn primary" data-a="start" ${n < 4 || n > 8 ? 'disabled' : ''}>Mulai game</button></div>`
       : `<p>Tema: <b>${esc(th.title)}</b></p><p>Akurasi ${th.role.epi}: <b>${st.acc >= 1 ? '100%' : '80%'}</b></p><p class="small muted">Hanya host yang bisa mengubah.</p>`}</div>
     ${S.meta.group ? `<button class="btn" data-a="board">${S.showBoard ? 'Tutup peringkat' : 'Lihat peringkat grup'}</button>${S.showBoard ? viewBoard() : ''}` : ''}
     ${host ? '' : '<p class="center muted">Menunggu host memulai…</p>'}
-    <details class="card"><summary><b>Cara main singkat</b></summary><div class="small" style="margin-top:8px">${rulesHtml(th)}</div></details></div>`;
+    <details class="card"><summary><b>Cara main singkat</b></summary><div class="small" style="margin-top:8px" data-notr>${rulesHtml(th)}</div></details></div>`;
 }
 function rulesHtml(th) {
+  if (getLang() === 'en') return `<p>1. Hold the card to see your role: ${th.roleIcon.pn} ${th.role.pn}, ${th.roleIcon.dok} ${th.role.dok}, ${th.roleIcon.epi} ${th.role.epi}, or ${th.roleIcon.war} ${th.role.war}.</p>
+    <p>2. <b>Night:</b> everyone chooses on their phone (an action + who they suspect). ${th.role.pn} picks a target; one night later the target joins ${th.team}, unless protected by the ${th.role.dok}. The ${th.role.epi} checks one person.</p>
+    <p>3. <b>Day:</b> look at the suspicion map, discuss out loud, then vote who gets ${th.jail}. The ${th.jail} player's status is revealed: ${th.statusGood} or ${th.statusBad}.</p>
+    <p>4. ${th.healthy} win when every ${th.statusBad.toLowerCase()} player is ${th.jail}; ${th.team} wins when they equal or outnumber the healthy players.</p>`;
   return `<p>1. Tahan kartu untuk melihat peranmu: ${th.roleIcon.pn} ${th.role.pn}, ${th.roleIcon.dok} ${th.role.dok}, ${th.roleIcon.epi} ${th.role.epi}, atau ${th.roleIcon.war} ${th.role.war}.</p>
     <p>2. <b>Malam:</b> semua orang memilih di HP (aksi + siapa yang dicurigai). ${th.role.pn} memilih target; satu malam kemudian target berpindah ke ${th.team}, kecuali dilindungi ${th.role.dok}. ${th.role.epi} memeriksa satu orang.</p>
     <p>3. <b>Siang:</b> lihat peta kecurigaan, diskusi lisan, lalu voting siapa yang ${th.jail}. Status yang ${th.jail} dibuka: ${th.statusGood} atau ${th.statusBad}.</p>
@@ -439,7 +449,7 @@ function viewGame() {
   const G = g(); const th = T(); const bandar = isHost() && S.meta.bandar;
   const hdr = `<div class="row" style="margin-bottom:10px"><span class="pill">Game ${G.no}${G.night ? ' · Malam ' + G.night : ''}</span><span class="grow"></span>${bandar ? '<span class="pill warn">Bandar</span>' : ''}${amPlaying() && !amAlive() && G.status !== 'over' ? `<span class="pill bad">${th.jailNoun}</span>` : ''}</div>`;
   const myCard = !bandar && amPlaying() && G.status !== 'reveal' && G.status !== 'over' ? `<details class="card"><summary><b>Kartu peranku</b></summary><div style="margin-top:10px">${roleCard()}</div></details>` : '';
-  const outNote = amPlaying() && !amAlive() && G.status !== 'over' ? `<div class="banner warn">Kamu sudah ${th.jail}. Tonton saja dan jangan membantu memberi petunjuk ya.</div>` : '';
+  const outNote = amPlaying() && !amAlive() && G.status !== 'over' ? `<div class="banner warn" data-notr>${L(`Kamu sudah ${th.jail}. Tonton saja dan jangan membantu memberi petunjuk ya.`, `You have been ${th.jail}. Just watch, and please don't give hints.`)}</div>` : '';
   let main = '';
   switch (G.status) {
     case 'reveal': {
@@ -453,29 +463,29 @@ function viewGame() {
     case 'day': {
       const susp = G.susp || {}; const max = Math.max(1, ...Object.values(susp));
       const rows = aliveIds().map(u => ({ u, c: susp[u] || 0 })).sort((a, b) => b.c - a.c);
-      main = `<div class="card stack center"><h2>☀️ Pagi, malam ${G.night} berlalu</h2><p class="muted small">Malam tadi tidak ada kabar. Siapa yang ${th.statusBad.toLowerCase()}?</p>${timerHtml(G.endsAt)}</div>
+      main = `<div class="card stack center"><h2>☀️ Pagi, malam ${G.night} berlalu</h2><p class="muted small" data-notr>${L(`Malam tadi tidak ada kabar. Siapa yang ${th.statusBad.toLowerCase()}?`, `No news from last night. Who is ${th.statusBad.toLowerCase()}?`)}</p>${timerHtml(G.endsAt)}</div>
         <div class="card"><h3>Peta kecurigaan malam ${G.night}</h3><p class="small muted">Jumlah orang yang mencurigai, tanpa nama pemilih.</p>
-          ${rows.map(({ u, c }) => `<div style="margin:8px 0"><div class="row small"><span class="grow">${esc(nameOf(u))}${u === me ? ' (kamu)' : ''}</span><b>${c}</b></div>
+          ${rows.map(({ u, c }) => `<div style="margin:8px 0"><div class="row small"><span class="grow">${esc(nameOf(u))}${u === me ? L(' (kamu)', ' (you)') : ''}</span><b>${c}</b></div>
           <div style="height:8px;border-radius:6px;background:var(--card2)"><div style="height:8px;border-radius:6px;width:${(c / max) * 100}%;background:var(--red)"></div></div></div>`).join('')}</div>
         ${outList()}${outNote}${myCard}${bandar ? bandarNotes() : ''}`;
       break;
     }
     case 'vote': {
       const voted = S._voteSent === G.vkey; const can = !bandar && amAlive(); const cand = (G.cand || []).filter(u => u !== me);
-      main = `<div class="card stack"><h2>${G.vn ? 'Voting ulang (seri)' : `Voting: siapa yang ${th.jail}?`} 🗳️</h2>
+      main = `<div class="card stack"><h2 data-notr>${G.vn ? L('Voting ulang (seri)', 'Re-vote (tie)') : L(`Voting: siapa yang ${th.jail}?`, `Vote: who gets ${th.jail}?`)} 🗳️</h2>
         ${can ? (voted ? '<div class="banner ok">Pilihanmu terkirim. Menunggu yang lain…</div>'
           : `<div class="grid2">${cand.map(u => `<button class="choice ${S.sel.vote === u ? 'sel' : ''}" data-a="sel" data-k="vote" data-v="${u}">${esc(nameOf(u))}</button>`).join('')}</div>
             <button class="btn primary" data-a="votesend" ${S.sel.vote ? '' : 'disabled'}>Kirim pilihan</button>`) : '<p class="muted">Kamu tidak ikut voting.</p>'}
-        ${G.vn ? '<p class="small muted">Bila masih seri, tidak ada yang ' + th.jail + ' hari ini.</p>' : ''}
+        ${G.vn ? `<p class="small muted" data-notr>${L('Bila masih seri, tidak ada yang ' + th.jail + ' hari ini.', `If it is still a tie, nobody is ${th.jail} today.`)}</p>` : ''}
         <p class="center big">${G.voteCount || 0}/${aliveIds().length} sudah memilih</p></div>${outNote}${myCard}`;
       break;
     }
     case 'jailed': {
       const u = G.jailedUid; const counts = Object.entries(G.lastCounts || {}).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]);
-      main = `<div class="card stack center">${u ? `<div style="font-size:40px">${G.jailedStatus === 'bad' ? th.roleIcon.inf : '🧑'}</div><h2>${esc(nameOf(u))} ${th.jail}</h2>
+      main = `<div class="card stack center">${u ? `<div style="font-size:40px">${G.jailedStatus === 'bad' ? th.roleIcon.inf : '🧑'}</div><h2 data-notr>${L(`${esc(nameOf(u))} ${th.jail}`, `${esc(nameOf(u))} is ${th.jail}`)}</h2>
         <div class="banner ${G.jailedStatus === 'bad' ? 'ok' : 'bad'} big">Status: ${G.jailedStatus === 'bad' ? th.statusBad : th.statusGood}</div>
-        ${G.jailedStatus === 'bad' ? '' : `<p class="muted small">Sayang sekali, ${esc(nameOf(u))} ternyata ${th.statusGood.toLowerCase()}.</p>`}`
-        : `<h2>Masih seri</h2><p class="muted">Tidak ada yang ${th.jail} hari ini.</p>`}
+        ${G.jailedStatus === 'bad' ? '' : `<p class="muted small" data-notr>${L(`Sayang sekali, ${esc(nameOf(u))} ternyata ${th.statusGood.toLowerCase()}.`, `Too bad, ${esc(nameOf(u))} was ${th.statusGood.toLowerCase()}.`)}</p>`}`
+        : `<h2>Masih seri</h2><p class="muted" data-notr>${L(`Tidak ada yang ${th.jail} hari ini.`, `Nobody is ${th.jail} today.`)}</p>`}
         <p class="small muted">${counts.map(([x, c]) => `${esc(nameOf(x))}: ${c}`).join(' · ')}</p><p class="small muted">Malam berikutnya segera tiba…</p>${timerHtml(G.endsAt)}</div>`;
       break;
     }
@@ -487,14 +497,14 @@ function viewGame() {
 function outList() {
   const out = g().out || []; if (!out.length) return '';
   const th = T();
-  return `<div class="card"><h3>Sudah ${th.jail}</h3><ul class="list">${out.map(o => `<li><span class="grow">${esc(nameOf(o.uid))}</span><span class="badge ${o.status === 'bad' ? 'green' : 'red'}">${o.status === 'bad' ? th.statusBad : th.statusGood}</span></li>`).join('')}</ul></div>`;
+  return `<div class="card"><h3 data-notr>${L(`Sudah ${th.jail}`, `Already ${th.jail}`)}</h3><ul class="list">${out.map(o => `<li><span class="grow">${esc(nameOf(o.uid))}</span><span class="badge ${o.status === 'bad' ? 'green' : 'red'}">${o.status === 'bad' ? th.statusBad : th.statusGood}</span></li>`).join('')}</ul></div>`;
 }
 function viewNight() {
   const G = g(); const th = T(); const bandar = isHost() && S.meta.bandar; const s = S.secret;
   const head = `<div class="card stack center" style="background:linear-gradient(160deg,#151a33,#20222f)"><h2>🌙 Malam ${G.night}</h2><p class="muted small">Semua pemain memilih di HP masing-masing. Jangan perlihatkan layarmu.</p>${timerHtml(G.endsAt)}
     <p class="small">${G.nightCount || 0}/${aliveIds().length} sudah memilih</p></div>`;
   if (bandar) return head + bandarNotes();
-  if (!amAlive()) return head + `<div class="banner warn">Kamu sudah ${th.jail}. Tunggu pagi.</div>`;
+  if (!amAlive()) return head + `<div class="banner warn" data-notr>${L(`Kamu sudah ${th.jail}. Tunggu pagi.`, `You have been ${th.jail}. Wait for the morning.`)}</div>`;
   if (!s || s.no !== G.no) return head + '<div class="card muted">Memuat peranmu…</div>';
   const key = nightKey();
   if (S._nightSent === key) return head + `<div class="card center"><p class="big">Pilihanmu terkirim ✅</p><p class="muted small">Menunggu pemain lain…</p></div>${myCardOpen()}`;
@@ -509,7 +519,7 @@ function viewNight() {
   if (step === 1) {
     return head + newInf + `<div class="card stack"><div class="small muted">Langkah 1 dari 2 · ${th.roleIcon[r]} ${esc(th.role[r])}</div><h3>${esc(label)}</h3>
       ${P.isTeam(r) && s.team?.length ? `<p class="small muted">Timmu: ${s.team.map(u => esc(nameOf(u))).join(', ')}. Bila pilihan berbeda, suara terbanyak yang dipakai.</p>` : ''}
-      <div class="grid2">${targets.map(u => `<button class="choice ${S.sel.action === u ? 'sel' : ''}" data-a="sel" data-k="action" data-v="${u}">${esc(nameOf(u))}${u === me ? ' (kamu)' : ''}</button>`).join('')}</div>
+      <div class="grid2">${targets.map(u => `<button class="choice ${S.sel.action === u ? 'sel' : ''}" data-a="sel" data-k="action" data-v="${u}">${esc(nameOf(u))}${u === me ? L(' (kamu)', ' (you)') : ''}</button>`).join('')}</div>
       <button class="btn primary" data-a="step2" ${S.sel.action ? '' : 'disabled'}>Lanjut</button></div>`;
   }
   return head + `<div class="card stack"><div class="small muted">Langkah 2 dari 2</div><h3>Siapa yang paling kamu curigai?</h3><p class="small muted">Masuk ke peta kecurigaan besok pagi, tanpa namamu.</p>
@@ -531,14 +541,14 @@ function viewOver() {
   const rows = participants().map(u => {
     const o = rv.orig?.[u], f = rv.roles?.[u]; const ch = o !== f ? ` → ${th.roleIcon[f]} ${esc(th.role[f])}` : '';
     const out = (G.out || []).find(x => x.uid === u);
-    return `<tr><td>${esc(nameOf(u))}${u === me ? ' (kamu)' : ''}${out ? `<div class="small muted">${th.jail} malam ${out.night}</div>` : ''}</td><td>${th.roleIcon[o] || ''} ${esc(th.role[o] || '')}${ch}</td><td class="n"><b>${G.pts?.[u] ? '+' + G.pts[u] : 0}</b></td></tr>`;
+    return `<tr><td>${esc(nameOf(u))}${u === me ? L(' (kamu)', ' (you)') : ''}${out ? `<div class="small muted" data-notr>${L(`${th.jail} malam ${out.night}`, `${th.jail} on night ${out.night}`)}</div>` : ''}</td><td>${th.roleIcon[o] || ''} ${esc(th.role[o] || '')}${ch}</td><td class="n"><b>${G.pts?.[u] ? '+' + G.pts[u] : 0}</b></td></tr>`;
   }).join('');
-  const hist = (rv.history || []).map(x => `<li><span class="grow">Malam ${x.night}: target ${esc(nameOf(x.target))}</span><span class="badge ${x.hit ? 'green' : 'red'}">${x.hit ? 'dilindungi ' + th.role.dok : 'tertular'}</span></li>`).join('');
+  const hist = (rv.history || []).map(x => `<li><span class="grow">Malam ${x.night}: target ${esc(nameOf(x.target))}</span><span class="badge ${x.hit ? 'green' : 'red'}">${x.hit ? L('dilindungi ' + th.role.dok, 'protected by the ' + th.role.dok) : L('tertular', 'infected')}</span></li>`).join('');
   const tests = (rv.tests || []).map(t => `<li><span class="grow">Malam ${t.night}: ${esc(nameOf(t.target))} → ${t.result ? th.pos : th.neg}</span><span class="badge ${t.result === t.truth ? 'green' : 'red'}">${t.result === t.truth ? 'benar' : 'keliru'}</span></li>`).join('');
   return `<div class="card stack"><div class="win">${title}</div>
     <table class="t"><tr><th>Nama</th><th>Peran</th><th class="n">Poin</th></tr>${rows}</table>
-    ${hist ? `<h3>Jejak ${th.team}</h3><ul class="list">${hist}</ul>` : ''}
-    ${tests ? `<h3>Hasil ${th.role.epi}</h3><ul class="list">${tests}</ul>` : ''}
+    ${hist ? `<h3 data-notr>${L(`Jejak ${th.team}`, `Trail of ${th.team}`)}</h3><ul class="list">${hist}</ul>` : ''}
+    ${tests ? `<h3 data-notr>${L(`Hasil ${th.role.epi}`, `${th.role.epi} results`)}</h3><ul class="list">${tests}</ul>` : ''}
     ${G.winner !== 'none' && S.meta.group ? (G.saved ? '<p class="small muted center">Hasil tercatat di peringkat grup.</p>' : '<p class="small muted center">Menyimpan hasil…</p>') : ''}
     ${!isHost() ? '<p class="center muted">Menunggu host memulai game berikutnya…</p>' : ''}</div>
     ${S.meta.group ? `<button class="btn" data-a="board">${S.showBoard ? 'Tutup peringkat' : 'Lihat peringkat grup'}</button>${S.showBoard ? viewBoard() : ''}` : ''}`;
@@ -559,7 +569,7 @@ function hostBar() {
 }
 function updateTimers() {
   if (!db) return;
-  document.querySelectorAll('[data-ends]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.ends - db.now()) / 1000)); el.textContent = left > 0 ? left : 'Waktu habis'; el.classList.toggle('low', left <= 5); });
+  document.querySelectorAll('[data-ends]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.ends - db.now()) / 1000)); el.textContent = left > 0 ? left : TR.tr('Waktu habis'); el.classList.toggle('low', left <= 5); });
 }
 
 // ---------- interaksi ----------
@@ -570,6 +580,7 @@ async function saveSettings(patch) {
 app.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-a]'); if (!el) return; const a = el.dataset.a, v = el.dataset.v; const G = g();
   switch (a) {
+    case 'lang': setLang(getLang() === 'id' ? 'en' : 'id'); render(); break;
     case 'reload': location.reload(); break;
     case 'tab': S.homeTab = S.homeTab === v ? null : v; render(); break;
     case 'gcreate': await createGroup(document.getElementById('gname').value); break;
@@ -581,7 +592,7 @@ app.addEventListener('click', async (ev) => {
     case 'qr': S.showQR = !S.showQR; render(); break;
     case 'board': S.showBoard = !S.showBoard; render(); break;
     case 'share': { const url = joinUrl(); try { if (navigator.share) await navigator.share({ title: 'Pasien Nol', text: `Gabung room ${S.code}`, url }); else { await navigator.clipboard.writeText(url); toast('Link disalin.'); } } catch {} break; }
-    case 'kick': if (confirm('Keluarkan pemain ini?')) await db.remove(R(`players/${v}`)); break;
+    case 'kick': if (confirmT('Keluarkan pemain ini?')) await db.remove(R(`players/${v}`)); break;
     case 'theme': await saveSettings({ theme: v }); break;
     case 'acc': await saveSettings({ acc: +v }); break;
     case 'voice': await saveSettings({ voice: el.checked }); break;

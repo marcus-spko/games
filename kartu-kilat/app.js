@@ -3,6 +3,11 @@
 // dan kartu tiap pemain ke secret/{uid}. Solo: mesin yang sama berjalan langsung di HP.
 
 import { TS, MOCK } from '../js/db.js';
+import { getLang, setLang, L, langButton } from '../js/i18n.js';
+import { makeTranslator } from '../js/tr.js';
+import { EXACT, PATTERNS } from './en.js';
+const TR = makeTranslator(EXACT, PATTERNS);
+const confirmT = (m) => confirm(TR.tr(m));
 import * as K from './engine.js';
 import qrcode from '../js/qrcode.mjs';
 
@@ -31,7 +36,7 @@ const g = () => S.game || { status: 'lobby' };
 const now = () => (db ? db.now() : Date.now());
 const online = (p) => p && p.seen && now() - p.seen < 40000;
 const hostStale = () => S.meta && S.meta.hostSeen && now() - S.meta.hostSeen > HOST_STALE_MS;
-function toast(m, ms = 2600) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+function toast(m, ms = 2600) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = TR.tr(m); document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
 function lobbyPlayers() { return Object.entries(S.players || {}).map(([uid, p]) => ({ uid, ...p })).sort((a, b) => (a.joined || 0) - (b.joined || 0)); }
 const humanList = () => lobbyPlayers().filter(p => !(S.meta?.bandar && p.uid === S.meta.host));
 
@@ -98,7 +103,7 @@ function leaveListeners() {
   Object.assign(S, { code: null, meta: null, settings: null, game: null, players: null, secret: null, hostonly: null, acts: null, group: null, _hostListening: false, _groupId: null, _seenSelf: false, sel: [], modal: null });
 }
 async function leaveRoom() {
-  if (!confirm('Keluar dari room?')) return;
+  if (!confirmT('Keluar dari room?')) return;
   try { if (g().status === 'lobby' && S.players?.[me]) await db.remove(R(`players/${me}`)); } catch {}
   LS.del('kk_room'); leaveListeners(); render();
 }
@@ -247,7 +252,7 @@ async function hostAction(a) {
   if (a === 'next') return startRound(false);
   if (a === 'again') return startRound(true);
   if (a === 'lobby') return db.update(R('game'), { status: 'lobby' });
-  if (a === 'end' && confirm('Akhiri ronde ini tanpa pemenang?')) return db.update(R('game'), { status: 'lobby' });
+  if (a === 'end' && confirmT('Akhiri ronde ini tanpa pemenang?')) return db.update(R('game'), { status: 'lobby' });
 }
 async function takeOver() { try { await db.update(R('meta'), { host: me, hostSeen: TS }); toast('Kamu sekarang host.'); } catch (e) { toast('Belum bisa mengambil alih: ' + (e.code || e.message)); } }
 
@@ -333,13 +338,13 @@ function render() {
   else if (!S.code) html = viewHome();
   else if (!S.meta || !S.game) html = '<div class="wrap"><p class="muted center" style="margin-top:40vh">Memuat room…</p></div>';
   else html = viewRoom();
-  app.innerHTML = html;
+  app.innerHTML = html; TR.apply(app);
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); } }
   updateTimers();
 }
 function topBar() {
-  return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Semua game</a><span class="brand">⚡ Kartu Kilat</span>
-    <span class="right">${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : S.solo ? '<button class="btn sm ghost" data-a="soloquit">Selesai</button>' : ''}</span></div>`;
+  return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Game</a><span class="brand">⚡ Kartu Kilat</span>
+    <span class="right">${langButton()}${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : S.solo ? '<button class="btn sm ghost" data-a="soloquit">Selesai</button>' : ''}</span></div>`;
 }
 function viewHome() {
   const name = LS.get('name') || ''; const grp = LS.get('uc_group'); const c = S.soloCfg; const ok = !!db;
@@ -365,13 +370,19 @@ function viewHome() {
     ${rulesCard()}<p class="small muted center">v${VERSION}</p></div></div>`;
 }
 function rulesCard() {
-  return `<details class="card"><summary><b>Cara main singkat</b></summary><div class="small" style="margin-top:8px">
+  return `<details class="card"><summary><b>${L('Cara main singkat', 'Quick rules')}</b></summary><div class="small" style="margin-top:8px" data-notr>${L(`
     <p>Cocokkan <b>warna</b> atau <b>angka/simbol</b> dengan kartu teratas. Tidak bisa? Ambil 1 kartu. Habiskan kartu lebih dulu untuk menang.</p>
     <p>⛔ Lewati · 🔄 Balik arah · +2 lawan ambil 2 · 🌈 Pelangi pilih warna · +4 pilih warna & lawan ambil 4 · 🤝 Tukar Tangan dengan pemain pilihan · 🌀 Putar Semua: semua kartu dioper ke pemain berikutnya.</p>
     <p><b>Mode Seru:</b> combo angka kembar (keluarkan beberapa angka sama sekaligus), 🛡️ Perisai menangkis +2/+4, 👁️ Intip kartu lawan 5 detik, dan Misi Rahasia berhadiah bonus.</p>
     <p><b>KILAT!</b> Tekan saat kartumu tinggal 1 (boleh sejak sisa 2). Lupa? Pemain lain bisa menekan Tangkap: kamu ambil 2.</p>
     <p><b>Menumpuk:</b> terkena +2 boleh membalas +2/+4; terkena +4 boleh membalas +4. Mode Keluarga: tanpa tumpuk & tanpa hukuman tangkap.</p>
-    <p><b>Skor:</b> pemenang ronde mendapat nilai sisa kartu lawan (angka = nilainya, aksi 20, Pelangi 50).</p></div></details>`;
+    <p><b>Skor:</b> pemenang ronde mendapat nilai sisa kartu lawan (angka = nilainya, aksi 20, Pelangi 50).</p>`, `
+    <p>Match the top card by <b>colour</b> or <b>number/symbol</b>. Can't? Draw 1 card. Empty your hand first to win.</p>
+    <p>⛔ Skip · 🔄 Reverse · +2 next player draws 2 · 🌈 Rainbow picks a colour · +4 pick a colour & next player draws 4 · 🤝 Swap Hands with a player of your choice · 🌀 Rotate All: every hand passes to the next player.</p>
+    <p><b>Wild mode:</b> combos of matching numbers (play several equal numbers at once), 🛡️ Shield blocks +2/+4, 👁️ Peek at a rival's cards for 5 seconds, and Secret Missions with bonus points.</p>
+    <p><b>BOLT!</b> Press it when you are down to 1 card (allowed from 2). Forgot? Others can press Catch and you draw 2.</p>
+    <p><b>Stacking:</b> hit by +2 you may answer with +2/+4; hit by +4 you may answer with +4. Family mode: no stacking and no catch penalty.</p>
+    <p><b>Score:</b> the round winner scores the value of rivals' remaining cards (number = its value, action 20, Rainbow 50).</p>`)}</div></details>`;
 }
 function viewRoom() {
   const G = g(); const b = [];
@@ -418,7 +429,7 @@ function viewBoard() {
 }
 
 function viewPlay(v) {
-  const p = v.pub; const nm = (id) => id === v.me && !v.solo ? (v.names[id] || 'Kamu') + ' (kamu)' : (v.names[id] || id) + (id === v.me ? ' (kamu)' : '');
+  const p = v.pub; const nm = (id) => TR.tr(v.names[id] || (id === v.me ? L('Kamu', 'You') : id)) + (id === v.me ? L(' (kamu)', ' (you)') : '');
   const scoreLine = `<span class="pill">Ronde ${v.round}</span>`;
   if (v.status === 'roundover' && v.result) return viewRoundOver(v, nm, scoreLine);
   const mine = p.turn === v.me; const ps = pseudoState(v);
@@ -428,8 +439,8 @@ function viewPlay(v) {
     return `<div class="pchip${id === p.turn ? ' turn' : ''}${teamCls(id)}"><span>${esc(nm(id))}</span><span class="cnt">🃏${p.counts[id]}</span>${ex && id === v.me ? '<span class="badge red">KILAT!?</span>' : ''}
       ${canCatch ? `<button class="btn sm primary" style="min-height:30px;padding:4px 8px" data-a="catch" data-v="${id}">Tangkap!</button>` : ''}</div>`;
   }).join('');
-  const lastTxt = p.last ? `${p.last.by ? esc(nm(p.last.by)) + ': ' : ''}${esc(p.last.text)}${p.last.target ? ' → ' + esc(nm(p.last.target)) : ''}` : '';
-  const pend = p.pending ? `<div class="banner ${mine ? 'bad' : 'warn'} center"><b>+${p.pending}</b> menunggu ${esc(nm(p.turn))}${mine ? ': tumpuk' + (p.opts.mode === 'seru' ? ', tangkis Perisai,' : '') + ' atau ambil.' : ''}</div>` : '';
+  const lastTxt = p.last ? `${p.last.by ? esc(nm(p.last.by)) + ': ' : ''}${esc(TR.tr(p.last.text))}${p.last.target ? ' → ' + esc(nm(p.last.target)) : ''}` : '';
+  const pend = p.pending ? `<div class="banner ${mine ? 'bad' : 'warn'} center" data-notr><b>+${p.pending}</b> ${L('menunggu', 'waiting for')} ${esc(nm(p.turn))}${mine ? L(': tumpuk' + (p.opts.mode === 'seru' ? ', tangkis Perisai,' : '') + ' atau ambil.', ': stack' + (p.opts.mode === 'seru' ? ', block with a Shield,' : '') + ' or draw.') : ''}</div>` : '';
   const sel = new Set(S.sel);
   const handHtml = v.hand.map(c => {
     const playable = mine && K.isPlayable(ps, c) && (!v.drew || c.id === v.drew);
@@ -446,10 +457,10 @@ function viewPlay(v) {
     <div class="card" style="margin-top:10px"><div class="table-area">
       <div class="center">${cardHtml(p.top, 'big')}<div style="margin-top:6px"><span class="colorpill ${p.color}">${K.COLOR_NAME[p.color]}</span></div></div>
       <div class="center"><div class="kcard back" style="margin:0 auto"></div><div class="small muted" style="margin-top:4px">${p.deck} kartu</div><div style="font-size:22px">${p.dir === 1 ? '↻' : '↺'}</div></div></div>
-      <p class="small muted center" style="margin:6px 0 0">${lastTxt}</p></div>
+      <p class="small muted center" style="margin:6px 0 0" data-notr>${lastTxt}</p></div>
     ${pend}
     ${spectator ? '<div class="card muted center">Kamu menonton (Bandar).</div>' : `
-    <div class="card" style="margin-top:10px"><div class="row"><b class="grow">${mine ? (v.drew ? 'Mainkan kartu yang baru diambil, atau lewati' : 'Giliranmu!') : 'Giliran ' + esc(nm(p.turn))}</b><span class="small muted">${v.hand.length} kartu</span></div>
+    <div class="card" style="margin-top:10px"><div class="row"><b class="grow">${mine ? (v.drew ? 'Mainkan kartu yang baru diambil, atau lewati' : 'Giliranmu!') : L('Giliran ' + esc(nm(p.turn)), esc(nm(p.turn)) + "'s turn")}</b><span class="small muted">${v.hand.length} kartu</span></div>
       <div class="hand">${handHtml || '<span class="muted">Kartumu habis!</span>'}</div></div>
     ${peek}${mission}
     <div class="actionbar">
@@ -466,15 +477,15 @@ function viewRoundOver(v, nm, scoreLine) {
     return `<tr><td>${esc(nm(id))}${(r.winners || []).includes(id) ? ' 🏆' : ''}${m?.id ? `<div class="small muted">🎯 ${m.ok ? '✅' : '❌'} ${esc(K.MISSIONS[m.id].text)}</div>` : ''}</td>
       <td class="n">${hand.length}</td><td class="n"><b>${r.pts?.[id] ? '+' + r.pts[id] : 0}</b></td><td class="n">${v.scores?.[id] || 0}</td></tr>`;
   }).join('');
-  return `<div class="row" style="margin-bottom:8px">${scoreLine}</div><div class="card stack"><div class="win">⚡ ${esc(nm(r.winner))} menang ronde!</div>
-    <p class="center muted small">${p.teams ? 'Tim pemenang' : 'Pemenang'} mendapat ${r.base} poin dari sisa kartu lawan.</p>
+  return `<div class="row" style="margin-bottom:8px">${scoreLine}</div><div class="card stack"><div class="win" data-notr>⚡ ${L(`${esc(nm(r.winner))} menang ronde!`, `${esc(nm(r.winner))} wins the round!`)}</div>
+    <p class="center muted small" data-notr>${L(`${p.teams ? 'Tim pemenang' : 'Pemenang'} mendapat ${r.base} poin dari sisa kartu lawan.`, `${p.teams ? 'The winning team scores' : 'The winner scores'} ${r.base} points from rivals' remaining cards.`)}</p>
     <table class="t"><tr><th>Pemain</th><th class="n">Sisa</th><th class="n">Ronde</th><th class="n">Total</th></tr>${rows}</table>
     ${v.solo ? '<div class="grid2"><button class="btn primary" data-a="solonext">Ronde berikutnya</button><button class="btn" data-a="soloquit">Selesai</button></div>'
       : (!isHost() ? '<p class="center muted">Menunggu host memulai ronde berikutnya…</p>' : '')}</div>
     ${!v.solo && S.meta.group ? `<button class="btn" data-a="board">${S.showBoard ? 'Tutup peringkat' : 'Lihat peringkat grup'}</button>${S.showBoard ? viewBoard() : ''}` : ''}`;
 }
 function modalHtml(v) {
-  const m = S.modal; const p = v.pub; const nm = (id) => v.names[id] || id;
+  const m = S.modal; const p = v.pub; const nm = (id) => TR.tr(v.names[id] || id);
   if (m.kind === 'color') return `<div class="modal-bg"><div class="modal stack"><h3>Pilih warna</h3><div class="grid2">
     ${K.COLORS.map(c => `<button class="colorbtn" style="background:${{ R: '#d9363e', Y: '#e8a90f', G: '#1f9c58', B: '#2a6fd6' }[c]}" data-a="color" data-v="${c}">${K.COLOR_NAME[c]}</button>`).join('')}</div>
     <button class="btn ghost" data-a="cancel">Batal</button></div></div>`;
@@ -508,6 +519,7 @@ function onPlay() {
 app.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-a]'); if (!el) return; const a = el.dataset.a, v = el.dataset.v;
   switch (a) {
+    case 'lang': setLang(getLang() === 'id' ? 'en' : 'id'); render(); break;
     case 'tab': S.homeTab = S.homeTab === v ? null : v; render(); break;
     case 'gcreate': await createGroup(document.getElementById('gname').value); break;
     case 'gjoin': await joinGroup(document.getElementById('gcode').value); break;
@@ -518,7 +530,7 @@ app.addEventListener('click', async (ev) => {
     case 'qr': S.showQR = !S.showQR; render(); break;
     case 'board': S.showBoard = !S.showBoard; render(); break;
     case 'share': { const url = joinUrl(); try { if (navigator.share) await navigator.share({ title: 'Kartu Kilat', text: `Gabung room ${S.code}`, url }); else { await navigator.clipboard.writeText(url); toast('Link disalin.'); } } catch {} break; }
-    case 'kick': if (confirm('Keluarkan pemain ini?')) await db.remove(R(`players/${v}`)); break;
+    case 'kick': if (confirmT('Keluarkan pemain ini?')) await db.remove(R(`players/${v}`)); break;
     case 'mode': await saveSettings({ mode: v, turnSec: K.MODES[v].turnSec }); break;
     case 'bots': { const st = S.settings || DEFAULT_SETTINGS; const nh = humanList().length; const b = Math.max(0, Math.min(7, Math.min(8 - nh, (st.bots || 0) + +v))); await saveSettings({ bots: b }); break; }
     case 'teams': await saveSettings({ teams: el.checked }); break;
@@ -542,7 +554,7 @@ app.addEventListener('click', async (ev) => {
     case 'smode': S.soloCfg.mode = v; render(); break;
     case 'solo': soloStart(false); break;
     case 'solonext': soloStart(true); break;
-    case 'soloquit': if (!S.solo?.result && !confirm('Akhiri main solo?')) return; S.solo = null; S.sel = []; render(); break;
+    case 'soloquit': if (!S.solo?.result && !confirmT('Akhiri main solo?')) return; S.solo = null; S.sel = []; render(); break;
   }
 });
 app.addEventListener('change', async (ev) => {

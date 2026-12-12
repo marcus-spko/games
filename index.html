@@ -13,40 +13,45 @@
 </head>
 <body>
 <main class="wrap">
-  <div class="top"><span class="brand" style="font-size:20px">🎲 MW Games</span><span class="pill" id="net">●</span></div>
-  <p class="muted">Game seru untuk dimainkan bersama, tatap muka, di HP masing-masing.</p>
+  <div class="top"><span class="brand" style="font-size:20px;text-align:left">🎲 MW Games</span><span class="right"><span class="pill" id="net">●</span><button class="btn sm ghost langbtn" id="lang">EN</button></span></div>
+  <p class="muted" data-en="Fun games to play together, face to face, each on your own phone.">Game seru untuk dimainkan bersama, tatap muka, di HP masing-masing.</p>
 
-  <h2 style="margin-top:18px">Pesta (3–8 pemain)</h2>
+  <h2 style="margin-top:18px" data-en="Party (3–8 players)">Pesta (3–8 pemain)</h2>
   <a class="tile" id="t-uc" href="undercover/">
     <span class="ico">⚔️</span>
-    <span><b>The Undercover Samurai</b><br><span class="small muted">Tebak penyusup dari petunjuk lisan. Tema Umum, Medis, Keluarga.</span></span>
+    <span><b>The Undercover Samurai</b><br><span class="small muted" data-en="Find the impostor from spoken clues. General, Medical and Family themes.">Tebak penyusup dari petunjuk lisan. Tema Umum, Medis, Keluarga.</span></span>
   </a>
   <a class="tile" id="t-pn" href="pasien-nol/">
     <span class="ico">🦠</span>
-    <span><b>Pasien Nol</b> <span class="badge gold">baru</span><br><span class="small muted">4–8 pemain. Tebak peran ala Werewolf: siapa yang menulari? Ada tema non-medis Desa Samurai.</span></span>
+    <span><b data-en="Patient Zero">Pasien Nol</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="4–8 players. A Werewolf-style hidden-role game: who is spreading the infection? Includes a non-medical Samurai Village theme.">4–8 pemain. Tebak peran ala Werewolf: siapa yang menulari? Ada tema non-medis Desa Samurai.</span></span>
   </a>
 
-  <h2 style="margin-top:18px">Kartu & papan</h2>
+  <h2 style="margin-top:18px" data-en="Cards &amp; boards">Kartu & papan</h2>
   <a class="tile" id="t-kk" href="kartu-kilat/">
     <span class="ico">⚡</span>
-    <span><b>Kartu Kilat</b> <span class="badge gold">baru</span><br><span class="small muted">1–8 pemain. Habiskan kartumu! Bisa ditemani bot, atau main solo tanpa internet.</span></span>
+    <span><b data-en="Lightning Cards">Kartu Kilat</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="1–8 players. Empty your hand first! Add bots, or play solo offline.">1–8 pemain. Habiskan kartumu! Bisa ditemani bot, atau main solo tanpa internet.</span></span>
   </a>
   <a class="tile" id="t-tk" href="tembak-kapal/">
     <span class="ico">🚢</span>
-    <span><b>Tembak Kapal</b> <span class="badge gold">baru</span><br><span class="small muted">1–4 pemain. Susun armada rahasia, tenggelamkan lawan! Bisa ditemani bot, atau main solo tanpa internet.</span></span>
+    <span><b data-en="Sink the Fleet">Tembak Kapal</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="1–4 players. Hide your fleet, sink your rivals! Add bots, or play solo offline.">1–4 pemain. Susun armada rahasia, tenggelamkan lawan! Bisa ditemani bot, atau main solo tanpa internet.</span></span>
   </a>
   <a class="tile" id="t-cb" href="catur-berempat/">
     <span class="ico">♛</span>
-    <span><b>Catur Berempat</b> <span class="badge gold">baru</span><br><span class="small muted">1–4 pemain. Semua lawan semua atau tim 2 lawan 2; 2 pemain = catur klasik. Bisa ditemani bot, atau main solo tanpa internet.</span></span>
+    <span><b data-en="Four-Player Chess">Catur Berempat</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="1–4 players. Free-for-all or 2-vs-2 teams; 2 players = classic chess. Add bots, or play solo offline.">1–4 pemain. Semua lawan semua atau tim 2 lawan 2; 2 pemain = catur klasik. Bisa ditemani bot, atau main solo tanpa internet.</span></span>
   </a>
 
-  <p class="small muted center" style="margin-top:24px">Gratis · tanpa iklan · tanpa akun.<br>Game bersama butuh internet; data yang dipakai sangat kecil.</p>
+  <p class="small muted center" style="margin-top:24px" data-en="Free · no ads · no account.<br>Group games need internet; they use very little data.">Gratis · tanpa iklan · tanpa akun.<br>Game bersama butuh internet; data yang dipakai sangat kecil.</p>
 </main>
 <script>
-  const net = document.getElementById('net');
-  const upd = () => { net.textContent = navigator.onLine ? '● Online' : '● Offline'; net.className = 'pill ' + (navigator.onLine ? 'on' : 'bad'); };
-  addEventListener('online', upd); addEventListener('offline', upd); upd();
-  if (new URLSearchParams(location.search).get('mock') === '1') { document.getElementById('t-uc').href = 'undercover/?mock=1'; document.getElementById('t-pn').href = 'pasien-nol/?mock=1'; document.getElementById('t-kk').href = 'kartu-kilat/?mock=1'; document.getElementById('t-tk').href = 'tembak-kapal/?mock=1'; document.getElementById('t-cb').href = 'catur-berempat/?mock=1'; }
+  const KEY = 'mwg_lang';
+  const getLang = () => { try { return JSON.parse(localStorage.getItem(KEY)) === 'en' ? 'en' : 'id'; } catch { return 'id'; } };
+  const els = [...document.querySelectorAll('[data-en]')]; els.forEach(el => { el.dataset.id = el.innerHTML; });
+  const net = document.getElementById('net'); const btn = document.getElementById('lang');
+  const upd = () => { net.textContent = '● ' + (navigator.onLine ? 'Online' : 'Offline'); net.className = 'pill ' + (navigator.onLine ? 'on' : 'bad'); };
+  const apply = () => { const l = getLang(); document.documentElement.lang = l; els.forEach(el => { el.innerHTML = l === 'en' ? el.dataset.en : el.dataset.id; }); btn.textContent = l === 'en' ? 'ID' : 'EN'; };
+  btn.addEventListener('click', () => { try { localStorage.setItem(KEY, JSON.stringify(getLang() === 'en' ? 'id' : 'en')); } catch {} apply(); });
+  addEventListener('online', upd); addEventListener('offline', upd); upd(); apply();
+  if (new URLSearchParams(location.search).get('mock') === '1') for (const [id, p] of [['t-uc', 'undercover'], ['t-pn', 'pasien-nol'], ['t-kk', 'kartu-kilat'], ['t-tk', 'tembak-kapal'], ['t-cb', 'catur-berempat']]) document.getElementById(id).href = p + '/?mock=1';
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

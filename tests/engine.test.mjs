@@ -130,3 +130,22 @@ test('kode room & kunci nama', () => {
   assert.equal(E.nameKey('  Dr. Marcus W '), 'dr_marcus_w');
   assert.equal(E.nameKey('!!!'), 'pemain');
 });
+
+test('bank kata Inggris: id unik, 4 kategori, kata A ≠ B, sinonim tidak bentrok, tidak ada kata ganda, id tidak bentrok dengan bank Indonesia', async () => {
+  const { BANK_EN } = await import('../undercover/words-en.js');
+  assert.ok(BANK_EN.length >= 200, `jumlah ${BANK_EN.length}`);
+  assert.equal(new Set(BANK_EN.map(p => p.id)).size, BANK_EN.length);
+  const idIds = new Set(BANK.map(p => p.id)); assert.ok(BANK_EN.every(p => !idIds.has(p.id)));
+  const per = {}; for (const p of BANK_EN) per[p.cat] = (per[p.cat] || 0) + 1;
+  assert.deepEqual(Object.keys(per).sort(), ['keluarga', 'medis', 'sm', 'umum']);
+  for (const p of BANK_EN) {
+    for (const syn of p.synA) assert.ok(!E.matchGuess(syn, p.b, p.synB), `sinonim "${syn}" cocok dengan kata lawan di ${p.id}`);
+    for (const syn of p.synB) assert.ok(!E.matchGuess(syn, p.a, p.synA), `sinonim "${syn}" cocok dengan kata lawan di ${p.id}`);
+    assert.ok(E.matchGuess(p.a, p.a, []) && !E.matchGuess(p.a, p.b, p.synB), `kata ${p.a} di ${p.id}`);
+    assert.notEqual(E.normalize(p.a), E.normalize(p.b), p.id); assert.ok(p.hint, p.id);
+  }
+  const words = BANK_EN.flatMap(p => [E.normalize(p.a), E.normalize(p.b)]);
+  const dup = words.filter((w, i) => words.indexOf(w) !== i);
+  assert.equal(dup.length, 0, 'kata dipakai di >1 pasangan: ' + dup);
+  for (let i = 0; i < 200; i++) { const { pair } = E.pickPair(BANK_EN, { keluarga: 1 }); assert.equal(pair.cat, 'keluarga'); }
+});

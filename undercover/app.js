@@ -3,13 +3,21 @@
 // sehingga host bisa diambil alih pemain lain bila HP host mati.
 
 import { connect, TS, MOCK } from '../js/db.js';
+import { getLang, setLang, L, langButton } from '../js/i18n.js';
+import { makeTranslator } from '../js/tr.js';
+import { EXACT, PATTERNS } from './en.js';
+const TR = makeTranslator(EXACT, PATTERNS);
+const confirmT = (m) => confirm(TR.tr(m));
 import * as E from './engine.js';
 import { BANK, CATEGORY_LABEL } from './words.js';
+import { BANK_EN, CATEGORY_LABEL_EN } from './words-en.js';
+const bankOf = (st) => (st?.wordLang === 'en' ? BANK_EN : BANK);
+const catLabel = (c) => (getLang() === 'en' ? CATEGORY_LABEL_EN : CATEGORY_LABEL)[c] || c;
 import qrcode from '../js/qrcode.mjs';
 
 const VERSION = '0.2.0';
 const app = document.getElementById('app');
-const PAIRS = Object.fromEntries(BANK.map(p => [p.id, p]));
+const PAIRS = Object.fromEntries([...BANK, ...BANK_EN].map(p => [p.id, p]));
 const HOST_STALE_MS = 30000;
 
 // ---------- penyimpanan lokal (awalan mwg_ agar tidak bertabrakan dengan SakuSKO) ----------
@@ -20,7 +28,7 @@ const LS = {
 };
 
 const DEFAULT_SETTINGS = {
-  mode: 'medis', mix: { umum: 50, medis: 30, sm: 20 }, clueSec: 20, discussSec: 90, roninHint: false, comp: null,
+  mode: 'medis', mix: { umum: 50, medis: 30, sm: 20 }, clueSec: 20, discussSec: 90, roninHint: false, comp: null, wordLang: getLang(),
 };
 
 let db = null, me = null;
@@ -43,7 +51,7 @@ const amPlaying = () => participants().includes(me);
 const amAlive = () => !!g().alive?.[me];
 const secs = (ms) => Math.max(0, Math.ceil(ms / 1000));
 function toast(msg, ms = 2600) {
-  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = TR.tr(msg); document.body.appendChild(t);
   setTimeout(() => t.remove(), ms);
 }
 function lobbyPlayers() {
@@ -150,7 +158,7 @@ function leaveListeners() {
 }
 
 async function leaveRoom() {
-  if (!confirm('Keluar dari room?')) return;
+  if (!confirmT('Keluar dari room?')) return;
   const code = S.code;
   try { if (g().status === 'lobby' && S.players?.[me]) await db.remove(`rooms/${code}/players/${me}`); } catch {}
   LS.del('uc_room'); leaveListeners(); S.screen = 'home'; render();
@@ -237,7 +245,8 @@ async function startGame() {
     const roles = E.assignRoles(plist.map(p => ({ id: p.uid, key: E.nameKey(p.name) })), comp, hist());
     const mix = st.mode === 'medis' ? st.mix : st.mode === 'keluarga' ? { keluarga: 1 } : { umum: 1 };
     const used = new Set(Object.keys(S.group ? (S.group.used || {}) : LS.get('uc_used', {})));
-    const { pair, resetCat } = E.pickPair(BANK, mix, used, retiredSet());
+    const bank = bankOf(st);
+    const { pair, resetCat } = E.pickPair(bank, mix, used, retiredSet());
     const w = E.wordsFor(pair);
     const secret = {}, names = {};
     const no = (g().no || 0) + 1;
@@ -256,11 +265,11 @@ async function startGame() {
     // anti-ulang kata
     if (S.group) {
       const upd = { [pair.id]: true };
-      if (resetCat) BANK.filter(p => p.cat === resetCat && p.id !== pair.id).forEach(p => { upd[p.id] = null; });
+      if (resetCat) bank.filter(p => p.cat === resetCat && p.id !== pair.id).forEach(p => { upd[p.id] = null; });
       await db.update(`groups/${S.meta.group}/used`, upd);
     } else {
       const u = LS.get('uc_used', {});
-      if (resetCat) BANK.filter(p => p.cat === resetCat).forEach(p => delete u[p.id]);
+      if (resetCat) bank.filter(p => p.cat === resetCat).forEach(p => delete u[p.id]);
       u[pair.id] = true; LS.set('uc_used', u);
     }
   } catch (e) { toast('Gagal memulai: ' + (e.code || e.message)); console.error(e); }
@@ -451,7 +460,7 @@ async function hostAction(a) {
     if (a === 'roninskip') await G2({ status: 'accept', roninGuess: { uid: G.roninUid, text: '(tidak menebak)' }, akey: `${G.no}-${G.round}-a`, acceptCount: 0 });
     if (a === 'goclue') await goClue(1);
     if (a === 'lobby') await G2({ status: 'lobby' });
-    if (a === 'end') { if (confirm('Akhiri game ini? Peran dan kata akan dibuka tanpa pemenang.')) await G2({ status: 'over', winner: 'none', pts: {}, spec: {}, saved: true,
+    if (a === 'end') { if (confirmT('Akhiri game ini? Peran dan kata akan dibuka tanpa pemenang.')) await G2({ status: 'over', winner: 'none', pts: {}, spec: {}, saved: true,
       reveal: { roles: roles(), samuraiWord: S.hostonly.samuraiWord, ninjaWord: S.hostonly.ninjaWord, pairId: S.hostonly.pairId, cat: S.hostonly.cat, hint: S.hostonly.hint } }); }
   } catch (e) { toast('Gagal: ' + (e.code || e.message)); }
   finally { busy = false; }
@@ -472,16 +481,16 @@ function render() {
   else if (!S.code) html = viewHome();
   else if (!S.meta || !S.game) html = `<div class="wrap"><p class="muted center" style="margin-top:40vh">Memuat room…</p></div>`;
   else html = viewRoom();
-  app.innerHTML = html;
+  app.innerHTML = html; TR.apply(app);
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch {} } }
   if (S.holding) setHold(true);
   updateTimers();
 }
 
 function topBar(title = 'Undercover Samurai') {
-  return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Semua game</a>
+  return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Game</a>
     <span class="brand">${esc(title)}</span>
-    <span class="right">${S.code ? `<button class="btn sm ghost" data-a="leave">Keluar</button>` : ''}</span></div>`;
+    <span class="right">${langButton()}${S.code ? `<button class="btn sm ghost" data-a="leave">Keluar</button>` : ''}</span></div>`;
 }
 
 function viewHome() {
@@ -511,7 +520,7 @@ function viewHome() {
     <div class="card"><label for="jc">Gabung room</label>
       <div class="row"><input id="jc" class="grow code" style="font-size:24px;letter-spacing:6px;min-height:56px" maxlength="4" placeholder="KODE" value="${esc(S.joinCode || '')}" autocapitalize="characters">
       <button class="btn gold sm" style="min-height:56px" data-a="join">Gabung</button></div></div>
-    <p class="small muted center">v${VERSION} · bank kata ${BANK.length} pasangan</p>
+    <p class="small muted center">v${VERSION} · ${L(`bank kata ${BANK.length} + ${BANK_EN.length} pasangan`, `word banks: ${BANK.length} Indonesian + ${BANK_EN.length} English pairs`)}</p>
   </div></div>`;
 }
 
@@ -556,17 +565,22 @@ function viewLobby() {
       ${S.meta.bandar && host ? '<p class="small muted">Kamu Bandar: tidak ikut main.</p>' : ''}
     </div>
     <div class="card"><h2>Pengaturan</h2>
-      ${host ? settingsForm(st, n) : `<p>Tema: <b>${esc(modeText)}</b></p><p>Komposisi: <b>${compText(comp)}</b></p>
+      ${host ? settingsForm(st, n) : `<p>Tema: <b>${esc(modeText)}</b></p><p data-notr>${L('Bahasa kata', 'Word language')}: <b>${st.wordLang === 'en' ? 'English' : 'Indonesia'}</b></p><p>Komposisi: <b>${compText(comp)}</b></p>
         <p>Waktu petunjuk ${st.clueSec} dtk · diskusi ${st.discussSec ? st.discussSec + ' dtk' : 'tanpa batas'}${st.roninHint ? ' · Ronin dapat petunjuk' : ''}</p><p class="small muted">Hanya host yang bisa mengubah.</p>`}
     </div>
     ${S.meta.group ? `<button class="btn" data-a="board">${S.showBoard ? 'Tutup peringkat' : 'Lihat peringkat grup'}</button>${S.showBoard ? viewBoard() : ''}` : ''}
     ${host ? '' : '<p class="center muted">Menunggu host memulai…</p>'}
-    <details class="card"><summary><b>Cara main singkat</b></summary><div class="small" style="margin-top:8px">
+    <details class="card"><summary><b>Cara main singkat</b></summary><div class="small" style="margin-top:8px" data-notr>${L(`
       <p>1. Tiap orang tahan kartu untuk melihat kata. Samurai mendapat kata yang sama; Ninja mendapat kata yang mirip (dan tidak tahu dirinya Ninja); Ronin tidak mendapat kata.</p>
       <p>2. Bergiliran ucapkan <b>satu petunjuk lisan</b> tentang katamu, jangan terlalu jelas.</p>
       <p>3. Diskusi, lalu voting rahasia di HP. Yang suaranya terbanyak tersingkir dan perannya dibuka.</p>
       <p>4. Ronin yang tersingkir boleh menebak kata Samurai: benar = Ronin menang.</p>
-      <p>5. Samurai menang bila semua penyusup tersingkir; penyusup menang bila tinggal satu Samurai.</p></div></details>
+      <p>5. Samurai menang bila semua penyusup tersingkir; penyusup menang bila tinggal satu Samurai.</p>`, `
+      <p>1. Everyone holds their card to see their word. Samurai get the same word; the Ninja gets a similar word (and doesn't know they are the Ninja); the Ronin gets no word.</p>
+      <p>2. Take turns giving <b>one spoken clue</b> about your word, without making it too obvious.</p>
+      <p>3. Discuss, then vote in secret on your phone. The player with the most votes is out and their role is revealed.</p>
+      <p>4. A Ronin who is voted out may guess the Samurai word: correct = the Ronin wins.</p>
+      <p>5. Samurai win when every impostor is out; the impostors win when only one Samurai is left.</p>`)}</div></details>
   </div>`;
 }
 
@@ -578,8 +592,10 @@ function settingsForm(st, n) {
     <div><label>Tema kata</label><div class="grid3">
       ${[['umum', 'Umum'], ['medis', 'Medis'], ['keluarga', 'Keluarga']].map(([k, l]) => `<button class="choice ${st.mode === k ? 'sel' : ''}" data-a="mode" data-v="${k}">${l}</button>`).join('')}
     </div>${st.mode === 'keluarga' ? '<p class="small muted" style="margin-top:6px">Keluarga memakai 100 kata sederhana khusus anak, Ronin berpetunjuk, dan waktu 30 detik.</p>' : ''}</div>
+    <div><label>Bahasa kata</label><div class="grid2">${[['id', '🇮🇩 Indonesia'], ['en', '🇬🇧 English']].map(([k, l]) => `<button class="choice ${(st.wordLang || 'id') === k ? 'sel' : ''}" data-a="wlang" data-v="${k}" data-notr>${l}</button>`).join('')}</div>
+      <p class="small muted" style="margin-top:6px">Semua pemain mendapat kata dalam bahasa ini, apa pun bahasa tampilan HP-nya.</p></div>
     ${st.mode === 'medis' ? `<div><label>Rasio kata (persen)</label><div class="grid2">
-      ${['umum', 'medis', 'sm'].map(k => `<div><div class="small muted">${CATEGORY_LABEL[k]}</div><input id="mix_${k}" type="number" inputmode="numeric" min="0" max="100" value="${st.mix[k]}" data-mix="${k}"></div>`).join('')}
+      ${['umum', 'medis', 'sm'].map(k => `<div><div class="small muted">${catLabel(k)}</div><input id="mix_${k}" type="number" inputmode="numeric" min="0" max="100" value="${st.mix[k]}" data-mix="${k}"></div>`).join('')}
     </div></div>` : ''}
     <div class="grid2"><div><label for="clue">Waktu petunjuk (dtk)</label><input id="clue" type="number" inputmode="numeric" min="5" max="120" value="${st.clueSec}" data-set="clueSec"></div>
       <div><label for="disc">Diskusi (dtk, 0 = bebas)</label><input id="disc" type="number" inputmode="numeric" min="0" max="600" value="${st.discussSec}" data-set="discussSec"></div></div>
@@ -611,8 +627,8 @@ function wordCard() {
   const sec = S.secret;
   if (!sec || sec.no !== g().no) return `<div class="hold"><div class="cover">Memuat kartumu…</div></div>`;
   const inner = sec.ronin
-    ? `<div style="font-size:40px">🍂</div><div class="word">Kamu Ronin</div><div class="small">Kamu tidak punya kata. Berbaurlah!</div>${sec.hint ? `<div style="margin-top:8px" class="badge gold">Petunjuk: ${esc(sec.hint)}</div>` : ''}`
-    : `<div class="small muted">Katamu</div><div class="word">${esc(sec.word)}</div><div class="small muted" style="margin-top:6px">Jangan tunjukkan ke siapa pun</div>`;
+    ? `<div style="font-size:40px">🍂</div><div class="word">Kamu Ronin</div><div class="small">Kamu tidak punya kata. Berbaurlah!</div>${sec.hint ? `<div style="margin-top:8px" class="badge gold" data-notr>${L('Petunjuk', 'Hint')}: ${esc(sec.hint)}</div>` : ''}`
+    : `<div class="small muted">Katamu</div><div class="word" data-notr>${esc(sec.word)}</div><div class="small muted" style="margin-top:6px">Jangan tunjukkan ke siapa pun</div>`;
   return `<div class="hold" data-hold="1"><div class="cover">🔒 Tahan di sini untuk melihat katamu</div><div class="secret" style="display:none">${inner}</div></div>`;
 }
 
@@ -712,7 +728,7 @@ function viewGame() {
     }
     case 'accept': {
       const sent = S._acceptSent === G.akey; const canVote = !bandar && amPlaying() && G.roninUid !== me;
-      main = `<div class="card stack center"><h2>Ronin menebak:</h2><div class="big" style="font-size:28px;color:var(--gold)">"${esc(G.roninGuess?.text)}"</div>
+      main = `<div class="card stack center"><h2>Ronin menebak:</h2><div class="big" style="font-size:28px;color:var(--gold)" data-notr>"${esc(G.roninGuess?.text)}"</div>
         <p class="muted small">Tebakan tidak persis sama dengan kata Samurai. Apakah tebakan ini bisa diterima?</p>
         ${canVote ? (sent ? '<div class="banner ok">Pilihanmu terkirim.</div>' : `<div class="grid2"><button class="btn gold" data-a="accept" data-v="1">Terima</button><button class="btn" data-a="accept" data-v="0">Tolak</button></div>`) : ''}
         <p class="big">${G.acceptCount || 0}/${acceptVoters().length} sudah memilih</p></div>`;
@@ -737,7 +753,7 @@ function bandarInfo(compact = false) {
   return `<details class="card" style="text-align:left;margin-top:10px"><summary><b>Catatan Bandar</b></summary>${bandarTable(H)}</details>`;
 }
 function bandarTable(H) {
-  return `<p class="small" style="margin-top:8px">Kata Samurai: <b>${esc(H.samuraiWord)}</b> · Kata Ninja: <b>${esc(H.ninjaWord)}</b></p>
+  return `<p class="small" style="margin-top:8px">Kata Samurai: <b data-notr>${esc(H.samuraiWord)}</b> · Kata Ninja: <b data-notr>${esc(H.ninjaWord)}</b></p>
     <ul class="list">${participants().filter(u => H.roles?.[u]).map(u => `<li><span class="grow">${esc(nameOf(u))}</span><span class="badge">${E.ROLE_INFO[H.roles[u]].icon} ${E.ROLE_INFO[H.roles[u]].name}</span></li>`).join('')}</ul>`;
 }
 
@@ -749,12 +765,12 @@ function viewOver() {
   const rows = participants().map(u => {
     const r = rl[u]; const word = r === E.RONIN ? '—' : r === E.NINJA ? rv.ninjaWord : rv.samuraiWord;
     const sp = G.spec?.[u];
-    return `<tr><td>${esc(nameOf(u))}${u === me ? ' (kamu)' : ''}${sp ? `<div class="small muted">tebak ${esc(nameOf(sp.target))} ${sp.hit ? '✅' : '❌'}</div>` : ''}</td><td>${r ? E.ROLE_INFO[r].icon + ' ' + E.ROLE_INFO[r].name : ''}</td><td>${esc(word)}</td><td class="n"><b>${G.pts?.[u] ? '+' + G.pts[u] : 0}</b></td></tr>`;
+    return `<tr><td>${esc(nameOf(u))}${u === me ? L(' (kamu)', ' (you)') : ''}${sp ? `<div class="small muted">tebak ${esc(nameOf(sp.target))} ${sp.hit ? '✅' : '❌'}</div>` : ''}</td><td>${r ? E.ROLE_INFO[r].icon + ' ' + E.ROLE_INFO[r].name : ''}</td><td data-notr>${esc(word)}</td><td class="n"><b>${G.pts?.[u] ? '+' + G.pts[u] : 0}</b></td></tr>`;
   }).join('');
   return `<div class="card stack"><div class="win">${title}</div>${sub ? `<p class="center">${sub}</p>` : ''}
-    <div class="grid2 center"><div class="card" style="padding:10px"><div class="small muted">Kata Samurai</div><div class="big" style="color:var(--gold)">${esc(rv.samuraiWord)}</div></div>
-      <div class="card" style="padding:10px;margin-top:0"><div class="small muted">Kata Ninja</div><div class="big">${esc(rv.ninjaWord)}</div></div></div>
-    <p class="small muted center">Kategori: ${esc(CATEGORY_LABEL[rv.cat] || rv.cat)} · petunjuk: ${esc(rv.hint)}</p>
+    <div class="grid2 center"><div class="card" style="padding:10px"><div class="small muted">Kata Samurai</div><div class="big" style="color:var(--gold)" data-notr>${esc(rv.samuraiWord)}</div></div>
+      <div class="card" style="padding:10px;margin-top:0"><div class="small muted">Kata Ninja</div><div class="big" data-notr>${esc(rv.ninjaWord)}</div></div></div>
+    <p class="small muted center" data-notr>${L('Kategori', 'Category')}: ${esc(catLabel(rv.cat))} · ${L('petunjuk', 'hint')}: ${esc(rv.hint)}</p>
     <table class="t"><tr><th>Nama</th><th>Peran</th><th>Kata</th><th class="n">Poin</th></tr>${rows}</table>
     ${S.meta.group && amPlaying() ? (rated ? '<p class="center small muted">Terima kasih atas penilaianmu.</p>' : `<div class="center"><p class="small muted">Pasangan kata ini bagus?</p>
       <div class="grid2"><button class="btn" data-a="rate" data-v="1">👍 Bagus</button><button class="btn" data-a="rate" data-v="-1">👎 Kurang</button></div></div>`) : ''}
@@ -785,7 +801,7 @@ function updateTimers() {
   if (!db) return;
   document.querySelectorAll('[data-ends]').forEach(el => {
     const left = secs(+el.dataset.ends - db.now());
-    el.textContent = left > 0 ? left : 'Waktu habis';
+    el.textContent = left > 0 ? left : TR.tr('Waktu habis');
     el.classList.toggle('low', left <= 5);
   });
 }
@@ -793,7 +809,7 @@ function updateTimers() {
 // ---------- interaksi ----------
 async function saveSettings(patch) {
   const st = { ...(S.settings || DEFAULT_SETTINGS), ...patch };
-  LS.set('uc_settings', { mode: st.mode, mix: st.mix, clueSec: st.clueSec, discussSec: st.discussSec, roninHint: st.roninHint });
+  LS.set('uc_settings', { mode: st.mode, mix: st.mix, clueSec: st.clueSec, discussSec: st.discussSec, roninHint: st.roninHint, wordLang: st.wordLang });
   await db.set(R('settings'), st).catch(e => toast('Gagal menyimpan: ' + (e.code || e.message)));
 }
 
@@ -802,6 +818,7 @@ app.addEventListener('click', async (ev) => {
   const a = el.dataset.a, v = el.dataset.v;
   const G = g();
   switch (a) {
+    case 'lang': setLang(getLang() === 'id' ? 'en' : 'id'); render(); break;
     case 'reload': location.reload(); break;
     case 'tab': S.homeTab = S.homeTab === v ? null : v; render(); break;
     case 'gcreate': await createGroup(document.getElementById('gname').value); break;
@@ -817,7 +834,7 @@ app.addEventListener('click', async (ev) => {
       try { if (navigator.share) await navigator.share({ title: 'The Undercover Samurai', text: `Gabung room ${S.code}`, url }); else { await navigator.clipboard.writeText(url); toast('Link disalin.'); } } catch {}
       break;
     }
-    case 'kick': if (confirm('Keluarkan pemain ini?')) await db.remove(R(`players/${v}`)); break;
+    case 'kick': if (confirmT('Keluarkan pemain ini?')) await db.remove(R(`players/${v}`)); break;
     case 'mode': {
       const p = { mode: v };
       if (v === 'keluarga') Object.assign(p, { roninHint: true, clueSec: 30 });
@@ -825,6 +842,7 @@ app.addEventListener('click', async (ev) => {
       await saveSettings(p); break;
     }
     case 'roninhint': await saveSettings({ roninHint: el.checked }); break;
+    case 'wlang': await saveSettings({ wordLang: v }); break;
     case 'compmode': {
       const n = lobbyPlayers().filter(p => !(S.meta.bandar && p.uid === S.meta.host)).length;
       if (S.settings?.comp && S.settings.comp.n === n) await saveSettings({ comp: null });
