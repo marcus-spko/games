@@ -102,7 +102,7 @@ async function createRoom(bandar) {
   if (!code) return toast('Gagal membuat room, coba lagi.');
   const settings = { ...DEFAULT_SETTINGS, ...(LS.get('uc_settings') || {}), comp: null };
   const room = {
-    meta: { host: me, hostSeen: TS, createdAt: TS, bandar: !!bandar, group: grp?.id || null, groupName: grp?.name || null, v: VERSION },
+    meta: { host: me, hostSeen: TS, createdAt: TS, bandar: !!bandar, group: grp?.id || null, groupName: grp?.name || null, game: 'uc', v: VERSION },
     settings, game: { status: 'lobby', no: 0 },
     players: bandar ? null : { [me]: { name, joined: TS, seen: TS } },
   };
@@ -118,6 +118,7 @@ async function joinRoom(code) {
   if (!/^[A-Z]{4}$/.test(code)) return toast('Kode room terdiri dari 4 huruf.');
   const meta = await db.get(`rooms/${code}/meta`).catch(() => null);
   if (!meta || db.now() - (meta.createdAt || 0) > 86400000) return toast('Room tidak ditemukan atau sudah kedaluwarsa.');
+  if (meta.game && meta.game !== 'uc') return toast('Kode ini untuk game lain (Pasien Nol). Buka game itu dari beranda.');
   const mine = await db.get(`rooms/${code}/players/${me}`);
   if (mine) await db.update(`rooms/${code}/players/${me}`, { name, seen: TS });
   else {
@@ -131,7 +132,7 @@ async function joinRoom(code) {
 async function enterRoom(code, resuming = false) {
   leaveListeners();
   const meta = await db.get(`rooms/${code}/meta`).catch(() => null);
-  if (!meta || db.now() - (meta.createdAt || 0) > 86400000) { LS.del('uc_room'); if (!resuming) toast('Room tidak ditemukan.'); return; }
+  if (!meta || db.now() - (meta.createdAt || 0) > 86400000 || (meta.game && meta.game !== 'uc')) { LS.del('uc_room'); if (!resuming) toast('Room tidak ditemukan.'); return; }
   const mine = await db.get(`rooms/${code}/players/${me}`).catch(() => null);
   if (!mine && meta.host !== me) { LS.del('uc_room'); return; }
   S.code = code; LS.set('uc_room', code);

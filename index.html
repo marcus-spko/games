@@ -21,7 +21,10 @@
     <span class="ico">⚔️</span>
     <span><b>The Undercover Samurai</b><br><span class="small muted">Tebak penyusup dari petunjuk lisan. Tema Umum, Medis, Keluarga.</span></span>
   </a>
-  <div class="tile soon"><span class="ico">🦠</span><span><b>Pasien Nol</b><br><span class="small muted">Tebak peran ala Werewolf · segera</span></span></div>
+  <a class="tile" id="t-pn" href="pasien-nol/">
+    <span class="ico">🦠</span>
+    <span><b>Pasien Nol</b> <span class="badge gold">baru</span><br><span class="small muted">5–8 pemain. Tebak peran ala Werewolf: siapa yang menulari? Ada tema non-medis Desa Samurai.</span></span>
+  </a>
 
   <h2 style="margin-top:18px">Kartu & papan</h2>
   <div class="tile soon"><span class="ico">🃏</span><span><b>Kartu Kilat</b><br><span class="small muted">2–8 pemain · segera</span></span></div>
@@ -34,7 +37,7 @@
   const net = document.getElementById('net');
   const upd = () => { net.textContent = navigator.onLine ? '● Online' : '● Offline'; net.className = 'pill ' + (navigator.onLine ? 'on' : 'bad'); };
   addEventListener('online', upd); addEventListener('offline', upd); upd();
-  if (new URLSearchParams(location.search).get('mock') === '1') document.getElementById('t-uc').href = 'undercover/?mock=1';
+  if (new URLSearchParams(location.search).get('mock') === '1') { document.getElementById('t-uc').href = 'undercover/?mock=1'; document.getElementById('t-pn').href = 'pasien-nol/?mock=1'; }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
