@@ -1,6 +1,6 @@
 // Service worker MW Games: utamakan versi terbaru dari internet, simpan salinan untuk dibuka saat sinyal lemah.
 // Hanya berlaku di folder /games/ (tidak mengganggu SakuSKO atau Guardians).
-const CACHE = 'mwg-v0.1.0';
+const CACHE = 'mwg-v0.2.0';
 const CORE = ['./', './index.html', './css/app.css', './manifest.webmanifest', './icons/icon-192.png',
   './undercover/', './undercover/index.html', './undercover/app.js', './undercover/engine.js', './undercover/words.js',
   './js/db.js', './js/qrcode.mjs', './js/firebase-app.js', './js/firebase-auth.js', './js/firebase-database.js'];

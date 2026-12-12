@@ -7,7 +7,7 @@ import * as E from './engine.js';
 import { BANK, CATEGORY_LABEL } from './words.js';
 import qrcode from '../js/qrcode.mjs';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const app = document.getElementById('app');
 const PAIRS = Object.fromEntries(BANK.map(p => [p.id, p]));
 const HOST_STALE_MS = 30000;
@@ -234,7 +234,7 @@ async function startGame() {
     let comp = st.comp && st.comp.n === n ? { samurai: st.comp.samurai, ninja: st.comp.ninja, ronin: st.comp.ronin } : E.composition(n);
     if (E.validComposition(comp, n)) comp = E.composition(n);
     const roles = E.assignRoles(plist.map(p => ({ id: p.uid, key: E.nameKey(p.name) })), comp, hist());
-    const mix = st.mode === 'medis' ? st.mix : { umum: 1 };
+    const mix = st.mode === 'medis' ? st.mix : st.mode === 'keluarga' ? { keluarga: 1 } : { umum: 1 };
     const used = new Set(Object.keys(S.group ? (S.group.used || {}) : LS.get('uc_used', {})));
     const { pair, resetCat } = E.pickPair(BANK, mix, used, retiredSet());
     const w = E.wordsFor(pair);
@@ -510,7 +510,7 @@ function viewHome() {
     <div class="card"><label for="jc">Gabung room</label>
       <div class="row"><input id="jc" class="grow code" style="font-size:24px;letter-spacing:6px;min-height:56px" maxlength="4" placeholder="KODE" value="${esc(S.joinCode || '')}" autocapitalize="characters">
       <button class="btn gold sm" style="min-height:56px" data-a="join">Gabung</button></div></div>
-    <p class="small muted center">v${VERSION} · bank kata ${BANK.length} pasangan (belum diperiksa)</p>
+    <p class="small muted center">v${VERSION} · bank kata ${BANK.length} pasangan</p>
   </div></div>`;
 }
 
@@ -576,7 +576,7 @@ function settingsForm(st, n) {
   return `<div class="stack">
     <div><label>Tema kata</label><div class="grid3">
       ${[['umum', 'Umum'], ['medis', 'Medis'], ['keluarga', 'Keluarga']].map(([k, l]) => `<button class="choice ${st.mode === k ? 'sel' : ''}" data-a="mode" data-v="${k}">${l}</button>`).join('')}
-    </div>${st.mode === 'keluarga' ? '<p class="small muted" style="margin-top:6px">Keluarga v1 memakai kata Umum + Ronin berpetunjuk + waktu 30 detik. Bank kata khusus anak menyusul.</p>' : ''}</div>
+    </div>${st.mode === 'keluarga' ? '<p class="small muted" style="margin-top:6px">Keluarga memakai 100 kata sederhana khusus anak, Ronin berpetunjuk, dan waktu 30 detik.</p>' : ''}</div>
     ${st.mode === 'medis' ? `<div><label>Rasio kata (persen)</label><div class="grid2">
       ${['umum', 'medis', 'sm'].map(k => `<div><div class="small muted">${CATEGORY_LABEL[k]}</div><input id="mix_${k}" type="number" inputmode="numeric" min="0" max="100" value="${st.mix[k]}" data-mix="${k}"></div>`).join('')}
     </div></div>` : ''}

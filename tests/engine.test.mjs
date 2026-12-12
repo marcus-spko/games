@@ -71,16 +71,19 @@ test('pilih pasangan: ikut rasio, tanpa ulang, reset saat habis', () => {
 });
 
 test('bank kata: id unik, kategori sah, kata A ≠ kata B, ada petunjuk', () => {
-  assert.equal(BANK.length, 100);
-  assert.equal(new Set(BANK.map(p => p.id)).size, 100);
+  assert.equal(BANK.length, 347);
+  assert.equal(new Set(BANK.map(p => p.id)).size, BANK.length);
+  const per = {}; for (const p of BANK) per[p.cat] = (per[p.cat] || 0) + 1;
+  assert.deepEqual(per, { umum: 147, medis: 60, sm: 40, keluarga: 100 });
   for (const p of BANK) {
-    assert.ok(['umum', 'medis', 'sm'].includes(p.cat), p.id);
+    assert.ok(['umum', 'medis', 'sm', 'keluarga'].includes(p.cat), p.id);
+    for (const syn of [...p.synA, ...p.synB]) assert.ok(!E.matchGuess(syn, p.a === syn ? p.b : (p.synA.includes(syn) ? p.b : p.a), []), `sinonim "${syn}" bentrok di ${p.id}`);
     assert.notEqual(E.normalize(p.a), E.normalize(p.b), p.id);
     assert.ok(p.hint, p.id);
   }
   const words = BANK.flatMap(p => [E.normalize(p.a), E.normalize(p.b)]);
   const dup = words.filter((w, i) => words.indexOf(w) !== i);
-  assert.ok(dup.length <= 6, 'kata dipakai di >1 pasangan: ' + dup);
+  assert.equal(dup.length, 0, 'kata dipakai di >1 pasangan: ' + dup);
 });
 
 test('hitung suara dan seri', () => {
