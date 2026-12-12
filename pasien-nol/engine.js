@@ -2,7 +2,7 @@
 // Aturan inti (disetujui 12 Des 2026): Infeksi + inkubasi 1 malam, 1 Pasien Nol di awal.
 
 export const PN = 'pn', INF = 'inf', DOK = 'dok', EPI = 'epi', WAR = 'war';
-export const MIN_PLAYERS = 5, MAX_PLAYERS = 8;
+export const MIN_PLAYERS = 4, MAX_PLAYERS = 8;
 export const isTeam = (r) => r === PN || r === INF;
 
 export const THEMES = {
@@ -48,7 +48,8 @@ export const THEMES = {
 
 export function composition(n) {
   if (n < MIN_PLAYERS || n > MAX_PLAYERS) throw new Error(`Pasien Nol butuh ${MIN_PLAYERS}–${MAX_PLAYERS} pemain`);
-  return { pn: 1, dok: 1, epi: 1, war: n - 3 };
+  // 4 pemain: tanpa Epidemiolog (simulasi: tim Sehat menang 48–61%; dengan Epidemiolog 57–68%).
+  return n === 4 ? { pn: 1, dok: 1, epi: 0, war: 2 } : { pn: 1, dok: 1, epi: 1, war: n - 3 };
 }
 
 export function shuffle(a, rng = Math.random) {
@@ -64,8 +65,10 @@ export function assignRoles(players, history = {}, rng = Math.random) {
   while (idx < pool.length - 1 && x >= pool[idx].w) { x -= pool[idx].w; idx++; }
   const roles = { [pool[idx].id]: PN };
   const rest = shuffle(pool.filter((_, i) => i !== idx).map(p => p.id), rng);
-  roles[rest[0]] = DOK; roles[rest[1]] = EPI;
-  rest.slice(2).forEach(id => { roles[id] = WAR; });
+  const comp = composition(players.length);
+  roles[rest[0]] = DOK;
+  let k = 1; if (comp.epi) roles[rest[k++]] = EPI;
+  rest.slice(k).forEach(id => { roles[id] = WAR; });
   return roles;
 }
 

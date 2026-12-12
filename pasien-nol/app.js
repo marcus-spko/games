@@ -5,7 +5,7 @@ import { connect, TS, MOCK } from '../js/db.js';
 import * as P from './engine.js';
 import qrcode from '../js/qrcode.mjs';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const GAME = 'pn';
 const app = document.getElementById('app');
 const HOST_STALE_MS = 30000;
@@ -353,7 +353,7 @@ function viewHome() {
   const name = LS.get('name') || ''; const grp = LS.get('uc_group');
   return `<div class="wrap">${topBar()}<div class="stack">
     <div class="card center"><div style="font-size:44px">🦠🩺🔬</div><h1>Pasien Nol</h1>
-      <p class="muted small">Game tebak peran untuk 5–8 orang. Malam: aksi rahasia di HP. Siang: diskusi tatap muka dan voting karantina. Ada juga tema non-medis "Ninja Penyusup di Desa Samurai".</p></div>
+      <p class="muted small">Game tebak peran untuk 4–8 orang. Malam: aksi rahasia di HP. Siang: diskusi tatap muka dan voting karantina. Ada juga tema non-medis "Ninja Penyusup di Desa Samurai".</p></div>
     ${MOCK ? '<div class="banner warn">Mode uji: tidak tersambung internet, hanya untuk pengujian.</div>' : ''}
     ${!S.connected ? '<div class="banner bad">Koneksi terputus. Mencoba menyambung…</div>' : ''}
     <div class="card"><label for="nm">Namamu</label><input id="nm" maxlength="20" placeholder="contoh: Marcus" value="${esc(name)}" autocomplete="nickname"></div>
@@ -391,7 +391,7 @@ function viewLobby() {
       ${S.meta.bandar ? '<div style="margin-top:6px"><span class="badge gold">Mode Bandar</span></div>' : ''}
       <div class="row" style="margin-top:10px"><button class="btn sm grow" data-a="qr">${S.showQR ? 'Tutup QR' : 'Tampilkan QR'}</button><button class="btn sm grow" data-a="share">Bagikan link</button></div>
       ${S.showQR ? `<div class="qr" style="margin-top:12px">${qrSvg(joinUrl())}</div>` : ''}</div>
-    <div class="card"><div class="row"><h2 class="grow">Pemain (${n}/8)</h2>${n < 5 ? '<span class="pill warn">min. 5</span>' : n > 8 ? '<span class="pill bad">maks. 8</span>' : '<span class="pill on">siap</span>'}</div>
+    <div class="card"><div class="row"><h2 class="grow">Pemain (${n}/8)</h2>${n < 4 ? '<span class="pill warn">min. 4</span>' : n > 8 ? '<span class="pill bad">maks. 8</span>' : '<span class="pill on">siap</span>'}</div>
       <ul class="list">${ps.map(p => `<li><span class="dot ${online(p) ? 'on' : 'off'}"></span><span class="grow">${esc(p.name)}${p.uid === me ? ' <span class="badge">kamu</span>' : ''}${p.uid === S.meta.host ? ' <span class="badge gold">host</span>' : ''}</span>
         ${host && p.uid !== me ? `<button class="btn sm ghost" data-a="kick" data-v="${p.uid}">Keluarkan</button>` : ''}</li>`).join('') || '<li class="muted">Belum ada pemain.</li>'}</ul></div>
     <div class="card"><h2>Pengaturan</h2>${host ? `<div class="stack">
@@ -404,8 +404,8 @@ function viewLobby() {
       <div class="grid2"><div><label for="ns">Waktu malam (dtk)</label><input id="ns" type="number" inputmode="numeric" min="15" max="180" value="${st.nightSec}" data-set="nightSec"></div>
         <div><label for="ds">Diskusi (dtk, 0 = bebas)</label><input id="ds" type="number" inputmode="numeric" min="0" max="900" value="${st.discussSec}" data-set="discussSec"></div></div>
       <label class="toggle"><span><b>Narasi suara</b><br><span class="small muted">HP host membacakan "Malam tiba…" dan "Pagi tiba…"</span></span><input type="checkbox" data-a="voice" ${st.voice ? 'checked' : ''}></label>
-      <p class="small">Peran: 1 ${th.role.pn} · 1 ${th.role.dok} · 1 ${th.role.epi} · ${Math.max(0, n - 3)} ${th.role.war}</p>
-      <button class="btn primary" data-a="start" ${n < 5 || n > 8 ? 'disabled' : ''}>Mulai game</button></div>`
+      <p class="small">Peran: ${n === 4 ? `1 ${th.role.pn} · 1 ${th.role.dok} · 2 ${th.role.war} (4 pemain: tanpa ${th.role.epi})` : `1 ${th.role.pn} · 1 ${th.role.dok} · 1 ${th.role.epi} · ${Math.max(0, n - 3)} ${th.role.war}`}</p>
+      <button class="btn primary" data-a="start" ${n < 4 || n > 8 ? 'disabled' : ''}>Mulai game</button></div>`
       : `<p>Tema: <b>${esc(th.title)}</b></p><p>Akurasi ${th.role.epi}: <b>${st.acc >= 1 ? '100%' : '80%'}</b></p><p class="small muted">Hanya host yang bisa mengubah.</p>`}</div>
     ${S.meta.group ? `<button class="btn" data-a="board">${S.showBoard ? 'Tutup peringkat' : 'Lihat peringkat grup'}</button>${S.showBoard ? viewBoard() : ''}` : ''}
     ${host ? '' : '<p class="center muted">Menunggu host memulai…</p>'}

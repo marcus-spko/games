@@ -8,9 +8,12 @@ function seeded(seed = 1) {
 }
 const ids = (n) => Array.from({ length: n }, (_, i) => 'u' + i);
 
-test('komposisi 5–8: 1 Pasien Nol, 1 Dokter, 1 Epidemiolog, sisanya Warga', () => {
+test('komposisi 5–8: 1 Pasien Nol, 1 Dokter, 1 Epidemiolog, sisanya Warga; 4 pemain tanpa Epidemiolog', () => {
   for (let n = 5; n <= 8; n++) assert.deepEqual(P.composition(n), { pn: 1, dok: 1, epi: 1, war: n - 3 });
-  assert.throws(() => P.composition(4)); assert.throws(() => P.composition(9));
+  assert.deepEqual(P.composition(4), { pn: 1, dok: 1, epi: 0, war: 2 });
+  assert.throws(() => P.composition(3)); assert.throws(() => P.composition(9));
+  const rng = seeded(4);
+  for (let i = 0; i < 300; i++) { const r = Object.values(P.assignRoles(ids(4).map((id, j) => ({ id, key: 'k' + j })), {}, rng)).sort(); assert.deepEqual(r, ['dok', 'pn', 'war', 'war']); }
 });
 
 test('pembagian peran: jumlah tepat & yang jarang jadi Pasien Nol lebih sering terpilih', () => {
