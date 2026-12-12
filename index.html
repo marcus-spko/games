@@ -35,7 +35,10 @@
     <span class="ico">🚢</span>
     <span><b>Tembak Kapal</b> <span class="badge gold">baru</span><br><span class="small muted">1–4 pemain. Susun armada rahasia, tenggelamkan lawan! Bisa ditemani bot, atau main solo tanpa internet.</span></span>
   </a>
-  <div class="tile soon"><span class="ico">♟️</span><span><b>Catur Berempat</b><br><span class="small muted">4 pemain, 2 lawan 2 atau semua lawan semua · segera</span></span></div>
+  <a class="tile" id="t-cb" href="catur-berempat/">
+    <span class="ico">♛</span>
+    <span><b>Catur Berempat</b> <span class="badge gold">baru</span><br><span class="small muted">1–4 pemain. Semua lawan semua atau tim 2 lawan 2; 2 pemain = catur klasik. Bisa ditemani bot, atau main solo tanpa internet.</span></span>
+  </a>
 
   <p class="small muted center" style="margin-top:24px">Gratis · tanpa iklan · tanpa akun.<br>Game bersama butuh internet; data yang dipakai sangat kecil.</p>
 </main>
@@ -43,7 +46,7 @@
   const net = document.getElementById('net');
   const upd = () => { net.textContent = navigator.onLine ? '● Online' : '● Offline'; net.className = 'pill ' + (navigator.onLine ? 'on' : 'bad'); };
   addEventListener('online', upd); addEventListener('offline', upd); upd();
-  if (new URLSearchParams(location.search).get('mock') === '1') { document.getElementById('t-uc').href = 'undercover/?mock=1'; document.getElementById('t-pn').href = 'pasien-nol/?mock=1'; document.getElementById('t-kk').href = 'kartu-kilat/?mock=1'; document.getElementById('t-tk').href = 'tembak-kapal/?mock=1'; }
+  if (new URLSearchParams(location.search).get('mock') === '1') { document.getElementById('t-uc').href = 'undercover/?mock=1'; document.getElementById('t-pn').href = 'pasien-nol/?mock=1'; document.getElementById('t-kk').href = 'kartu-kilat/?mock=1'; document.getElementById('t-tk').href = 'tembak-kapal/?mock=1'; document.getElementById('t-cb').href = 'catur-berempat/?mock=1'; }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
