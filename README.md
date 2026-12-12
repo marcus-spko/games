@@ -1,1 +1,31 @@
-# games
+# MW Games
+
+Kumpulan game browser untuk dimainkan bersama, tatap muka, di HP masing-masing.
+Alamat: https://marcus-spko.github.io/games/
+
+| Game | Status |
+|---|---|
+| The Undercover Samurai (3–8 pemain) | Prototipe v0.1.0 |
+| Pasien Nol | Rencana |
+| Kartu Kilat | Rencana |
+| Tembak Kapal | Rencana |
+| Catur Berempat | Rencana |
+
+## Isi folder
+
+| Berkas | Fungsi |
+|---|---|
+| `index.html` | Beranda kumpulan game |
+| `undercover/` | The Undercover Samurai: `engine.js` (aturan), `words.js` (bank kata), `app.js` (tampilan + sambungan) |
+| `js/db.js` | Sambungan Firebase (proyek `mw-games-d6e16`) + database tiruan untuk uji (`?mock=1`) |
+| `js/firebase-*.js` | Firebase JS SDK 13.5.0 (Apache-2.0), disalin dari paket npm resmi |
+| `js/qrcode.mjs` | qrcode-generator 2.0.4 (MIT, Kazuhiko Arase) |
+| `database.rules.json` | Aturan keamanan Realtime Database (ditempel ke konsol Firebase → Realtime Database → Rules) |
+| `sw.js`, `manifest.webmanifest` | Bisa dipasang di layar utama HP; hanya berlaku di folder `/games/` |
+| `tests/` | Uji otomatis aturan game: `node --test tests/engine.test.mjs` |
+
+## Catatan
+
+- Bank kata v1 (100 pasangan) **belum diperiksa** dr. Marcus.
+- Semua data penyimpanan lokal memakai awalan `mwg_` agar tidak bertabrakan dengan SakuSKO/Guardians (satu alamat `marcus-spko.github.io`).
+- Mode uji tanpa internet: tambahkan `?mock=1` di alamat (data hanya tersimpan di browser itu).

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12131a">
+<title>MW Games</title>
+<meta name="description" content="Kumpulan game seru untuk dimainkan bersama di HP masing-masing.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span class="brand" style="font-size:20px">🎲 MW Games</span><span class="pill" id="net">●</span></div>
+  <p class="muted">Game seru untuk dimainkan bersama, tatap muka, di HP masing-masing.</p>
+
+  <h2 style="margin-top:18px">Pesta (3–8 pemain)</h2>
+  <a class="tile" id="t-uc" href="undercover/">
+    <span class="ico">⚔️</span>
+    <span><b>The Undercover Samurai</b><br><span class="small muted">Tebak penyusup dari petunjuk lisan. Tema Umum, Medis, Keluarga.</span></span>
+  </a>
+  <div class="tile soon"><span class="ico">🦠</span><span><b>Pasien Nol</b><br><span class="small muted">Tebak peran ala Werewolf · segera</span></span></div>
+
+  <h2 style="margin-top:18px">Kartu & papan</h2>
+  <div class="tile soon"><span class="ico">🃏</span><span><b>Kartu Kilat</b><br><span class="small muted">2–8 pemain · segera</span></span></div>
+  <div class="tile soon"><span class="ico">🚢</span><span><b>Tembak Kapal</b><br><span class="small muted">2–4 pemain · segera</span></span></div>
+  <div class="tile soon"><span class="ico">♟️</span><span><b>Catur Berempat</b><br><span class="small muted">4 pemain, 2 lawan 2 atau semua lawan semua · segera</span></span></div>
+
+  <p class="small muted center" style="margin-top:24px">Gratis · tanpa iklan · tanpa akun.<br>Game bersama butuh internet; data yang dipakai sangat kecil.</p>
+</main>
+<script>
+  const net = document.getElementById('net');
+  const upd = () => { net.textContent = navigator.onLine ? '● Online' : '● Offline'; net.className = 'pill ' + (navigator.onLine ? 'on' : 'bad'); };
+  addEventListener('online', upd); addEventListener('offline', upd); upd();
+  if (new URLSearchParams(location.search).get('mock') === '1') document.getElementById('t-uc').href = 'undercover/?mock=1';
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

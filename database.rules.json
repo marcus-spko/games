@@ -1,0 +1,60 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".write": "auth != null && $code.matches(/^[A-Z]{4}$/) && (!data.exists() || data.child('meta/createdAt').val() < now - 86400000) && newData.child('meta/host').val() === auth.uid",
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && data.child('host').val() === auth.uid",
+          "host": {
+            ".write": "auth != null && newData.val() === auth.uid && root.child('rooms/' + $code + '/players/' + auth.uid).exists() && root.child('rooms/' + $code + '/meta/hostSeen').val() < now - 30000"
+          },
+          "hostSeen": {
+            ".write": "auth != null && newData.parent().child('host').val() === auth.uid"
+          }
+        },
+        "settings": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid"
+        },
+        "game": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid"
+        },
+        "players": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length <= 20)"
+          }
+        },
+        "secret": {
+          ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid"
+          }
+        },
+        "hostonly": {
+          ".read": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid",
+          ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid"
+        },
+        "acts": {
+          ".read": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid",
+          ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    },
+    "groups": {
+      "$gid": {
+        ".read": "auth != null",
+        ".write": "auth != null && $gid.matches(/^[A-Z]{6}$/)"
+      }
+    }
+  }
+}
