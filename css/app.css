@@ -178,3 +178,31 @@ table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nu
 .cbbar { position: sticky; bottom: 8px; z-index: 5; display: flex; gap: 8px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(30,32,44,.97); border: 1px solid var(--gold); margin-top: 10px; }
 .cbbar .promo { display: flex; gap: 6px; }
 .cbbar .promo button { width: 46px; height: 46px; font-size: 30px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--text); }
+/* ---------- Juragan Klinik ---------- */
+.jk-board { --c: calc(min(100vw - 20px, 560px) / 8); display: grid; grid-template-columns: repeat(8, var(--c)); grid-template-rows: repeat(8, var(--c)); justify-content: center; margin: 0 -6px; user-select: none; -webkit-user-select: none; }
+.jk-cell { position: relative; background: #2a3346; border: 1px solid #1a2030; overflow: hidden; font-size: calc(var(--c) * .19); line-height: 1.05; color: #e8ecf4; display: flex; flex-direction: column; cursor: pointer; }
+.jk-cell .band { height: 18%; flex: none; }
+.jk-cell .nm { padding: 1px 2px 0; text-align: center; font-weight: 700; word-break: break-word; }
+.jk-cell .pr { text-align: center; opacity: .75; font-size: .9em; }
+.jk-cell .own { position: absolute; right: 2px; top: 20%; width: 22%; height: 22%; border-radius: 50%; border: 1px solid #000; }
+.jk-cell .bld { position: absolute; left: 2px; top: 20%; font-size: 1em; letter-spacing: -1px; color: #fff; text-shadow: 0 0 2px #000; }
+.jk-cell .tok { position: absolute; left: 2px; right: 2px; bottom: 2px; display: flex; flex-wrap: wrap; gap: 1px; justify-content: center; }
+.jk-cell .tok i { width: 30%; max-width: 12px; aspect-ratio: 1; border-radius: 50%; border: 1px solid #000; box-shadow: 0 0 0 1px #fff8; }
+.jk-cell.mort { background: repeating-linear-gradient(45deg, #2a3346, #2a3346 4px, #3a2a2a 4px, #3a2a2a 8px); }
+.jk-cell.corner { background: #313b52; }
+.jk-cell.here { outline: 2px solid var(--gold); outline-offset: -2px; z-index: 1; }
+.jk-center { grid-row: 2 / 8; grid-column: 2 / 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; text-align: center; background: radial-gradient(circle at 50% 40%, #233049, #161c2a); }
+.jk-dice { font-size: 34px; line-height: 1; }
+.jk-players { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 8px; }
+.jk-pl { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); font-size: 12.5px; min-width: 0; }
+.jk-pl .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.jk-pl.turn { border-color: var(--gold); background: rgba(245,184,61,.16); }
+.jk-pl .money { font-variant-numeric: tabular-nums; text-align: right; }
+.jk-pl .debt { color: var(--red); }
+.jk-lot { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.jk-lot .sw { width: 10px; height: 34px; border-radius: 4px; flex: none; }
+.jk-lot .acts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.jk-lot .acts .btn { width: auto; min-height: 34px; padding: 0 10px; font-size: 13px; }
+.jk-card { border-radius: 16px; padding: 14px; background: linear-gradient(160deg, #2f6f5e, #1f4a40); border: 1px solid #5fbf9f; }
+.jk-card.rujukan { background: linear-gradient(160deg, #6a4c93, #3d2c59); border-color: #a98ae0; }
+table.rent td, table.rent th { padding: 3px 6px; font-size: 13px; }

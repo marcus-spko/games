@@ -19,6 +19,7 @@ Alamat: https://marcus-spko.github.io/games/
 | `undercover/` | The Undercover Samurai: `engine.js` (aturan), `words.js` (bank kata), `app.js` (tampilan + sambungan) |
 | `kartu-kilat/` | Kartu Kilat: `engine.js` (aturan + bot), `app.js` (online + solo) |
 | `tembak-kapal/` | Tembak Kapal: `engine.js` (aturan, senjata, ranjau, bot), `app.js` (online + solo) |
+| `juragan-klinik/` | Juragan Klinik (EN: Clinic Tycoon): `engine.js` (papan 28 petak ala monopoli, utang bank, kartu berpilihan, 1/2 dadu, tawaran lahan, bot), `app.js` (online 2–6 pemain, dua bahasa) |
 | `catur-berempat/` | Catur Berempat: `engine.js` (aturan papan silang + klasik, jam, bot), `app.js` (online + solo, dua bahasa) |
 | `js/i18n.js` | Pilihan bahasa ID/EN per HP (`mwg_lang`) |
 | `js/tr.js`, `js/tr-common.js`, `*/en.js` | Penerjemah tampilan ID → EN untuk 4 game lama (kamus bersama + kamus per game); teks yang tidak boleh diterjemahkan diberi `data-notr` |
@@ -29,12 +30,12 @@ Alamat: https://marcus-spko.github.io/games/
 | `js/qrcode.mjs` | qrcode-generator 2.0.4 (MIT, Kazuhiko Arase) |
 | `database.rules.json` | Aturan keamanan Realtime Database (ditempel ke konsol Firebase → Realtime Database → Rules) |
 | `sw.js`, `manifest.webmanifest` | Bisa dipasang di layar utama HP; hanya berlaku di folder `/games/` |
-| `tests/` | Uji otomatis aturan game: `node --test tests/engine.test.mjs tests/pasien-nol.test.mjs tests/kartu-kilat.test.mjs tests/tembak-kapal.test.mjs tests/catur-berempat.test.mjs` |
+| `tests/` | Uji otomatis aturan game: `node --test tests/engine.test.mjs tests/pasien-nol.test.mjs tests/kartu-kilat.test.mjs tests/tembak-kapal.test.mjs tests/catur-berempat.test.mjs tests/juragan-klinik.test.mjs` |
 
 ## Catatan
 
 - Bank kata Undercover: 347 pasangan Indonesia + 208 pasangan Inggris; sengaja tidak diperiksa dr. Marcus agar tetap bisa ikut main.
 - Semua game punya tombol ID/EN. Uji Inggris: jalankan skrip uji dengan `LANG_EN=1`; teks yang terlewat dilaporkan dari `window.__mwgMiss`.
-- Room setiap game ditandai `meta.game` (`uc` / `pn` / `kk` / `tk` / `cb`); kode room satu game ditolak di game lain.
+- Room setiap game ditandai `meta.game` (`uc` / `pn` / `kk` / `tk` / `cb` / `jk`); kode room satu game ditolak di game lain.
 - Semua data penyimpanan lokal memakai awalan `mwg_` agar tidak bertabrakan dengan SakuSKO/Guardians (satu alamat `marcus-spko.github.io`).
 - Mode uji tanpa internet: tambahkan `?mock=1` di alamat (data hanya tersimpan di browser itu).

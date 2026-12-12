@@ -35,6 +35,10 @@
     <span class="ico">🚢</span>
     <span><b data-en="Sink the Fleet">Tembak Kapal</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="1–4 players. Hide your fleet, sink your rivals! Add bots, or play solo offline.">1–4 pemain. Susun armada rahasia, tenggelamkan lawan! Bisa ditemani bot, atau main solo tanpa internet.</span></span>
   </a>
+  <a class="tile" id="t-jk" href="juragan-klinik/">
+    <span class="ico">🏥</span>
+    <span><b data-en="Clinic Tycoon">Juragan Klinik</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="2–6 players. A Monopoly-style board game: buy clinic plots, build hospitals, highest business value wins. Bots can fill seats.">2–6 pemain. Papan ala monopoli: beli lahan klinik, bangun rumah sakit, nilai usaha tertinggi menang. Kursi kosong bisa diisi bot.</span></span>
+  </a>
   <a class="tile" id="t-cb" href="catur-berempat/">
     <span class="ico">♛</span>
     <span><b data-en="Four-Player Chess">Catur Berempat</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="1–4 players. Free-for-all or 2-vs-2 teams; 2 players = classic chess. Add bots, or play solo offline.">1–4 pemain. Semua lawan semua atau tim 2 lawan 2; 2 pemain = catur klasik. Bisa ditemani bot, atau main solo tanpa internet.</span></span>
@@ -51,7 +55,7 @@
   const apply = () => { const l = getLang(); document.documentElement.lang = l; els.forEach(el => { el.innerHTML = l === 'en' ? el.dataset.en : el.dataset.id; }); btn.textContent = l === 'en' ? 'ID' : 'EN'; };
   btn.addEventListener('click', () => { try { localStorage.setItem(KEY, JSON.stringify(getLang() === 'en' ? 'id' : 'en')); } catch {} apply(); });
   addEventListener('online', upd); addEventListener('offline', upd); upd(); apply();
-  if (new URLSearchParams(location.search).get('mock') === '1') for (const [id, p] of [['t-uc', 'undercover'], ['t-pn', 'pasien-nol'], ['t-kk', 'kartu-kilat'], ['t-tk', 'tembak-kapal'], ['t-cb', 'catur-berempat']]) document.getElementById(id).href = p + '/?mock=1';
+  if (new URLSearchParams(location.search).get('mock') === '1') for (const [id, p] of [['t-uc', 'undercover'], ['t-pn', 'pasien-nol'], ['t-kk', 'kartu-kilat'], ['t-tk', 'tembak-kapal'], ['t-cb', 'catur-berempat'], ['t-jk', 'juragan-klinik']]) document.getElementById(id).href = p + '/?mock=1';
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
