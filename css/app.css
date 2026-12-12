@@ -127,3 +127,23 @@ table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nu
 .kilat { background: linear-gradient(135deg, #f5b83d, #e5484d); color: #fff; border: 0; font-weight: 900; letter-spacing: 1px; }
 .actionbar { position: sticky; bottom: 0; background: rgba(18,19,26,.96); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; flex-wrap: wrap; z-index: 4; }
 .actionbar .btn { flex: 1; min-width: 110px; }
+
+/* ---------- Tembak Kapal ---------- */
+.bgrid { display: grid; gap: 2px; background: #0b2238; padding: 4px; border-radius: 12px; touch-action: manipulation; }
+.bcell { aspect-ratio: 1; background: #17406a; border-radius: 4px; display: grid; place-items: center; font-size: 16px; cursor: pointer; user-select: none; line-height: 1; }
+.bgrid.small .bcell { font-size: 11px; border-radius: 3px; }
+.bcell.ship { background: #9fb3c8; }
+.bcell.miss { background: #0f3150; color: #7fb3d9; font-size: 22px; }
+.bcell.hit { background: #c0392b; }
+.bcell.sunk { background: #4a1414; }
+.bcell.mine { background: #5b3a00; }
+.bcell.rev { box-shadow: inset 0 0 0 3px #f5b83d; }
+.bcell.sel { box-shadow: inset 0 0 0 3px #f5b83d; background: #2b5f8f; }
+.bcell.rowsel { background: #2b5f8f; }
+.bcell.bad { background: #6b2a2a; }
+.wchips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.wchips .choice { text-align: center; padding: 8px 4px; min-height: 48px; font-size: 13px; }
+.shipchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.shipchip { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font: inherit; font-size: 13px; }
+.shipchip.sel { border-color: var(--gold); background: rgba(245,184,61,.15); }
+.shipchip.done { opacity: .55; }
