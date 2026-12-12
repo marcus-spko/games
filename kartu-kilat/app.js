@@ -3,6 +3,7 @@
 // dan kartu tiap pemain ke secret/{uid}. Solo: mesin yang sama berjalan langsung di HP.
 
 import { TS, MOCK } from '../js/db.js';
+import { keepDetails } from '../js/keep-open.js';
 import { getLang, setLang, L, langButton } from '../js/i18n.js';
 import { makeTranslator } from '../js/tr.js';
 import { EXACT, PATTERNS } from './en.js';
@@ -14,6 +15,7 @@ import qrcode from '../js/qrcode.mjs';
 const VERSION = '0.1.0';
 const GAME = 'kk';
 const app = document.getElementById('app');
+const restoreDetails = keepDetails(app);
 const HOST_STALE_MS = 30000, BOT_DELAY = 1300, CATCH_GRACE = 2000;
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem('mwg_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -338,7 +340,7 @@ function render() {
   else if (!S.code) html = viewHome();
   else if (!S.meta || !S.game) html = '<div class="wrap"><p class="muted center" style="margin-top:40vh">Memuat room…</p></div>';
   else html = viewRoom();
-  app.innerHTML = html; TR.apply(app);
+  app.innerHTML = html; TR.apply(app); restoreDetails();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); } }
   updateTimers();
 }

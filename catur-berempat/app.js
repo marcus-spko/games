@@ -2,6 +2,7 @@
 // Tidak ada rahasia: keadaan lengkap ada di game.state (publik). HP host menjalankan aturan; pemain mengirim langkah ke acts/{uid}.
 
 import { TS, MOCK } from '../js/db.js';
+import { keepDetails } from '../js/keep-open.js';
 import * as E from './engine.js';
 import qrcode from '../js/qrcode.mjs';
 import { getLang, setLang, makeT, langButton } from '../js/i18n.js';
@@ -9,6 +10,7 @@ import { getLang, setLang, makeT, langButton } from '../js/i18n.js';
 const VERSION = '0.1.0';
 const GAME = 'cb';
 const app = document.getElementById('app');
+const restoreDetails = keepDetails(app);
 const HOST_STALE_MS = 30000, BOT_DELAY = 900, FORCE_AFTER = 120000;
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem('mwg_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -338,7 +340,7 @@ function render() {
   else if (!S.code) html = viewHome();
   else if (!S.meta || !S.game) html = `<div class="wrap">${topBar()}<p class="muted center" style="margin-top:40vh">${t('loading')}</p></div>`;
   else html = viewRoom();
-  app.innerHTML = html; document.title = t('title') + ' · MW Games';
+  app.innerHTML = html; document.title = t('title') + ' · MW Games'; restoreDetails();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); } }
   updateClocks();
 }
