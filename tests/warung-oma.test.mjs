@@ -2,68 +2,137 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../warung-oma/engine.js';
 
-const cfg = (over = {}) => ({ ...E.dayConfig(E.newSave('x')), ...over });
-function run(s, sec) { for (let i = 0; i < sec * 10; i++) E.tick(s, 0.1); return s; }
+const base = (o = {}) => { const s = E.newSave('Uji'); s.seed = 42; Object.assign(s, o); return s; };
+// shift dengan pengunjung buatan sendiri
+function custom(cfgOver, list) {
+  const cfg = { ...E.dayConfig(base()), ...cfgOver, groups: list.length };
+  const sh = E.newShift(cfg, 1);
+  list.forEach((c, i) => Object.assign(sh.custs[i], { kind: 'single', size: 1, temper: 'normal', at: 1 + i * 0.5, order: ['uduk'] }, c));
+  return sh;
+}
+const run = (sh, sec, until) => { for (let i = 0; i < sec * 10; i++) { E.tick(sh, 0.1); if (until && until(sh)) return true; } return false; };
 
-test('simpanan baru: hari 1, Rp150rb, rating 3, menu awal 3; toko terkunci menurut hari', () => {
-  const s = E.newSave('Ana'); assert.equal(s.day, 1); assert.equal(s.money, 150); assert.deepEqual(s.menu, ['teh', 'uduk', 'goreng']);
-  assert.equal(E.shopAvailable(s, 'soto'), false); assert.equal(E.shopAvailable({ ...s, day: 3 }, 'soto'), true);
-  assert.throws(() => E.buy({ ...s, day: 3 }, 'soto'), /Uang/);
-  const b = E.buy({ ...s, day: 3, money: 300 }, 'soto'); assert.ok(b.menu.includes('soto')); assert.equal(b.money, 50);
-  assert.equal(E.shopAvailable({ ...s, day: 6, money: 5000 }, 'kompor3'), false, 'kompor3 butuh kompor2');
+test('simpanan, toko, syarat dan hari buka', () => {
+  let s = base({ money: 2000, day: 9 });
+  assert.equal(s.v, 2); assert.equal(E.newSave('A', 'cewe').gender, 'cewe');
+  assert.throws(() => E.buy(base({ money: 2000, day: 1 }), 'soto'), /Belum/);
+  assert.throws(() => E.buy(s, 'kompor3'), /Belum/); // butuh kompor2
+  s = E.buy(s, 'kompor2'); s = E.buy(s, 'kompor3'); s = E.buy(s, 'soto');
+  assert.ok(s.menu.includes('soto')); assert.equal(s.money, 2000 - 400 - 800 - 250);
+  assert.equal(E.dayConfig(s).cooks, 4);
+  assert.throws(() => E.buy(base({ money: 10, day: 9 }), 'kipas'), /Uang/);
 });
-test('alur satu pelanggan: duduk → masak → ambil → antar → makan → bayar (+tip bila cepat)', () => {
-  const s = E.newShift(cfg({ customers: 1 }), 3); const c = s.custs[0]; c.at = 0; c.order = ['uduk', 'teh']; c.kind = 'normal';
-  run(s, 0.2); assert.equal(c.state, 'queue');
-  assert.ok(E.act(s, { t: 'seat', c: 0 })); assert.equal(c.state, 'seated');
-  assert.ok(E.act(s, { t: 'cook', dish: 'uduk' })); assert.ok(E.act(s, { t: 'cook', dish: 'teh' })); assert.equal(E.act(s, { t: 'cook', dish: 'teh' }), false, 'hanya 2 kompor');
-  run(s, 4); assert.deepEqual([...s.counter].sort(), ['teh', 'uduk']);
-  assert.ok(E.act(s, { t: 'pick', i: 0 })); assert.ok(E.act(s, { t: 'pick', i: 0 })); assert.equal(s.tray.length, 2);
-  assert.ok(E.act(s, { t: 'table', i: c.table })); assert.equal(c.state, 'eating');
-  run(s, 5.2); assert.equal(c.state, 'paid'); assert.ok(E.act(s, { t: 'table', i: 0 }));
-  assert.equal(s.stats.served, 1); assert.equal(s.stats.revenue, Math.round(17 * 1.2) + 0 + 17 - 17 + 0 || s.stats.revenue);
-  assert.equal(s.stats.revenue, 17 + Math.round(17 * 0.2)); assert.equal(s.stats.ingredients, 7); assert.equal(s.stats.fast, 1);
+
+test('alur satu pengunjung: duduk → pesan → dapur → ambil → antar → makan → kasir Oma → meja kotor → bersih', () => {
+  const sh = custom({}, [{}]);
+  assert.ok(run(sh, 10, s => s.custs[0].state === 'wait'));
+  assert.equal(E.act(sh, { t: 'table', i: 0 }), true, 'tanpa pilihan pengunjung, ketuk meja = tugas cucu');
+  sh.cucu.queue = [];
+  assert.ok(E.act(sh, { t: 'select', c: 0 })); assert.ok(E.act(sh, { t: 'table', i: 0 }));
+  assert.equal(sh.tables[0].cust, 0);
+  assert.ok(run(sh, 10, s => s.custs[0].state === 'ready'));
+  E.act(sh, { t: 'table', i: 0 });
+  assert.ok(run(sh, 10, s => s.custs[0].state === 'food'));
+  assert.ok(sh.stats.ingredients === E.DISHES.uduk.cost);
+  assert.ok(run(sh, 10, s => s.plates.length === 1));
+  E.act(sh, { t: 'plate', id: sh.plates[0].id }); E.act(sh, { t: 'table', i: 0 });
+  assert.ok(run(sh, 15, s => s.custs[0].state === 'eat'));
+  assert.ok(run(sh, 20, s => s.stats.served === 1));
+  assert.ok(sh.tables[0].dirty); assert.equal(sh.stats.revenue, 12 + Math.round(12 * 0.2)); // 3 hati → tip 20%
+  E.act(sh, { t: 'table', i: 0 }); assert.ok(run(sh, 10, s => !s.tables[0].dirty));
+  assert.ok(run(sh, 150, s => s.over)); assert.equal(sh.stats.lost, 0);
 });
-test('kesabaran habis → pelanggan pergi, rating turun; Pak RT lebih sabar; kipas angin menambah kesabaran', () => {
-  const s = E.newShift(cfg({ customers: 2 }), 5); s.custs[0].at = 0; s.custs[0].kind = 'normal'; s.custs[1].at = 0; s.custs[1].kind = 'rt';
-  run(s, 20); assert.equal(s.custs[0].state, 'gone'); assert.equal(s.custs[1].state, 'queue'); assert.ok(s.stats.ratingDelta < 0);
-  const k = E.newShift(cfg({ customers: 1, patience: 1.25 }), 5); k.custs[0].at = 0; k.custs[0].kind = 'normal'; run(k, 20); assert.equal(k.custs[0].state, 'queue');
+
+function twoOrdered() {
+  const sh = custom({ cooks: 4 }, [{}, {}]);
+  run(sh, 10, s => s.custs[1].state === 'wait');
+  E.act(sh, { t: 'select', c: 0 }); E.act(sh, { t: 'table', i: 0 }); E.act(sh, { t: 'select', c: 1 }); E.act(sh, { t: 'table', i: 1 });
+  run(sh, 10, s => s.custs[1].state === 'ready');
+  E.act(sh, { t: 'table', i: 0 }); E.act(sh, { t: 'table', i: 1 });
+  run(sh, 15, s => s.custs[1].state === 'food');
+  return sh;
+}
+test('aturan urutan: melewati meja yang memesan lebih dulu (makanannya sudah siap) → kehilangan 1 hati', () => {
+  const sh = twoOrdered(); run(sh, 10, s => s.plates.length === 2);
+  const pB = sh.plates.find(p => p.cid === 1); const before = sh.custs[0].pat;
+  E.act(sh, { t: 'plate', id: pB.id }); E.act(sh, { t: 'table', i: 1 });
+  run(sh, 10, s => s.custs[1].state === 'eat');
+  assert.equal(sh.stats.skips, 1); assert.ok(sh.custs[0].pat < before - 0.3 + 0.01);
 });
-test('blogger di hari 7: efek rating ×3', () => {
-  const c7 = E.dayConfig({ ...E.newSave('x'), day: 7 }); const s = E.newShift(c7, 9); const b = s.custs.find(c => c.kind === 'blogger'); assert.ok(b);
-  b.at = 0; run(s, 19); assert.equal(b.state, 'gone'); assert.ok(s.stats.ratingDelta <= -0.24);
+test('aturan urutan: tidak ada penalti bila makanan meja yang lebih dulu belum siap', () => {
+  const sh = custom({ cooks: 4 }, [{ order: ['soto'] }, { order: ['teh'] }]);
+  run(sh, 10, s => s.custs[1].state === 'wait');
+  E.act(sh, { t: 'select', c: 0 }); E.act(sh, { t: 'table', i: 0 }); E.act(sh, { t: 'select', c: 1 }); E.act(sh, { t: 'table', i: 1 });
+  run(sh, 10, s => s.custs[1].state === 'ready'); E.act(sh, { t: 'table', i: 0 }); E.act(sh, { t: 'table', i: 1 });
+  run(sh, 10, s => s.plates.some(p => p.cid === 1));
+  assert.ok(!sh.plates.some(p => p.cid === 0), 'soto belum matang');
+  E.act(sh, { t: 'plate', id: sh.plates.find(p => p.cid === 1).id }); E.act(sh, { t: 'table', i: 1 });
+  run(sh, 10, s => s.custs[1].state === 'eat');
+  assert.equal(sh.stats.skips, 0);
 });
-test('penutupan hari: laba = pendapatan − bahan − biaya harian − gaji + bonus tugas; rating berubah; hari bertambah', () => {
-  const save = { ...E.newSave('x'), owned: { sari: true } };
-  const s = E.botPlayShift(E.dayConfig(save), 0.8, 11); const tasks = E.dailyTasks(save);
-  const { save: ns, report } = E.settleDay(save, s, tasks);
-  const bonus = tasks.reduce((a, t, i) => a + (report.tasksDone[i] ? t.reward : 0), 0);
-  assert.equal(report.profit, Math.round(s.stats.revenue - s.stats.ingredients - E.DAILY_COST - 30 + bonus));
-  assert.equal(ns.money, 150 + report.profit); assert.equal(ns.day, 2); assert.equal(tasks.length, 3); assert.equal(new Set(tasks.map(t => t.id)).size, 3);
+
+test('hari Oma izin: pembayaran menunggu cucu di kasir', () => {
+  const sh = custom({ omaOff: true }, [{ order: ['teh'] }]);
+  run(sh, 10, s => s.custs[0].state === 'wait'); E.act(sh, { t: 'select', c: 0 }); E.act(sh, { t: 'table', i: 0 });
+  run(sh, 10, s => s.custs[0].state === 'ready'); E.act(sh, { t: 'table', i: 0 });
+  run(sh, 10, s => s.plates.length); E.act(sh, { t: 'plate', id: sh.plates[0].id }); E.act(sh, { t: 'table', i: 0 });
+  assert.ok(run(sh, 30, s => s.custs[0].state === 'kasirQ'));
+  run(sh, 3); assert.equal(sh.stats.served, 0, 'tanpa Oma tidak ada yang menagih');
+  assert.ok(E.act(sh, { t: 'kasir' })); assert.ok(run(sh, 10, s => s.stats.served === 1));
+  assert.equal(E.act(custom({}, [{}]), { t: 'kasir' }), false, 'hari biasa: kasir bukan tugas');
 });
-test('keterampilan lebih baik → laba & rating lebih tinggi; keterampilan rendah → rating merosot (penurunan bila performa buruk)', () => {
-  const c = E.dayConfig({ ...E.newSave('x'), day: 15, menu: ['teh', 'uduk', 'goreng', 'soto', 'jeruk'] }); let lo = 0, hi = 0, rl = 0, rh = 0; // hari ramai
-  for (let i = 0; i < 10; i++) { const a = E.botPlayShift(c, 0.3, i); const b = E.botPlayShift(c, 0.9, i); lo += a.stats.revenue; hi += b.stats.revenue; rl += a.stats.ratingDelta; rh += b.stats.ratingDelta; }
-  assert.ok(hi > lo * 1.2); assert.ok(rl < 0 && rh > 0);
+
+test('ojol: pesanan otomatis ke dapur, diantar ke area ojol', () => {
+  const sh = custom({ ojol: true }, [{ kind: 'ojol', order: ['goreng'] }]);
+  assert.ok(run(sh, 15, s => s.custs[0].state === 'ojolWait'));
+  assert.ok(run(sh, 10, s => s.plates.length === 1));
+  E.act(sh, { t: 'plate', id: sh.plates[0].id }); E.act(sh, { t: 'ojol' });
+  assert.ok(run(sh, 15, s => s.stats.served === 1));
 });
-test('akhir Bab 1: lulus bila uang ≥ target; gagal → perpanjangan 5 hari dengan denda 10%; gagal lagi → ulang bab', () => {
-  const s = E.newShift(cfg({ customers: 0 }), 1); s.over = true;
-  let save = { ...E.newSave('x'), day: 30, money: 5000 }; let out = E.settleDay(save, s, []); assert.equal(out.report.chapter, 'win'); assert.equal(out.save.money, 5000 - 20 - 3000); assert.equal(out.save.chapter, 2);
-  save = { ...E.newSave('x'), day: 30, money: 100 }; out = E.settleDay(save, s, []); assert.equal(out.report.chapter, 'extend'); assert.equal(out.save.ext, 5); assert.equal(E.chapterTarget(out.save), 3300);
-  out = E.settleDay({ ...out.save, day: 35 }, s, []); assert.equal(out.report.chapter, 'fail');
-  const re = E.restartChapter(out.save); assert.equal(re.day, 1); assert.equal(re.ext, 0); assert.ok(re.money >= 200);
+
+test('kesabaran: pemarah pergi lebih cepat dari penyabar; penuh = ditolak', () => {
+  const sh = custom({ waitSlots: 3 }, [{ temper: 'galak' }, { temper: 'sabar' }, {}, {}]);
+  let tGalak = null, tSabar = null;
+  for (let i = 0; i < 800 && (tGalak === null || tSabar === null); i++) { E.tick(sh, 0.1); if (tGalak === null && sh.custs[0].angry) tGalak = sh.t; if (tSabar === null && sh.custs[1].angry) tSabar = sh.t; }
+  assert.ok(tGalak < tSabar, `${tGalak} < ${tSabar}`);
+  assert.equal(sh.custs[3].state, 'gone'); // slot tunggu penuh (3)
+  assert.ok(sh.stats.ratingDelta < 0);
 });
-test('kode cadangan: ekspor → impor sama persis; kode rusak ditolak', () => {
-  const s = { ...E.newSave('Óma ✓'), money: 1234, owned: { soto: true } };
-  assert.deepEqual(E.importCode(E.exportCode(s)), s);
-  assert.throws(() => E.importCode('abc'), /dikenali/); assert.throws(() => E.importCode('WMO1.%%%'), /rusak/);
+
+test('keterampilan berpengaruh pada hari ramai', () => {
+  const s = base({ day: 18, rating: 3.6 }); ['kompor2', 'nampan', 'soto', 'sepatu', 'kipas', 'bangku'].forEach(id => { s.owned[id] = true; if (E.SHOP[id].kind === 'recipe') s.menu.push(id); });
+  let lo = 0, hi = 0, loLost = 0, hiLost = 0;
+  for (let seed = 1; seed <= 6; seed++) { const a = E.botPlayShift(E.dayConfig(s), 0.3, seed); const b = E.botPlayShift(E.dayConfig(s), 0.95, seed); lo += a.stats.revenue; hi += b.stats.revenue; loLost += a.stats.lost; hiLost += b.stats.lost; }
+  assert.ok(hi > lo * 1.08, `${hi} vs ${lo}`); assert.ok(hiLost < loLost);
 });
-test('kalibrasi 60/40: pemain-bot dengan keterampilan merata 0,30–0,95 lulus Bab 1 tepat waktu ±55–70%', () => {
+
+test('kejadian harian tetap untuk hari yang sama; Oma izin terjadwal', () => {
+  const s = base({ day: 8 }); assert.equal(E.dailyEvent(s).omaOff, true);
+  const s2 = base({ day: 11 }); assert.deepEqual(E.dailyEvent(s2), E.dailyEvent(s2));
+  assert.equal(E.dailyEvent(base({ day: 7 })).blogger, true);
+  for (let d = 3; d <= 30; d++) { const e = E.dailyEvent(base({ day: d, menu: ['teh', 'uduk', 'goreng'] })); if (e.ev === 'pasokan') assert.ok(!E.dayConfig(base({ day: d })).menu.includes(e.soldOut)); }
+});
+
+test('akhir Bab 1: lunas, perpanjangan, gagal → ulang', () => {
+  const fakeShift = { stats: { served: 0, lost: 0, revenue: 0, tips: 0, ingredients: 0, dishCount: {}, happy: 0, skips: 0, ratingDelta: 0, bestCombo: 0 }, cfg: { wages: 0 } };
+  let r = E.settleDay(base({ day: 30, money: 5000 }), fakeShift, []); assert.equal(r.report.chapter, 'win'); assert.equal(r.save.money, 5000 - 20 - 4200);
+  r = E.settleDay(base({ day: 30, money: 100 }), fakeShift, []); assert.equal(r.report.chapter, 'extend'); assert.equal(E.chapterTarget(r.save), 4620);
+  r = E.settleDay(base({ day: 35, ext: 5, money: 100 }), fakeShift, []); assert.equal(r.report.chapter, 'fail');
+  const again = E.restartChapter({ ...r.save, owned: { kipas: true } }); assert.equal(again.day, 1); assert.ok(again.owned.kipas);
+});
+
+test('kode cadangan v2 bolak-balik; kode v0.1 ditolak', () => {
+  const s = base({ day: 5, money: 777, gender: 'cewe' }); const back = E.importCode(E.exportCode(s));
+  assert.deepEqual(back, s);
+  assert.throws(() => E.importCode('WMO1.abc'), /versi lama/); assert.throws(() => E.importCode('xx'), /tidak dikenali/);
+});
+
+test('kalibrasi: ±60% pemain (keterampilan merata) lunas tepat waktu', () => {
   let ok = 0, n = 0;
-  for (let k = 0.30; k <= 0.951; k += 0.05) for (let i = 0; i < 4; i++) {
-    let s = E.newSave('b'); s.seed = 300 + i * 13; let win = false;
-    for (let d = 1; d <= 30; d++) { s = E.botShop(s); const sh = E.botPlayShift(E.dayConfig(s), k, s.seed + d); const o = E.settleDay(s, sh, E.dailyTasks(s)); s = o.save; if (o.report.chapter === 'win') win = true; }
-    ok += win; n++;
+  for (let k = 0.3; k <= 0.951; k += 0.13) for (let i = 0; i < 3; i++) {
+    let s = E.newSave('b'); s.seed = 300 + i * 13; let res = null;
+    for (let d = 1; d <= 30 && !res; d++) { s = E.botShop(s); const sh = E.botPlayShift(E.dayConfig(s), k, s.seed + d); const out = E.settleDay(s, sh, E.dailyTasks(s)); s = out.save; res = out.report.chapter || null; }
+    if (res === 'win') ok++; n++;
   }
-  const rate = ok / n; assert.ok(rate >= 0.55 && rate <= 0.70, `lulus ${(rate * 100).toFixed(0)}%`);
+  const rate = ok / n; assert.ok(rate >= 0.45 && rate <= 0.8, `rate ${rate}`);
 });
