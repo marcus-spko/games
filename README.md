@@ -20,6 +20,7 @@ Alamat: https://marcus-spko.github.io/games/
 | `kartu-kilat/` | Kartu Kilat: `engine.js` (aturan + bot), `app.js` (online + solo) |
 | `tembak-kapal/` | Tembak Kapal: `engine.js` (aturan, senjata, ranjau, bot), `app.js` (online + solo) |
 | `juragan-klinik/` | Juragan Klinik (EN: Clinic Tycoon): `engine.js` (papan 28 petak ala monopoli, utang bank, kartu berpilihan, 1/2 dadu, tawaran lahan, bot), `app.js` (online 2–6 pemain, dua bahasa) |
+| `warung-oma/` | Warung Makan Oma (EN: Oma's Eatery) — prototipe v0.1, 1 pemain tanpa internet: `engine.js` (shift 150 dtk, toko, tugas harian, rating, target Bab 1 Rp3 jt/30 hari dikalibrasi dengan bot, kode cadangan `WMO1.`), `app.js` (cerita Oma Maya, layar ketuk, simpan otomatis `mwg_wo_save`) |
 | `catur-berempat/` | Catur Berempat: `engine.js` (aturan papan silang + klasik, jam, bot), `app.js` (online + solo, dua bahasa) |
 | `js/i18n.js` | Pilihan bahasa ID/EN per HP (`mwg_lang`) |
 | `js/tr.js`, `js/tr-common.js`, `*/en.js` | Penerjemah tampilan ID → EN untuk 4 game lama (kamus bersama + kamus per game); teks yang tidak boleh diterjemahkan diberi `data-notr` |
@@ -30,7 +31,7 @@ Alamat: https://marcus-spko.github.io/games/
 | `js/qrcode.mjs` | qrcode-generator 2.0.4 (MIT, Kazuhiko Arase) |
 | `database.rules.json` | Aturan keamanan Realtime Database (ditempel ke konsol Firebase → Realtime Database → Rules) |
 | `sw.js`, `manifest.webmanifest` | Bisa dipasang di layar utama HP; hanya berlaku di folder `/games/` |
-| `tests/` | Uji otomatis aturan game: `node --test tests/engine.test.mjs tests/pasien-nol.test.mjs tests/kartu-kilat.test.mjs tests/tembak-kapal.test.mjs tests/catur-berempat.test.mjs tests/juragan-klinik.test.mjs` |
+| `tests/` | Uji otomatis aturan game: `node --test tests/engine.test.mjs tests/pasien-nol.test.mjs tests/kartu-kilat.test.mjs tests/tembak-kapal.test.mjs tests/catur-berempat.test.mjs tests/juragan-klinik.test.mjs tests/warung-oma.test.mjs` |
 
 ## Catatan
 
