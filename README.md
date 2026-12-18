@@ -20,7 +20,8 @@ Alamat: https://marcus-spko.github.io/games/
 | `kartu-kilat/` | Kartu Kilat: `engine.js` (aturan + bot), `app.js` (online + solo) |
 | `tembak-kapal/` | Tembak Kapal: `engine.js` (aturan, senjata, ranjau, bot), `app.js` (online + solo) |
 | `juragan-klinik/` | Juragan Klinik (EN: Clinic Tycoon): `engine.js` (papan 28 petak ala monopoli, utang bank, kartu berpilihan, 1/2 dadu, tawaran lahan, bot), `app.js` (online 2–6 pemain, dua bahasa) |
-| `warung-oma/` | Warung Makan Oma (EN: Oma's Eatery) — v0.2, 1 pemain tanpa internet, gaya Diner Dash: `engine.js` (cucu berjalan dengan antrean tugas, meja/kasir/ojol, aturan urutan, kejadian harian, target Bab 1 Rp4,2 jt dikalibrasi dengan bot, kode cadangan `WMO2.`), `sprites.js` (pixel art buatan kode), `audio.js` (efek suara & musik Web Audio), `img/` (potret & layar judul buatan AI dari dr. Marcus), `app.js` (kanvas, cerita, toko) |
+| `warung-oma/` | Warung Makan Oma (EN: Oma's Eatery) — v0.3, 1 pemain tanpa internet, gaya v0.1 (ikon emoji, ketuk langsung, dapur manual): `engine.js` (sifat tamu, aturan urutan, ojol, kejadian harian, hari Oma izin, pengenalan bertahap, Normal/Hard dengan target dikalibrasi bot, kode cadangan `WMO3.`), `audio.js` (Web Audio), `img/` (potret & layar judul AI dari dr. Marcus), `app.js` |
+| `lab/diorama-3d/` | Uji coba 3D low-poly (Three.js r171 disalin ke `vendor/`, lisensi MIT), tidak ditautkan dari beranda |
 | `catur-berempat/` | Catur Berempat: `engine.js` (aturan papan silang + klasik, jam, bot), `app.js` (online + solo, dua bahasa) |
 | `js/i18n.js` | Pilihan bahasa ID/EN per HP (`mwg_lang`) |
 | `js/tr.js`, `js/tr-common.js`, `*/en.js` | Penerjemah tampilan ID → EN untuk 4 game lama (kamus bersama + kamus per game); teks yang tidak boleh diterjemahkan diberi `data-notr` |
