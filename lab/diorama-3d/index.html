@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Uji coba 3D · Diorama Warung Oma</title>
+<meta name="theme-color" content="#14151c">
+<style>
+  html, body { margin: 0; height: 100%; background: #14151c; color: #f3eee4; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .bar { position: fixed; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: linear-gradient(#000a, #0000); pointer-events: none; }
+  .bar a, .bar span { pointer-events: auto; }
+  .bar a { color: #f3eee4; text-decoration: none; font-size: 14px; opacity: .85; }
+  .bar b { flex: 1; font-size: 15px; text-align: center; text-shadow: 0 1px 3px #000; }
+  #fps { font: 700 12px ui-monospace, monospace; background: #0008; padding: 3px 7px; border-radius: 8px; min-width: 52px; text-align: center; }
+  .panel { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: grid; gap: 6px; }
+  .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .row::-webkit-scrollbar { display: none; }
+  .panel button { flex: none; border: 1px solid #ffffff2a; background: #1d1f2bd9; color: #f3eee4; border-radius: 12px; padding: 8px 11px; font: 600 13px system-ui, sans-serif; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .panel button.on { background: #e8a02a; color: #1a1206; border-color: #e8a02a; }
+  .tip { font-size: 12px; text-align: center; color: #fff; text-shadow: 0 1px 3px #000; opacity: .9; }
+  .lbl { align-self: center; font-size: 11px; opacity: .75; flex: none; padding-right: 2px; }
+  #err { position: fixed; inset: 30% 16px auto; background: #3e2b2b; border: 1px solid #7a4646; padding: 14px; border-radius: 12px; display: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><a href="../../">← MW Games</a><b>Uji coba 3D · Warung Oma</b><span id="fps">– fps</span></div>
+<div class="panel">
+  <div class="tip" id="tip">Geser untuk memutar · cubit untuk zoom · ketuk tanah: cucu berjalan ke sana</div>
+  <div class="row"><span class="lbl">Waktu</span>
+    <button data-time="auto" class="on">▶ Otomatis</button><button data-time="0.28">🌅 Pagi</button><button data-time="0.5">☀️ Siang</button><button data-time="0.72">🌇 Senja</button><button data-time="0.92">🌙 Malam</button></div>
+  <div class="row"><span class="lbl">Kamera</span>
+    <button data-cam="diorama" class="on">Diorama</button><button data-cam="dekat">Dekat</button><button data-cam="ikuti">Ikuti cucu</button>
+    <span class="lbl" style="padding-left:6px">Mutu</span><button data-q="tinggi">Tinggi</button><button data-q="hemat">Hemat</button></div>
+</div>
+<div id="err">Browser ini belum mendukung 3D (WebGL). Coba Chrome atau Safari versi terbaru.</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
