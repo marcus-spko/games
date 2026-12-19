@@ -6,9 +6,9 @@ Alamat: https://marcus-spko.github.io/games/
 | Game | Status |
 |---|---|
 | The Undercover Samurai (3–8 pemain) | Prototipe v0.2.0 |
-| Pasien Nol (4–8 pemain, tema Medis & Desa Samurai) | Prototipe v0.2.0 |
+| Ninja Penyusup, dulu Pasien Nol (4–8 pemain, ala Werewolf: ninja membunuh, narasi + kabar pasar + Fitnah) | Prototipe v0.4.0 (20 Des 2026) |
 | Kartu Kilat (1–8 pemain, bot, main solo offline, Mode Tim) | Prototipe v0.1.0 |
-| Tembak Kapal (1–4 pemain, bot, main solo offline, Mode Seru, Mode Tim 2v2) | Prototipe v0.1.0 |
+| Tembak Kapal (1–4 pemain, bot, main solo offline, Mode Seru = jurus per kapal, Mode Tim 2v2) | Prototipe v0.2.0 (20 Des 2026) |
 | Catur Berempat (1–4 pemain: Bebas, Tim 2v2, klasik 8×8 untuk 2 pemain; jam catur; bot; solo offline; ID/EN) | Prototipe v0.1.0 |
 | Benteng Samurai / Samurai Fortress (1 pemain melawan bot Mudah/Sulit, 3D layar terbelah, ID/EN, tanpa internet) | Prototipe v0.2.0, di beranda sejak 20 Des 2026 |
 
@@ -19,7 +19,7 @@ Alamat: https://marcus-spko.github.io/games/
 | `index.html` | Beranda kumpulan game |
 | `undercover/` | The Undercover Samurai: `engine.js` (aturan), `words.js` (bank kata), `app.js` (tampilan + sambungan) |
 | `kartu-kilat/` | Kartu Kilat: `engine.js` (aturan + bot), `app.js` (online + solo) |
-| `tembak-kapal/` | Tembak Kapal: `engine.js` (aturan, senjata, ranjau, bot), `app.js` (online + solo) |
+| `tembak-kapal/` | Tembak Kapal: `engine.js` (aturan, jurus per kapal: Radar/Bom/Torpedo/Geser/Umpan, ranjau, bot), `app.js` (online + solo) |
 | `juragan-klinik/` | Juragan Klinik (EN: Clinic Tycoon): `engine.js` (papan 28 petak ala monopoli, utang bank, kartu berpilihan, 1/2 dadu, tawaran lahan, bot), `app.js` (online 2–6 pemain, dua bahasa) |
 | `warung-oma/` | Warung Makan Oma (EN: Oma's Eatery) — v0.3, 1 pemain tanpa internet, gaya v0.1 (ikon emoji, ketuk langsung, dapur manual): `engine.js` (sifat tamu, aturan urutan, ojol, kejadian harian, hari Oma izin, pengenalan bertahap, Normal/Hard dengan target dikalibrasi bot, kode cadangan `WMO3.`), `audio.js` (Web Audio), `img/` (potret & layar judul AI dari dr. Marcus), `app.js` |
 | `lab/diorama-3d/` | Uji coba 3D low-poly (Three.js r171 disalin ke `vendor/`, lisensi MIT), tidak ditautkan dari beranda |
@@ -32,7 +32,7 @@ Alamat: https://marcus-spko.github.io/games/
 | `js/i18n.js` | Pilihan bahasa ID/EN per HP (`mwg_lang`) |
 | `js/tr.js`, `js/tr-common.js`, `*/en.js` | Penerjemah tampilan ID → EN untuk 4 game lama (kamus bersama + kamus per game); teks yang tidak boleh diterjemahkan diberi `data-notr` |
 | `undercover/words-en.js` | Bank kata Inggris Undercover (208 pasangan, terpisah dari bank Indonesia; bahasa kata dipilih host) |
-| `pasien-nol/` | Pasien Nol: `engine.js` (aturan infeksi + inkubasi), `app.js` (tampilan + sambungan) |
+| `pasien-nol/` | Ninja Penyusup (alamat lama dipertahankan): `engine.js` (aturan bunuh, kabar pasar, Fitnah), `story.js` (narasi ID/EN), `app.js` (tampilan + sambungan) |
 | `js/db.js` | Sambungan Firebase (proyek `mw-games-d6e16`) + database tiruan untuk uji (`?mock=1`) |
 | `js/firebase-*.js` | Firebase JS SDK 13.5.0 (Apache-2.0), disalin dari paket npm resmi |
 | `js/qrcode.mjs` | qrcode-generator 2.0.4 (MIT, Kazuhiko Arase) |

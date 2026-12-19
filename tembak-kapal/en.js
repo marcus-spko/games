@@ -2,7 +2,16 @@
 const SHIPS = { 'Kapal Induk': 'Carrier', 'Kapal Perang': 'Battleship', 'Kapal Selam': 'Submarine', 'Kapal Patroli': 'Patrol Boat', 'Sekoci': 'Dinghy' };
 const MODES = { Keluarga: 'Family', Biasa: 'Normal', Seru: 'Wild' };
 export const EXACT = {
-  '🚢 Tembak Kapal': '🚢 Sink the Fleet', 'Tembak Kapal': 'Sink the Fleet', ...MODES,
+  '🚢 Tembak Kapal': '🚢 Sink the Fleet', 'Tembak Kapal': 'Sink the Fleet', ...MODES, ...SHIPS,
+  'Papan 8×8, 5 kapal; tiap kapal punya 1 jurus (Radar, Bom Silang, Torpedo, Geser, Umpan) + ranjau.': '8×8 board, 5 ships; each ship has one power (Radar, Cross Bomb, Torpedo, Shift, Decoy) + a mine.',
+  '✓ dipakai': '✓ used', '☠️ hilang': '☠️ lost', '🧭 Geser': '🧭 Shift', '🎭 Umpan': '🎭 Decoy', 'Batal': 'Cancel',
+  'Ketuk kapalmu yang belum kena di papanmu.': 'Tap one of your undamaged ships on your board.', 'Ketuk petak kosong di papanmu untuk umpan.': 'Tap an empty square on your board for the decoy.',
+  'Jurus bertahan dipakai sebelum menembak dan tidak menghabiskan giliran.': 'Defensive powers are used before you fire and do not cost your turn.',
+  'Garis putus-putus: area yang baru dipindai radar lawan.': 'Dashed outline: the area a rival just scanned with radar.',
+  '🧭 Kapal digeser.': '🧭 Ship shifted.', '🎭 Umpan terpasang.': '🎭 Decoy set.', 'Ketuk salah satu kapalmu.': 'Tap one of your ships.', 'Hanya kapal yang belum kena yang bisa digeser.': 'Only an undamaged ship can be shifted.',
+  'Jurus hanya ada di Mode Seru.': 'Powers are only in Wild mode.', 'Jurus tidak dikenal.': 'Unknown power.', 'Senjata tidak dikenal.': 'Unknown weapon.', 'Pilih petak untuk umpan.': 'Pick a square for the decoy.',
+  'Umpan harus di petak kosong yang belum ditembak.': 'The decoy must go on an empty square that has not been fired at.', 'Pilih kapal yang mau digeser.': 'Pick the ship to shift.',
+  'Tujuan terhalang (kapal lain, ranjau, umpan, atau petak yang sudah ditembak).': 'Blocked (another ship, the mine, the decoy, or a square already fired at).',
   'Susun armada rahasia di HP-mu, tenggelamkan armada lawan! 2–4 pemain, bisa ditemani bot, atau main solo tanpa internet.': 'Hide your fleet on your phone and sink your rivals! 2–4 players, add bots, or play solo offline.',
   'HP ini hanya menjadi layar laporan, tidak ikut main.': 'This device only shows the battle report; it does not play.',
   'Papan 6×6, 3 kapal.': '6×6 board, 3 ships.', 'Papan 8×8, 5 kapal.': '8×8 board, 5 ships.', 'Papan 8×8, 5 kapal + Radar, Bom Silang, Torpedo, dan ranjau.': '8×8 board, 5 ships + Radar, Cross Bomb, Torpedo and mines.',
@@ -34,7 +43,9 @@ export const PATTERNS = [
   [/^Giliran (.+)$/, "$1's turn"], [/^✅ Tembakanmu terkunci\. Menunggu (\d+) pemain…$/, '✅ Your shot is locked in. Waiting for $1 player(s)…'],
   [/^Torpedo di baris (\d+)$/, 'Torpedo on row $1'], [/^Tembak ke (\w+)$/, 'Shot at $1'], [/^Radar ke (\w+)$/, 'Radar at $1'], [/^Bom Silang ke (\w+)$/, 'Cross Bomb at $1'],
   [/^📡 (.+), area sekitar (\w+):$/, '📡 $1, area around $2:'], [/^📢 Laporan ronde (\d+)$/, '📢 Round $1 report'], [/^🎯 Papan (.+)$/, "🎯 $1's board"],
-  [/^🏆 (.+) menang!$/, '🏆 $1 wins!'], [/^Armada (.+)$/, "$1's fleet"], [/^(Tembak|Radar|Bom Silang|Torpedo) sudah dipakai\.$/, 'Already used.'],
+  [/^🏆 (.+) menang!$/, '🏆 $1 wins!'], [/^Armada (.+)$/, "$1's fleet"], [/^(Tembak|Radar|Bom Silang|Torpedo|Geser|Umpan) sudah dipakai\.$/, 'Already used.'],
+  [/^(Kapal Induk|Kapal Perang|Kapal Selam|Kapal Patroli|Sekoci) sudah tenggelam, jurusnya hilang\.$/, (n) => `${SHIPS[n]} has sunk; its power is lost.`],
+  [/^🎭 Pasang umpan di (\w+)$/, '🎭 Set the decoy at $1'],
   [/^(Keluarga|Biasa|Seru)$/, (m) => MODES[m]],
   [/^· (Giliran|Serentak)( · Tim)?( · (\d+) bot)?$/, (f, t, b, n) => `· ${f === 'Giliran' ? 'Turns' : 'Simultaneous'}${t ? ' · Teams' : ''}${b ? ` · ${n} bots` : ''}`],
   [/^🤖 (Laksamana|Kapten|Nakhoda) Bot( 🏆)?$/, (n, t) => `🤖 ${{ Laksamana: 'Admiral', Kapten: 'Captain', Nakhoda: 'Skipper' }[n]} Bot${t || ''}`],

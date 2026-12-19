@@ -128,7 +128,7 @@ async function joinRoom(code) {
   if (!/^[A-Z]{4}$/.test(code)) return toast('Kode room terdiri dari 4 huruf.');
   const meta = await db.get(`rooms/${code}/meta`).catch(() => null);
   if (!meta || db.now() - (meta.createdAt || 0) > 86400000) return toast('Room tidak ditemukan atau sudah kedaluwarsa.');
-  if (meta.game && meta.game !== 'uc') return toast('Kode ini untuk game lain (Pasien Nol). Buka game itu dari beranda.');
+  if (meta.game && meta.game !== 'uc') return toast('Kode ini untuk game lain. Buka game itu dari beranda.');
   const mine = await db.get(`rooms/${code}/players/${me}`);
   if (mine) await db.update(`rooms/${code}/players/${me}`, { name, seen: TS });
   else {

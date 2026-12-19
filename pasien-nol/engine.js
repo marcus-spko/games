@@ -1,140 +1,142 @@
-// Mesin aturan Pasien Nol — fungsi murni (tanpa tampilan/database), bisa diuji otomatis.
-// Aturan inti (disetujui 12 Des 2026): Infeksi + inkubasi 1 malam, 1 Pasien Nol di awal.
+// Mesin aturan Ninja Penyusup (dulu Pasien Nol) — fungsi murni, bisa diuji otomatis.
+// v0.4 (20 Des 2026, keputusan dr. Marcus): mirip Werewolf asli.
+//   - Ninja MEMBUNUH satu orang tiap malam (bukan merekrut); korban tersingkir dan perannya dibuka saat pagi.
+//   - Tema medis dihapus; hanya tema desa samurai. Tanpa tokoh samaran.
+//   - Tiap pagi: Laporan Kepala Desa (korban/selamat) + satu "Kabar dari pasar": Saksi / Jejak bersih / Kabar angin.
+//   - Fitnah: sekali per game, klan Ninja memilih dua nama untuk kabar "Saksi" pagi berikutnya.
+//   - Jumlah ninja diumumkan sejak awal (seperti Werewolf asli).
+//   - Bila ada 2 ninja (7–8 pemain), malam pertama tenang: para ninja baru saling menemukan, belum menyerang.
+// Angka komposisi & peluang kabar disetel lewat simulasi (tests/pasien-nol.test.mjs + tools/sim-ninja.mjs).
 
-export const PN = 'pn', INF = 'inf', DOK = 'dok', EPI = 'epi', WAR = 'war';
+export const NIN = 'nin', TAB = 'tab', MAT = 'mat', PEN = 'pen';
 export const MIN_PLAYERS = 4, MAX_PLAYERS = 8;
-export const isTeam = (r) => r === PN || r === INF;
+export const isNinja = (r) => r === NIN;
+export const ROLES = [NIN, TAB, MAT, PEN];
 
-export const THEMES = {
-  medis: {
-    title: 'Pasien Nol', icon: '🦠',
-    role: { pn: 'Pasien Nol', inf: 'Terinfeksi', dok: 'Dokter', epi: 'Epidemiolog', war: 'Warga' },
-    roleIcon: { pn: '🦠', inf: '🤒', dok: '🩺', epi: '🔬', war: '🧑' },
-    team: 'tim Infeksi', healthy: 'tim Sehat', jail: 'dikarantina', jailNoun: 'Karantina',
-    statusBad: 'Terinfeksi', statusGood: 'Sehat', pos: 'Positif', neg: 'Negatif',
-    act: { team: 'Pilih siapa yang ditulari malam ini', dok: 'Pilih siapa yang kamu lindungi', epi: 'Pilih siapa yang kamu tes', war: 'Warga tidak punya aksi malam. Pilih nama siapa saja agar tidak ketahuan.' },
-    goal: {
-      pn: 'Tulari semua orang. Setiap malam pilih satu target; setelah satu malam masa inkubasi ia menjadi timmu.',
-      inf: 'Kamu tertular dan kini tim Infeksi. Bersama Pasien Nol, tulari yang lain tanpa ketahuan.',
-      dok: 'Setiap malam lindungi satu orang dari penularan. Tidak boleh orang yang sama dua malam berturut-turut; dirimu sendiri hanya sekali per game.',
-      epi: 'Setiap malam tes satu orang. Hasil tes bisa keliru, dan orang yang masih masa inkubasi selalu terbaca negatif.',
-      war: 'Temukan dan karantina semua yang terinfeksi lewat diskusi dan voting.',
-    },
-    newInf: 'Kamu tertular! Mulai malam ini kamu tim Infeksi.',
-    night: 'Malam tiba. Semua pemain, lakukan aksi di HP masing-masing.',
-    morning: 'Pagi tiba. Mari berdiskusi, siapa yang terinfeksi?',
-    winTeam: '🦠 Tim Infeksi menang!', winGood: '🩺 Tim Sehat menang!',
-  },
-  desa: {
-    title: 'Ninja Penyusup di Desa Samurai', icon: '🏯',
-    role: { pn: 'Ninja Bayangan', inf: 'Ninja Rekrutan', dok: 'Tabib', epi: 'Mata-mata', war: 'Penduduk Desa' },
-    roleIcon: { pn: '🥷', inf: '🗡️', dok: '🌿', epi: '👁️', war: '🧑‍🌾' },
-    team: 'klan Ninja', healthy: 'warga desa', jail: 'dipenjara', jailNoun: 'Penjara',
-    statusBad: 'Ninja', statusGood: 'Penduduk', pos: 'Ninja', neg: 'Bukan ninja',
-    act: { team: 'Pilih siapa yang direkrut malam ini', dok: 'Pilih siapa yang kamu jaga', epi: 'Pilih siapa yang kamu selidiki', war: 'Penduduk tidak punya aksi malam. Pilih nama siapa saja agar tidak ketahuan.' },
-    goal: {
-      pn: 'Rekrut seluruh desa. Setiap malam pilih satu target; satu malam kemudian ia bergabung dengan klanmu.',
-      inf: 'Kamu direkrut dan kini anggota klan Ninja. Bantu Ninja Bayangan merekrut yang lain.',
-      dok: 'Setiap malam jaga satu orang dari perekrutan. Tidak boleh orang yang sama dua malam berturut-turut; dirimu sendiri hanya sekali per game.',
-      epi: 'Setiap malam selidiki satu orang. Laporanmu bisa keliru, dan orang yang baru direkrut belum terdeteksi.',
-      war: 'Temukan dan penjarakan semua ninja lewat diskusi dan voting.',
-    },
-    newInf: 'Kamu direkrut! Mulai malam ini kamu anggota klan Ninja.',
-    night: 'Malam tiba di desa. Semua pemain, lakukan aksi di HP masing-masing.',
-    morning: 'Pagi tiba. Siapa ninja di antara kita?',
-    winTeam: '🥷 Klan Ninja menang!', winGood: '🏯 Warga desa menang!',
-  },
+// komposisi per jumlah pemain (hasil simulasi 20 Des 2026; lihat docs)
+// simulasi kasar 20.000 game/baris, peluang desa menang: 4: 46–58%, 5: 42–55%, 6: 58–69%, 7: 42–61%, 8: 46–65%
+export const COMP = {
+  4: { nin: 1, tab: 0, mat: 1, pen: 2 },
+  5: { nin: 1, tab: 0, mat: 1, pen: 3 },
+  6: { nin: 1, tab: 1, mat: 0, pen: 4 },
+  7: { nin: 2, tab: 1, mat: 1, pen: 3 },
+  8: { nin: 2, tab: 1, mat: 1, pen: 4 },
 };
+// malam tenang: malam pertama tanpa serangan bila ninjanya dua
+export const quietNight = (night, ninjaCount) => night === 1 && ninjaCount >= 2;
+// peluang kabar: jenis kabar per pagi (acak, tanpa pola tetap supaya Fitnah tidak ketahuan) + keandalan "Saksi"
+export const CLUE = { weights: { saksi: 0.4, bersih: 0.3, angin: 0.3 }, saksiTrue: 0.7, anginSize: 3 };
 
 export function composition(n) {
-  if (n < MIN_PLAYERS || n > MAX_PLAYERS) throw new Error(`Pasien Nol butuh ${MIN_PLAYERS}–${MAX_PLAYERS} pemain`);
-  // 4 pemain: tanpa Epidemiolog (simulasi: tim Sehat menang 48–61%; dengan Epidemiolog 57–68%).
-  return n === 4 ? { pn: 1, dok: 1, epi: 0, war: 2 } : { pn: 1, dok: 1, epi: 1, war: n - 3 };
+  if (n < MIN_PLAYERS || n > MAX_PLAYERS) throw new Error(`Ninja Penyusup butuh ${MIN_PLAYERS}–${MAX_PLAYERS} pemain`);
+  return { ...COMP[n] };
 }
 
 export function shuffle(a, rng = Math.random) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+const pick = (a, rng) => a[Math.floor(rng() * a.length)];
 
-// Pembagian adil: peluang menjadi Pasien Nol lebih besar bagi yang jarang mendapatkannya.
+// Pembagian adil: peluang menjadi Ninja lebih besar bagi yang jarang mendapatkannya (riwayat grup: games, pn = kali jadi ninja).
 export function assignRoles(players, history = {}, rng = Math.random) {
-  const pool = players.map(p => ({ ...p, w: ((history[p.key]?.games || 0) + 2) / ((history[p.key]?.pn || 0) + 1) }));
-  const total = pool.reduce((s, p) => s + p.w, 0);
-  let x = rng() * total, idx = 0;
-  while (idx < pool.length - 1 && x >= pool[idx].w) { x -= pool[idx].w; idx++; }
-  const roles = { [pool[idx].id]: PN };
-  const rest = shuffle(pool.filter((_, i) => i !== idx).map(p => p.id), rng);
-  const comp = composition(players.length);
-  roles[rest[0]] = DOK;
-  let k = 1; if (comp.epi) roles[rest[k++]] = EPI;
-  rest.slice(k).forEach(id => { roles[id] = WAR; });
+  const comp = composition(players.length); const roles = {};
+  let pool = players.map(p => ({ id: p.id, w: ((history[p.key]?.games || 0) + 2) / ((history[p.key]?.pn || 0) + 1) }));
+  for (let k = 0; k < comp.nin; k++) {
+    const total = pool.reduce((s, p) => s + p.w, 0); let x = rng() * total, idx = 0;
+    while (idx < pool.length - 1 && x >= pool[idx].w) { x -= pool[idx].w; idx++; }
+    roles[pool[idx].id] = NIN; pool = pool.filter((_, i) => i !== idx);
+  }
+  const rest = shuffle(pool.map(p => p.id), rng); let k = 0;
+  for (let i = 0; i < comp.tab; i++) roles[rest[k++]] = TAB;
+  for (let i = 0; i < comp.mat; i++) roles[rest[k++]] = MAT;
+  rest.slice(k).forEach(id => { roles[id] = PEN; });
   return roles;
 }
 
-export const teamOf = (roles, alive) => alive.filter(id => isTeam(roles[id]));
-export const healthyOf = (roles, alive) => alive.filter(id => !isTeam(roles[id]));
-
+export const ninjasOf = (roles, alive) => alive.filter(id => isNinja(roles[id]));
+export const villageOf = (roles, alive) => alive.filter(id => !isNinja(roles[id]));
 export function checkWin(roles, alive) {
-  const t = teamOf(roles, alive).length, h = alive.length - t;
-  if (t === 0) return 'good';
-  if (t >= h) return 'team';
+  const n = ninjasOf(roles, alive).length;
+  if (n === 0) return 'good';
+  if (n >= alive.length - n) return 'team';
   return null;
 }
 
-// Pilihan yang sah untuk aksi malam.
-export function actionTargets(uid, roles, alive, st) {
+// pilihan sah aksi malam
+export function actionTargets(uid, roles, alive, st = {}) {
   const r = roles[uid];
-  if (isTeam(r)) return healthyOf(roles, alive);
-  if (r === DOK) return alive.filter(id => id !== st.lastProtect && (id !== uid || !st.selfUsed));
-  if (r === EPI) return alive.filter(id => id !== uid);
+  if (isNinja(r)) return villageOf(roles, alive);
+  if (r === TAB) return alive.filter(id => id !== st.lastProtect && (id !== uid || !st.selfUsed));
   return alive.filter(id => id !== uid);
 }
-export const suspicionTargets = (uid, alive) => alive.filter(id => id !== uid);
-
-// Awal malam: pemain yang tertular malam sebelumnya selesai masa inkubasi → pindah tim.
-export function startNight(roles, alive, st) {
-  const out = { roles: { ...roles }, converted: null };
-  if (st.pending && alive.includes(st.pending) && !isTeam(roles[st.pending])) {
-    out.roles[st.pending] = INF; out.converted = st.pending;
-  }
-  return out;
-}
+export const fitnahTargets = (uid, roles, alive) => alive.filter(id => id !== uid);
 
 function majority(votes, valid, rng) {
   const c = {}; for (const t of votes) if (valid.includes(t)) c[t] = (c[t] || 0) + 1;
   const max = Math.max(0, ...Object.values(c));
   const top = Object.keys(c).filter(k => c[k] === max);
-  return top.length ? top[Math.floor(rng() * top.length)] : null;
+  return top.length ? pick(top, rng) : null;
 }
 
-// Selesaikan malam. acts: {uid: {action, susp}}. st: {pending, lastProtect, selfUsed}. acc: akurasi tes 0–1.
-export function resolveNight(roles, alive, acts, st, acc = 0.8, rng = Math.random) {
-  const team = teamOf(roles, alive), healthy = healthyOf(roles, alive);
-  let target = majority(team.map(u => acts[u]?.action), healthy, rng);
-  if (!target && healthy.length) target = healthy[Math.floor(rng() * healthy.length)];
-  const dok = alive.find(u => roles[u] === DOK);
-  let protect = null, selfUsed = st.selfUsed;
-  if (dok) {
-    const ok = actionTargets(dok, roles, alive, st);
-    protect = ok.includes(acts[dok]?.action) ? acts[dok].action : null;
-    if (protect === dok) selfUsed = true;
+// Selesaikan malam. acts: {uid: {action, susp, fitnah?: [a, b]}}. st: {lastProtect, selfUsed, fitnahUsed, quiet}. acc: akurasi Mata-mata.
+export function resolveNight(roles, alive, acts, st = {}, acc = 1, rng = Math.random) {
+  const ninjas = ninjasOf(roles, alive), village = villageOf(roles, alive);
+  let target = st.quiet ? null : majority(ninjas.map(u => acts[u]?.action), village, rng);
+  if (!target && !st.quiet && village.length) target = pick(village, rng); // waktu habis tanpa pilihan: sasaran diundi
+  const tab = alive.find(u => roles[u] === TAB);
+  let protect = null, selfUsed = !!st.selfUsed;
+  if (tab) {
+    const a = acts[tab]?.action;
+    protect = actionTargets(tab, roles, alive, st).includes(a) ? a : null;
+    if (protect === tab) selfUsed = true;
   }
-  const protectedHit = !!target && target === protect;
-  const pending = target && !protectedHit ? target : null;
-  const epi = alive.find(u => roles[u] === EPI);
-  let test = null;
-  if (epi) {
-    const t = acts[epi]?.action;
-    if (t && t !== epi && alive.includes(t)) {
-      const truth = isTeam(roles[t]); // yang baru tertular malam ini masih inkubasi → belum terhitung
-      const correct = rng() < acc;
-      test = { by: epi, target: t, truth, result: correct ? truth : !truth };
+  const saved = !!target && target === protect;
+  const victim = target && !saved ? target : null;
+  const mat = alive.find(u => roles[u] === MAT);
+  let check = null;
+  if (mat) {
+    const t = acts[mat]?.action;
+    if (t && t !== mat && alive.includes(t)) {
+      const truth = isNinja(roles[t]); const ok = rng() < acc;
+      check = { by: mat, target: t, truth, result: ok ? truth : !truth };
     }
+  }
+  // Fitnah: sekali per game, dipakai bila ada ninja hidup yang mengirimnya
+  let fitnah = null, fitnahUsed = !!st.fitnahUsed;
+  if (!fitnahUsed) for (const u of ninjas) {
+    const f = acts[u]?.fitnah; if (!Array.isArray(f) || f.length !== 2 || f[0] === f[1]) continue;
+    if (f.every(x => alive.includes(x) && x !== victim)) { fitnah = [...f]; fitnahUsed = true; break; }
   }
   const susp = {};
   for (const u of alive) { const s = acts[u]?.susp; if (s && s !== u && alive.includes(s)) susp[s] = (susp[s] || 0) + 1; }
-  return { target, protect, protectedHit, pending, lastProtect: protect, selfUsed, test, susp };
+  return { target, protect, saved, victim, lastProtect: protect, selfUsed, check, fitnah, fitnahUsed, susp };
+}
+
+// Kabar dari pasar untuk pagi ini. aliveAfter = yang masih hidup setelah korban malam ini.
+// st.cleared: nama yang pernah dinyatakan bersih. fitnah: pasangan nama pilihan klan Ninja (menggantikan kabar pagi ini).
+export function makeClue(roles, aliveAfter, st = {}, fitnah = null, rng = Math.random, cfg = CLUE) {
+  const ninjas = ninjasOf(roles, aliveAfter), village = villageOf(roles, aliveAfter);
+  if (!ninjas.length || !village.length) return null;
+  if (fitnah) return { type: 'saksi', names: shuffle([...fitnah], rng), fitnah: true };
+  const cleared = new Set(st.cleared || []);
+  const opts = { ...cfg.weights };
+  const freshClean = village.filter(u => !cleared.has(u));
+  if (!freshClean.length) delete opts.bersih;
+  if (aliveAfter.length <= cfg.anginSize) delete opts.angin; // "salah satu dari semua yang tersisa" tidak berguna
+  if (village.length < 2) delete opts.saksi;
+  const keys = Object.keys(opts); if (!keys.length) return null;
+  let x = rng() * keys.reduce((s, k) => s + opts[k], 0), type = keys[keys.length - 1];
+  for (const k of keys) { if (x < opts[k]) { type = k; break; } x -= opts[k]; }
+  if (type === 'bersih') return { type, names: [pick(freshClean, rng)] };
+  if (type === 'angin') {
+    const n1 = pick(ninjas, rng); const others = shuffle(aliveAfter.filter(u => u !== n1), rng).filter(u => !isNinja(roles[u])).slice(0, cfg.anginSize - 1);
+    return { type, names: shuffle([n1, ...others], rng) };
+  }
+  // saksi: dengan peluang saksiTrue salah satunya ninja
+  if (rng() < cfg.saksiTrue) return { type, names: shuffle([pick(ninjas, rng), pick(village, rng)], rng) };
+  const two = shuffle([...village], rng).slice(0, 2);
+  return { type, names: two };
 }
 
 export function tally(votes, cand) {
@@ -144,14 +146,14 @@ export function tally(votes, cand) {
   return { counts: c, max, top: max > 0 ? cand.filter(x => c[x] === max) : [...cand] };
 }
 
-// Poin: tim Sehat menang +2 per anggota (yang tidak pernah tertular, termasuk yang dikarantina);
-// tim Infeksi menang: Pasien Nol +6, Terinfeksi +3.
-export function points(winner, finalRoles) {
-  const pts = {};
-  for (const [u, r] of Object.entries(finalRoles)) {
-    pts[u] = winner === 'good' ? (isTeam(r) ? 0 : 2) : winner === 'team' ? (r === PN ? 6 : r === INF ? 3 : 0) : 0;
-  }
+// Poin: desa menang +2 untuk tiap warga desa (hidup atau tersingkir); klan Ninja menang: +6 bila ninjanya satu, +4 per ninja bila dua.
+export function points(winner, roles) {
+  const nin = Object.values(roles).filter(isNinja).length; const pts = {};
+  for (const [u, r] of Object.entries(roles)) pts[u] = winner === 'good' ? (isNinja(r) ? 0 : 2) : winner === 'team' ? (isNinja(r) ? (nin > 1 ? 4 : 6) : 0) : 0;
   return pts;
 }
+
+// Pilihan narasi yang sama di semua HP: indeks dari kode game + malam.
+export function storyIndex(seed, n) { let h = 2166136261; for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) % n; }
 
 export { roomCode, nameKey } from '../undercover/engine.js';

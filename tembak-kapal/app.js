@@ -11,7 +11,7 @@ const confirmT = (m) => confirm(TR.tr(m));
 import * as T from './engine.js';
 import qrcode from '../js/qrcode.mjs';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const GAME = 'tk';
 const app = document.getElementById('app');
 const restoreDetails = keepDetails(app);
@@ -30,9 +30,9 @@ const LETTERS = 'ABCDEFGH';
 let db = null, me = null, connectErr = null;
 const S = { code: null, meta: null, settings: null, game: null, players: null, secret: null, hostonly: null, acts: null, group: null,
   connected: false, homeTab: null, showQR: false, showBoard: false, solo: null, soloCfg: { bots: 1, mode: 'biasa', level: 'normal' },
-  place: null, target: null, cell: null, weapon: 'shot', sentKey: null, showReveal: false };
+  place: null, target: null, cell: null, weapon: 'shot', sentKey: null, showReveal: false, pw: null };
 let roomUnsubs = [], hostUnsubs = [], groupUnsub = null, busy = false, lastBuzz = '';
-const proc = { shot: {}, place: {} };
+const proc = { shot: {}, place: {}, pw: {} };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const R = (p = '') => `rooms/${S.code}${p ? '/' + p : ''}`;
@@ -199,14 +199,18 @@ async function direct() {
     }
     if (s.phase !== 'battle') return;
     const level = G.botLevel || 'normal';
+    for (const p of s.players) for (const k of T.DEFENSES) { // jurus bertahan (tidak menghabiskan giliran) diproses sebelum tembakan
+      if (isBot(p)) continue; const a = acts[p]?.['pw_' + k]; const key = `${G.no}-${k}`;
+      if (a && a.no === G.no && proc.pw[p + k] !== key) { proc.pw[p + k] = key; if (await apply(x => T.usePower(x, p, a.power))) return; }
+    }
     if (s.opts.firing === 'turn') {
       const cur = T.cur(s);
-      if (isBot(cur)) { if (t - (G.lastMoveAt || 0) > BOT_DELAY) await apply(x => T.shoot(x, cur, T.botShot(x, cur, level))); }
+      if (isBot(cur)) { if (t - (G.lastMoveAt || 0) > BOT_DELAY) await apply(x => T.botMove(x, cur, level)); }
       else { const a = acts[cur]?.shot; if (a && a.key === `${G.no}-${s.seq}` && proc.shot[cur] !== a.key) { proc.shot[cur] = a.key; if (await apply(x => T.shoot(x, cur, a.shot))) return; } }
     } else {
       const key = `${G.no}-r${s.round}`;
       for (const p of T.waitingFor(s)) {
-        if (isBot(p)) { if (await apply(x => T.shoot(x, p, T.botShot(x, p, level)))) return; continue; }
+        if (isBot(p)) { if (await apply(x => T.botMove(x, p, level))) return; continue; }
         const a = acts[p]?.shot; if (a && a.key === key && proc.shot[p] !== key) { proc.shot[p] = key; if (await apply(x => T.shoot(x, p, a.shot))) return; }
       }
       if (!T.waitingFor(s).length) { await apply(x => T.resolveRound(x)); return; }
@@ -229,7 +233,7 @@ function soloStart() {
   let state = T.newGame(ids, { mode: c.mode, firing: T.defaultFiring(ids.length), turnSec: 9999 });
   for (const b of bots) state = T.placeBoard(state, b, T.randomBoard(state.opts.size, state.opts.fleet, state.opts.mines));
   const prev = S.solo; S.solo = { state, names: nm, bots, level: c.level, lastMoveAt: Date.now(), scores: prev?.scores && prev.ids?.length === ids.length ? prev.scores : Object.fromEntries(ids.map(i => [i, 0])), ids };
-  S.place = null; S.target = null; S.cell = null; S.weapon = 'shot'; render();
+  S.place = null; S.target = null; S.cell = null; S.weapon = 'shot'; S.pw = null; render();
 }
 function soloApply(fn) {
   const so = S.solo; let n; try { n = fn(so.state); } catch (e) { toast(e.message); return false; }
@@ -239,10 +243,10 @@ function soloApply(fn) {
 }
 function soloTick() {
   const so = S.solo; const s = so.state; if (s.phase !== 'battle') return;
-  if (s.opts.firing === 'turn') { const cur = T.cur(s); if (cur !== 'me' && Date.now() - so.lastMoveAt > BOT_DELAY) soloApply(x => T.shoot(x, cur, T.botShot(x, cur, so.level))); }
+  if (s.opts.firing === 'turn') { const cur = T.cur(s); if (cur !== 'me' && Date.now() - so.lastMoveAt > BOT_DELAY) soloApply(x => T.botMove(x, cur, so.level)); }
   else {
     const w = T.waitingFor(s); const bots = w.filter(isBot);
-    if (bots.length) soloApply(x => { let y = x; for (const b of bots) y = T.shoot(y, b, T.botShot(y, b, so.level)); return y; });
+    if (bots.length) soloApply(x => { let y = x; for (const b of bots) y = T.botMove(y, b, so.level); return y; });
     else if (!w.length && Date.now() - so.lastMoveAt > 600) soloApply(x => T.resolveRound(x));
   }
 }
@@ -259,7 +263,7 @@ function view() {
     names: G.names || {}, scores: G.scores || {}, endsAt: G.endsAt, reveal: G.reveal, result: G.result };
 }
 function asState(v) { // keadaan minimal untuk memeriksa tembakan di HP sendiri
-  const p = v.pub; return { phase: p.phase, players: p.players, opts: p.opts, teams: p.teams, shots: p.shots, alive: p.alive, used: p.used, skip: p.skip,
+  const p = v.pub; return { phase: p.phase, players: p.players, opts: p.opts, teams: p.teams, shots: p.shots, alive: p.alive, used: p.used, skip: p.skip, boards: v.board ? { [v.me]: v.board } : {},
     pending: Object.fromEntries((p.submitted || []).map(x => [x, true])), winner: p.winner, draw: p.draw, turn: p.turn ? p.players.indexOf(p.turn) : 0 };
 }
 async function sendPlace(board) {
@@ -271,10 +275,18 @@ async function sendShot() {
   const v = view(); const p = v.pub; const shot = { target: S.target, kind: S.weapon };
   if (S.weapon === 'torp') shot.row = S.cell == null ? null : T.rc(S.cell, p.opts.size)[0]; else shot.cell = S.cell;
   const err = T.checkShot(asState(v), v.me, shot); if (err) return toast(err);
-  S.cell = null; S.weapon = 'shot';
+  S.cell = null; S.weapon = 'shot'; S.pw = null;
   if (v.solo) return soloApply(s => T.shoot(s, 'me', shot));
   const key = p.opts.firing === 'turn' ? `${g().no}-${p.seq}` : `${g().no}-r${p.round}`; S.sentKey = key; render();
   await act({ shot: { key, shot } });
+}
+
+async function sendPower(pw) {
+  const v = view(); const err = T.checkPower(asState(v), v.me, pw); if (err) return toast(err);
+  S.pw = null;
+  if (v.solo) return soloApply(s => T.usePower(s, 'me', pw));
+  render(); await act({ ['pw_' + pw.kind]: { no: g().no, power: pw, t: Date.now() } });
+  toast(pw.kind === 'geser' ? '🧭 Kapal digeser.' : '🎭 Umpan terpasang.');
 }
 
 // ---------- TAMPILAN ----------
@@ -298,12 +310,12 @@ function rulesCard() {
     <p>1. Susun armadamu di papan rahasia (kapal lurus; boleh menempel kapal lain, asal tidak menumpuk).</p>
     <p>2. Tembak petak di papan lawan: · meleset, 🔥 kena, ☠️ tenggelam. Armada terakhir yang tersisa menang.</p>
     <p>3. <b>2 pemain:</b> bergiliran. <b>3–4 pemain:</b> Serentak, semua memilih tembakan lalu dibuka bersamaan.</p>
-    <p>4. <b>Mode Seru:</b> 📡 Radar (jumlah petak kapal di area 3×3), 💣 Bom Silang (5 petak), 🚀 Torpedo (sepanjang baris sampai kapal pertama), masing-masing sekali per game; 💥 ranjau tersembunyi: penembaknya kehilangan tembakan berikutnya dan satu petak kapalnya terbongkar.</p>
+    <p>4. <b>Mode Seru, jurus per kapal</b> (tiap jurus sekali per game, hilang kalau kapalnya tenggelam): Kapal Induk 📡 Radar (jumlah petak kapal di area 3×3; pemilik papan melihat area yang dipindai), Kapal Perang 💣 Bom Silang (5 petak), Kapal Selam 🚀 Torpedo (sepanjang baris sampai kapal pertama). Ketiganya menggantikan tembakan. Jurus bertahan dipakai sebelum menembak, tanpa menghabiskan giliran: Kapal Patroli 🧭 Geser (pindahkan 1 kapal yang belum kena 1 petak, atau putar), Sekoci 🎭 Umpan (1 petak kosong terbaca "kena"; radar tidak tertipu; terbongkar dan poinnya dicabut di akhir game). Plus 💥 ranjau tersembunyi: penembaknya kehilangan tembakan berikutnya dan satu petak kapalnya terbongkar.</p>
     <p>5. Poin: kena +1, tenggelam + ukuran kapal, menang +10.</p>`, `
     <p>1. Place your fleet on your secret board (ships are straight; they may touch each other but not overlap).</p>
     <p>2. Fire at squares on a rival's board: · miss, 🔥 hit, ☠️ sunk. The last fleet afloat wins.</p>
     <p>3. <b>2 players:</b> take turns. <b>3–4 players:</b> Simultaneous: everyone picks a shot, then all shots are revealed together.</p>
-    <p>4. <b>Wild mode:</b> 📡 Radar (counts ship squares in a 3×3 area), 💣 Cross Bomb (5 squares), 🚀 Torpedo (runs along a row until the first ship), each once per game; 💥 hidden mine: whoever hits it loses their next shot and one square of their own fleet is revealed.</p>
+    <p>4. <b>Wild mode, one power per ship</b> (each once per game, lost if that ship sinks): Carrier 📡 Radar (counts ship squares in a 3×3 area; the board owner sees which area was scanned), Battleship 💣 Cross Bomb (5 squares), Submarine 🚀 Torpedo (runs along a row until the first ship). These three replace your shot. Defensive powers are used before you fire and do not cost your turn: Patrol Boat 🧭 Shift (move one undamaged ship 1 square, or rotate it), Dinghy 🎭 Decoy (one empty square reads as "hit"; radar is not fooled; revealed and its point removed at the end). Plus a 💥 hidden mine: whoever hits it loses their next shot and one square of their own fleet is revealed.</p>
     <p>5. Points: hit +1, sink + ship size, win +10.</p>`)}</div></details>`;
 }
 function viewHome() {
@@ -355,7 +367,7 @@ function viewLobby() {
         ${Array.from({ length: st.bots || 0 }, (_, i) => `<li><span class="grow">🤖 ${BOT_NAMES[i]}</span><span class="badge">bot</span></li>`).join('')}</ul></div>
     <div class="card"><h2>Pengaturan</h2>${host ? `<div class="stack">
       <div><label>Mode</label><div class="grid3">${Object.entries(T.MODES).map(([k, m]) => `<button class="choice ${st.mode === k ? 'sel' : ''}" data-a="mode" data-v="${k}">${m.name}</button>`).join('')}</div>
-        <p class="small muted" style="margin-top:6px">${{ keluarga: 'Papan 6×6, 3 kapal.', biasa: 'Papan 8×8, 5 kapal.', seru: 'Papan 8×8, 5 kapal + Radar, Bom Silang, Torpedo, dan ranjau.' }[st.mode]}</p></div>
+        <p class="small muted" style="margin-top:6px">${{ keluarga: 'Papan 6×6, 3 kapal.', biasa: 'Papan 8×8, 5 kapal.', seru: 'Papan 8×8, 5 kapal; tiap kapal punya 1 jurus (Radar, Bom Silang, Torpedo, Geser, Umpan) + ranjau.' }[st.mode]}</p></div>
       <div><label>Cara menembak</label><div class="grid3">${[['auto', 'Otomatis'], ['turn', 'Giliran'], ['simul', 'Serentak']].map(([k, l]) => `<button class="choice ${st.firing === k ? 'sel' : ''}" data-a="firing" data-v="${k}">${l}</button>`).join('')}</div>
         <p class="small muted" style="margin-top:6px">Sekarang: <b>${firing === 'turn' ? 'Giliran' : 'Serentak'}</b>${st.firing === 'auto' ? ' (2 pemain Giliran, 3–4 Serentak)' : ''}</p></div>
       <div class="row"><span class="grow">🤖 Bot</span><div class="stepper"><button data-a="bots" data-v="-1">−</button><span>${st.bots || 0}</span><button data-a="bots" data-v="1">+</button></div></div>
@@ -424,11 +436,13 @@ function placeTap(i) {
   render();
 }
 // ----- pertempuran -----
-function logText(e, nm) {
+function logText(e, nm, n = 8) {
   if (e.skipped) return L(`⏭️ ${esc(nm(e.skipped))} kehilangan tembakan (kena ranjau).`, `⏭️ ${esc(nm(e.skipped))} loses a shot (hit a mine).`);
+  if (e.power === 'geser') return L(`🧭 ${esc(nm(e.by[0]))} memakai Geser: satu kapalnya berpindah tempat.`, `🧭 ${esc(nm(e.by[0]))} used Shift: one of their ships moved.`);
+  if (e.power === 'umpan') return L(`🎭 ${esc(nm(e.by[0]))} memasang Umpan di papannya.`, `🎭 ${esc(nm(e.by[0]))} set a Decoy on their board.`);
   const by = e.by.map(nm).map(esc).join(' & '); const W = { shot: L('Tembak', 'Shot'), radar: 'Radar', bomb: L('Bom Silang', 'Cross Bomb'), torp: 'Torpedo' };
   const w = e.kind !== 'shot' ? ` (${W[e.kind]})` : '';
-  if (e.kind === 'radar') return L(`📡 ${by} memindai papan ${esc(nm(e.target))}.`, `📡 ${by} scanned ${esc(nm(e.target))}'s board.`);
+  if (e.kind === 'radar') { const at = e.cell != null ? coord(e.cell, n) : ''; return L(`📡 ${by} memindai papan ${esc(nm(e.target))}${at ? ' di sekitar ' + at : ''}.`, `📡 ${by} scanned ${esc(nm(e.target))}'s board${at ? ' around ' + at : ''}.`); }
   let t = `${by} → ${esc(nm(e.target))}${w}: `;
   t += e.hits ? L(`🔥 ${e.hits} kena`, `🔥 ${e.hits} hit${e.hits > 1 ? 's' : ''}`) : L('💧 meleset', '💧 miss');
   if (e.sunk?.length) t += L(`, ☠️ menenggelamkan ${e.sunk.map(z => `kapal ${z} petak`).join(' & ')}`, `, ☠️ sank ${e.sunk.map(z => `a ${z}-square ship`).join(' & ')}`);
@@ -454,26 +468,55 @@ function viewBattle(v, nm) {
     if (S.weapon === 'bomb' && S.cell != null) { const [r0, c0] = T.rc(S.cell, n); const [r, c] = T.rc(i, n); if ((r === r0 && Math.abs(c - c0) === 1) || (c === c0 && Math.abs(r - r0) === 1)) cls += ' rowsel'; }
     return [cls, m ? MARK[m] : '', myTurn ? `data-a="cell" data-v="${i}"` : ''];
   });
-  const W = o.specials ? `<div class="wchips">${[['shot', '🎯 Tembak'], ['radar', '📡 Radar'], ['bomb', '💣 Bom'], ['torp', '🚀 Torpedo']].map(([k, l]) => `<button class="choice ${S.weapon === k ? 'sel' : ''}" data-a="weapon" data-v="${k}" ${k !== 'shot' && p.used[v.me]?.[k] ? 'disabled' : ''}>${l}${k !== 'shot' && p.used[v.me]?.[k] ? ' ✓' : ''}</button>`).join('')}</div>` : '';
+  // jurus per kapal: status tiap jurus (siap / sudah dipakai / hilang karena kapalnya tenggelam)
+  const pwState = (k) => p.used[v.me]?.[k] ? 'used' : !T.shipAfloat(st, v.me, T.POWER_SHIP[k]) ? 'lost' : 'ready';
+  const pwSub = (k) => ({ used: '✓ dipakai', lost: '☠️ hilang', ready: T.shipName(T.POWER_SHIP[k]) })[pwState(k)];
+  if (S.weapon !== 'shot' && (!o.specials || pwState(S.weapon) !== 'ready')) S.weapon = 'shot';
+  const W = o.specials ? `<div class="wchips">${[['shot', '🎯 Tembak'], ['radar', '📡 Radar'], ['bomb', '💣 Bom'], ['torp', '🚀 Torpedo']].map(([k, l]) => `<button class="choice ${S.weapon === k ? 'sel' : ''}" data-a="weapon" data-v="${k}" ${k !== 'shot' && pwState(k) !== 'ready' ? 'disabled' : ''}>${l}${k !== 'shot' ? `<small>${pwSub(k)}</small>` : ''}</button>`).join('')}</div>` : '';
   const selText = S.cell == null ? 'Ketuk petak di papan lawan.' : S.weapon === 'torp' ? `Torpedo di baris ${T.rc(S.cell, n)[0] + 1}` : `${T.WEAPONS[S.weapon]} ke ${coord(S.cell, n)}`;
-  const mine = v.board ? gridHtml(n, i => { const m = (p.shots[v.me] || {})[i]; const ship = v.board.ships.some(s => s.cells.includes(i)); return [(ship ? 'ship ' : '') + (m ? MARKCLS[m] : ''), m ? MARK[m] : (v.board.mine === i ? '💥' : ''), '']; }, true) : '';
+  // papanku: area yang baru dipindai radar lawan (garis putus-putus), umpan 🎭, dan mode memilih untuk jurus bertahan
+  const myMarks = p.shots[v.me] || {}; const scanned = new Set((p.scans || {})[v.me] || []); const PW = S.pw;
+  const selShip = PW?.kind === 'geser' && PW.ship ? v.board?.ships.find(x => x.id === PW.ship) : null;
+  const mine = v.board ? gridHtml(n, i => {
+    const m = myMarks[i]; const ship = v.board.ships.some(s => s.cells.includes(i));
+    let cls = (ship ? 'ship ' : '') + (m ? MARKCLS[m] : ''); if (scanned.has(i)) cls += ' scan';
+    if (selShip?.cells.includes(i) || (PW?.kind === 'umpan' && PW.cell === i)) cls += ' pick';
+    const txt = m ? MARK[m] : v.board.decoy === i ? '🎭' : v.board.mine === i ? '💥' : '';
+    return [cls, txt, PW && myTurn ? `data-a="mycell" data-v="${i}"` : ''];
+  }, !PW) : '';
+  let pwPanel = '';
+  if (o.specials && v.board && p.alive[v.me]) {
+    const btn = (k, l) => `<button class="choice ${PW?.kind === k ? 'sel' : ''}" data-a="pwsel" data-v="${k}" ${pwState(k) !== 'ready' || !myTurn ? 'disabled' : ''}>${l}<small>${pwSub(k)}</small></button>`;
+    pwPanel = `<div class="pwrow" style="margin-top:8px">${btn('geser', '🧭 Geser')}${btn('umpan', '🎭 Umpan')}</div>`;
+    if (PW?.kind === 'geser') {
+      const dirs = [['up', '↑'], ['down', '↓'], ['left', '←'], ['right', '→'], ['rot', '⟳']];
+      pwPanel += selShip
+        ? `<p class="small" style="margin:8px 0 6px" data-notr>${L(`Geser <b>${T.shipName(selShip.id)}</b> ke mana?`, `Shift your <b>${TR.tr(T.shipName(selShip.id))}</b> which way?`)}</p><div class="dirpad">${dirs.map(([d, l]) => `<button class="btn" data-a="pwdir" data-v="${d}" ${T.checkPower(st, v.me, { kind: 'geser', ship: selShip.id, dir: d }) ? 'disabled' : ''}>${l}</button>`).join('')}</div>`
+        : '<p class="small muted" style="margin-top:8px">Ketuk kapalmu yang belum kena di papanmu.</p>';
+      pwPanel += '<button class="btn ghost sm" style="margin-top:6px" data-a="pwcancel">Batal</button>';
+    } else if (PW?.kind === 'umpan') {
+      pwPanel += PW.cell == null ? '<p class="small muted" style="margin-top:8px">Ketuk petak kosong di papanmu untuk umpan.</p>'
+        : `<button class="btn gold" style="margin-top:8px" data-a="pwumpan">🎭 Pasang umpan di ${coord(PW.cell, n)}</button>`;
+      pwPanel += '<button class="btn ghost sm" style="margin-top:6px" data-a="pwcancel">Batal</button>';
+    } else if (myTurn && (pwState('geser') === 'ready' || pwState('umpan') === 'ready')) pwPanel += '<p class="small muted" style="margin-top:6px">Jurus bertahan dipakai sebelum menembak dan tidak menghabiskan giliran.</p>';
+  }
   const partner = v.partner ? gridHtml(n, i => { const pid = p.players.find(x => x !== v.me && p.teams && p.teams[x] === p.teams[v.me]); const m = (p.shots[pid] || {})[i]; const ship = v.partner.ships.some(s => s.cells.includes(i)); return [(ship ? 'ship ' : '') + (m ? MARKCLS[m] : ''), m ? MARK[m] : '', '']; }, true) : '';
   const radar = (v.radar || []).map(r => `<li class="small">📡 ${esc(nm(r.target))}, area sekitar ${coord(r.cell, n)}: <b>${r.count}</b> petak kapal</li>`).join('');
-  const log = (p.log || []).map(e => `<li class="small" data-notr>${logText(e, nm)}</li>`).join('');
+  const log = (p.log || []).map(e => `<li class="small" data-notr>${logText(e, nm, n)}</li>`).join('');
   return `${header}${chips}
     <div class="card" style="margin-top:10px"><div class="row"><b class="grow">${status}</b></div></div>
     ${log ? `<div class="card"><h3>📢 Laporan ${o.firing === 'turn' ? 'tembakan terakhir' : 'ronde ' + (p.round - 1)}</h3><ul class="list">${log}</ul></div>` : ''}
     <div class="card stack"><div><h3>🎯 Papan ${esc(nm(tgt))}</h3>${enemies.length > 1 ? '<div class="small muted">Ketuk nama lawan di atas untuk ganti papan.</div>' : ''}</div>${target}
       ${myTurn ? `${W}<div class="row"><span class="grow small">${selText}</span><button class="btn primary" style="width:auto;min-width:130px" data-a="fire" ${S.cell == null ? 'disabled' : ''}>💥 Tembak!</button></div>` : ''}</div>
     ${radar ? `<div class="card"><h3>Hasil radarku</h3><ul class="list">${radar}</ul></div>` : ''}
-    ${v.board ? `<div class="card"><h3>Armadaku</h3>${mine}</div>` : ''}
+    ${v.board ? `<div class="card"><h3>Armadaku</h3>${scanned.size ? '<div class="small muted" style="margin-bottom:6px">Garis putus-putus: area yang baru dipindai radar lawan.</div>' : ''}${mine}${pwPanel}</div>` : ''}
     ${partner ? `<div class="card"><h3>Armada rekanku</h3>${partner}</div>` : ''}`;
 }
 function viewOver(v, nm) {
   const p = v.pub; const r = v.result || {}; const n = p.opts.size;
   const title = r.draw ? '🤝 Seri! Armada terakhir tenggelam bersamaan' : `🏆 ${(r.winners || [r.winner]).map(nm).map(esc).join(' & ')} menang!`;
   const rows = p.players.map(x => `<tr><td>${esc(nm(x))}${(r.winners || []).includes(x) ? ' 🏆' : ''}</td><td class="n"><b>${r.points?.[x] || 0}</b></td><td class="n">${v.scores?.[x] || 0}</td></tr>`).join('');
-  const reveal = S.showReveal && v.reveal ? p.players.map(x => `<div class="card"><h3>Armada ${esc(nm(x))}</h3>${gridHtml(n, i => { const m = (p.shots[x] || {})[i]; const ship = v.reveal[x]?.ships?.some(s => s.cells.includes(i)); return [(ship ? 'ship ' : '') + (m ? MARKCLS[m] : ''), m ? MARK[m] : (v.reveal[x]?.mine === i ? '💥' : ''), '']; }, true)}</div>`).join('') : '';
+  const reveal = S.showReveal && v.reveal ? p.players.map(x => `<div class="card"><h3>Armada ${esc(nm(x))}</h3>${gridHtml(n, i => { const m = (p.shots[x] || {})[i]; const ship = v.reveal[x]?.ships?.some(s => s.cells.includes(i)); const dec = v.reveal[x]?.decoy === i; return [(ship ? 'ship ' : '') + (m && !dec ? MARKCLS[m] : ''), dec ? '🎭' : m ? MARK[m] : (v.reveal[x]?.mine === i ? '💥' : ''), '']; }, true)}</div>`).join('') : '';
   return `<div class="card stack"><div class="win">${title}</div><table class="t"><tr><th>Pemain</th><th class="n">Game ini</th><th class="n">Total</th></tr>${rows}</table>
     <button class="btn" data-a="reveal">${S.showReveal ? 'Tutup' : 'Lihat semua armada'}</button>
     ${v.solo ? '<div class="grid2"><button class="btn primary" data-a="soloagain">Main lagi</button><button class="btn" data-a="soloquit">Selesai</button></div>' : (!isHost() ? '<p class="center muted">Menunggu host…</p>' : '')}</div>
@@ -525,6 +568,14 @@ app.addEventListener('click', async (ev) => {
     case 'tsel': S.target = v; S.cell = null; render(); break;
     case 'cell': S.cell = +v; render(); break;
     case 'weapon': S.weapon = v; render(); break;
+    case 'pwsel': S.pw = S.pw?.kind === v ? null : (v === 'geser' ? { kind: 'geser', ship: null } : { kind: 'umpan', cell: null }); render(); break;
+    case 'pwcancel': S.pw = null; render(); break;
+    case 'mycell': { const vw = view(); const i = +v; if (!S.pw || !vw.board) break;
+      if (S.pw.kind === 'umpan') { const err = T.checkPower(asState(vw), vw.me, { kind: 'umpan', cell: i }); if (err) { toast(err); break; } S.pw.cell = i; }
+      else { const sh = vw.board.ships.find(x => x.cells.includes(i)); if (!sh) { toast('Ketuk salah satu kapalmu.'); break; } if (sh.cells.some(c => (vw.pub.shots[vw.me] || {})[c])) { toast('Hanya kapal yang belum kena yang bisa digeser.'); break; } S.pw.ship = sh.id; }
+      render(); break; }
+    case 'pwdir': if (S.pw?.ship) await sendPower({ kind: 'geser', ship: S.pw.ship, dir: v }); break;
+    case 'pwumpan': if (S.pw?.cell != null) await sendPower({ kind: 'umpan', cell: S.pw.cell }); break;
     case 'fire': await sendShot(); break;
     case 'h': await hostAction(v); break;
     case 'takeover': await takeOver(); break;

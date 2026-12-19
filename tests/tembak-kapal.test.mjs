@@ -133,12 +133,99 @@ test('simulasi 600 game bot: selalu selesai, tanpa galat; bot Normal mengalahkan
     let s = T.newGame(players, { mode }, rng, teams); s = T.startBattle(s, rng);
     const level = (p) => (n === 2 && !teams && p === 'p1') ? 'easy' : 'normal';
     for (let t = 0; t < 2000 && s.phase === 'battle'; t++) {
-      if (s.opts.firing === 'turn') s = T.shoot(s, T.cur(s), T.botShot(s, T.cur(s), level(T.cur(s)), rng), rng);
-      else { for (const p of T.waitingFor(s)) s = T.shoot(s, p, T.botShot(s, p, level(p), rng), rng); s = T.resolveRound(s, rng); rounds++; }
+      if (s.opts.firing === 'turn') s = T.botMove(s, T.cur(s), level(T.cur(s)), rng);
+      else { for (const p of T.waitingFor(s)) s = T.botMove(s, p, level(p), rng); s = T.resolveRound(s, rng); rounds++; }
     }
     assert.equal(s.phase, 'over', `game ${g} tidak selesai`);
     if (n === 2 && !teams) { duels++; if (s.winner === 'p0') normalWins++; }
   }
   console.log(`  bot Normal menang ${normalWins}/${duels} lawan bot Mudah`);
   assert.ok(normalWins / duels > 0.75);
+});
+
+// ---------- 20 Des 2026: Mode Seru = jurus per kapal ----------
+test('jurus serang hilang bila kapal pemiliknya tenggelam', () => {
+  let s = battle(['a', 'b'], { mode: 'seru' });
+  s = T.shoot(s, 'a', { target: 'b', cell: C(7, 0) });
+  for (const x of [C(2, 0), C(2, 1)]) { s = T.shoot(s, 'b', { target: 'a', cell: x }); s = T.shoot(s, 'a', { target: 'b', cell: C(7, 1 + x % 8) }); }
+  assert.equal(T.powerReady(s, 'a', 'bomb'), true, 'Kapal Perang baru kena 2 petak');
+  s = T.shoot(s, 'b', { target: 'a', cell: C(2, 2) }); assert.equal(s.shots.a[C(2, 0)], 's');
+  assert.equal(T.powerReady(s, 'a', 'bomb'), false);
+  assert.match(T.checkShot(s, 'a', { target: 'b', kind: 'bomb', cell: C(3, 3) }), /Kapal Perang sudah tenggelam/);
+  assert.equal(T.checkShot(s, 'a', { target: 'b', kind: 'torp', row: 3 }), null, 'Kapal Selam masih ada');
+});
+
+test('Geser: kapal utuh pindah 1 petak / diputar; tidak menghabiskan giliran; sekali per game', () => {
+  let s = battle(['a', 'b'], { mode: 'seru' });
+  const seq = s.seq;
+  s = T.usePower(s, 'a', { kind: 'geser', ship: 's3', dir: 'up' });
+  assert.deepEqual(s.boards.a.ships.find(x => x.id === 's3').cells, [C(5, 0), C(5, 1)]);
+  assert.equal(T.cur(s), 'a', 'masih giliran a'); assert.equal(s.seq, seq, 'seq tetap: tembakan yang sudah dikirim tetap sah');
+  assert.equal(s.log.at(-1).power, 'geser');
+  assert.match(T.checkPower(s, 'a', { kind: 'geser', ship: 's4', dir: 'up' }), /sudah dipakai/);
+  s = T.shoot(s, 'a', { target: 'b', cell: C(7, 0) }); assert.equal(s.log[0].power, 'geser', 'pengumuman jurus ikut di laporan giliran ini');
+  // putar Kapal Induk (baris 0, kolom 0–3) pada petak ke-2 → tegak di kolom 1, baris −1..2 → keluar papan
+  let t = battle(['a', 'b'], { mode: 'seru' });
+  assert.match(T.checkPower(t, 'a', { kind: 'geser', ship: 's0', dir: 'rot' }), /keluar papan/);
+  assert.match(T.checkPower(t, 'a', { kind: 'geser', ship: 's0', dir: 'up' }), /keluar papan/);
+  assert.equal(T.checkPower(t, 'a', { kind: 'geser', ship: 's2', dir: 'rot' }), null);
+  assert.deepEqual(T.movedCells([C(4, 0), C(4, 1), C(4, 2)], 'rot', 8), [C(3, 1), C(4, 1), C(5, 1)]);
+  assert.deepEqual(T.movedCells([C(3, 1), C(4, 1), C(5, 1)], 'rot', 8), [C(4, 0), C(4, 1), C(4, 2)], 'putar dua kali kembali semula');
+  t = T.shoot(t, 'a', { target: 'b', cell: C(7, 0) }); t = T.shoot(t, 'b', { target: 'a', cell: C(1, 1) }); // petak (1,1) sudah ditembak (meleset)
+  t = T.shoot(t, 'a', { target: 'b', cell: C(7, 1) }); t = T.shoot(t, 'b', { target: 'a', cell: C(4, 0) }); // Kapal Selam a kena
+  assert.match(T.checkPower(t, 'a', { kind: 'geser', ship: 's1', dir: 'up' }), /terhalang/, 'tidak boleh pindah ke petak yang sudah ditembak');
+  assert.match(T.checkPower(t, 'a', { kind: 'geser', ship: 's2', dir: 'down' }), /belum kena/);
+  assert.equal(T.checkPower(t, 'a', { kind: 'geser', ship: 's4', dir: 'left' }), null, 'boleh menempel kapal lain');
+  assert.match(T.checkPower(t, 'b', { kind: 'geser', ship: 's4', dir: 'up' }), /giliran/);
+  assert.throws(() => T.usePower(battle(['a', 'b'], { mode: 'biasa' }), 'a', { kind: 'geser', ship: 's3', dir: 'up' }), /Mode Seru/);
+});
+
+test('Umpan: terbaca "kena", menghentikan torpedo, tidak terhitung radar, poin palsunya dicabut di akhir', () => {
+  let s = battle(['a', 'b'], { mode: 'seru' });
+  s = T.usePower(s, 'a', { kind: 'umpan', cell: C(3, 6) });
+  assert.equal(s.boards.a.decoy, C(3, 6)); assert.equal(T.cur(s), 'a');
+  assert.match(T.checkPower(s, 'a', { kind: 'umpan', cell: C(7, 4) }), /sudah dipakai/);
+  assert.match(T.checkPower(battle(['a', 'b'], { mode: 'seru' }), 'a', { kind: 'umpan', cell: C(0, 0) }), /petak kosong/);
+  s = T.shoot(s, 'a', { target: 'b', cell: C(7, 0) });
+  s = T.shoot(s, 'b', { target: 'a', kind: 'radar', cell: C(3, 6) }); assert.equal(s.radar.b[0].count, 0, 'radar jujur: umpan tidak terhitung');
+  assert.deepEqual(s.scans.a.length, 9, 'area pindaian terlihat pemilik papan'); assert.equal(s.log[0].cell, C(3, 6)); assert.equal(s.log[0].radar, undefined, 'jumlah radar tidak bocor di laporan umum');
+  s = T.shoot(s, 'a', { target: 'b', cell: C(7, 1) });
+  s = T.shoot(s, 'b', { target: 'a', kind: 'torp', row: 3 });
+  assert.equal(s.shots.a[C(3, 6)], 'h', 'torpedo berhenti di umpan'); assert.equal(s.shots.a[C(3, 7)], undefined); assert.equal(s.shots.a[C(3, 5)], 'm'); assert.equal(s.points.b, 1);
+  assert.deepEqual(s.boards.a.decoyBy, ['b']);
+  // habisi armada a → b menang; poin umpan dicabut
+  const all = FIX.ships.flatMap(x => x.cells); let k = 0, g = 0;
+  while (s.phase === 'battle' && g++ < 200) { if (T.cur(s) === 'b') s = T.shoot(s, 'b', { target: 'a', cell: all.find(x => !s.shots.a[x]) }); else s = T.shoot(s, 'a', { target: 'b', cell: [C(5, 7), C(5, 6), C(5, 5), C(3, 7), C(3, 6), C(3, 5), C(1, 7), C(1, 6), C(1, 5), C(3, 4), C(1, 4), C(5, 4), C(7, 2), C(7, 3), C(7, 4), C(7, 5), C(7, 6)][k++] }); }
+  assert.equal(s.winner, 'b'); assert.equal(s.points.b, 14 + 14 + 10, 'kena 14 + tenggelam 14 + menang 10, tanpa poin umpan');
+});
+
+test('id kapal dibakukan; bot memakai Geser setelah dipindai radar', () => {
+  let s = T.newGame(['a', 'b'], { mode: 'seru' }, seeded(2));
+  const shuffled = { ships: [FIX.ships[4], FIX.ships[2], FIX.ships[0], FIX.ships[3], FIX.ships[1]].map(x => ({ cells: x.cells })), mine: FIX.mine };
+  s = T.placeBoard(s, 'a', shuffled); assert.deepEqual(s.boards.a.ships.map(x => [x.id, x.size]), [['s0', 4], ['s1', 3], ['s2', 3], ['s3', 2], ['s4', 2]]);
+  s = T.placeBoard(s, 'b', FIX); s = T.startBattle(s, seeded(1)); s.turn = 0;
+  s = T.shoot(s, 'a', { target: 'b', kind: 'radar', cell: C(1, 1) }); // menemukan Kapal Induk & Kapal Perang b
+  const pw = T.botPower(s, 'b', 'normal', seeded(5)); assert.equal(pw?.kind, 'geser');
+  assert.ok(['s0', 's1'].includes(pw.ship));
+  const before = T.area3(C(1, 1), 8).filter(c => s.boards.b.ships.find(x => x.id === pw.ship).cells.includes(c)).length;
+  const after = T.usePower(s, 'b', pw); const now = T.area3(C(1, 1), 8).filter(c => after.boards.b.ships.find(x => x.id === pw.ship).cells.includes(c)).length;
+  assert.ok(now < before);
+  assert.equal(T.botPower(s, 'b', 'easy', seeded(5)), null, 'bot Mudah tidak memakai jurus');
+});
+
+test('simulasi Mode Seru: jurus terpakai, umpan dikenali bot, semua game selesai', () => {
+  const rng = seeded(21); const usage = { radar: 0, bomb: 0, torp: 0, geser: 0, umpan: 0 }; let games = 0;
+  for (let g = 0; g < 300; g++) {
+    const n = 2 + (g % 3); const ids = Array.from({ length: n }, (_, i) => 'p' + i);
+    let s = T.newGame(ids, { mode: 'seru' }, rng); s = T.startBattle(s, rng);
+    for (let t = 0; t < 2000 && s.phase === 'battle'; t++) {
+      if (s.opts.firing === 'turn') s = T.botMove(s, T.cur(s), 'normal', rng);
+      else { for (const p of T.waitingFor(s)) s = T.botMove(s, p, 'normal', rng); s = T.resolveRound(s, rng); }
+    }
+    assert.equal(s.phase, 'over'); games++;
+    for (const p of ids) for (const k of Object.keys(usage)) if (s.used[p][k]) usage[k]++;
+    for (const p of ids) assert.ok(s.points[p] >= 0, 'poin tidak negatif');
+  }
+  console.log('  jurus terpakai (per pemain, ' + games + ' game):', JSON.stringify(usage));
+  for (const k of Object.keys(usage)) assert.ok(usage[k] > 0, k + ' pernah dipakai');
 });

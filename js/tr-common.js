@@ -31,7 +31,6 @@ export const COMMON = {
   'Gagal membuat room, coba lagi.': "Couldn't create the room, please try again.", 'Kode room terdiri dari 4 huruf.': 'A room code has 4 letters.',
   'Room tidak ditemukan atau sudah kedaluwarsa.': 'Room not found or expired.', 'Room tidak ditemukan.': 'Room not found.', 'Room penuh.': 'The room is full.',
   'Kode ini untuk game lain. Buka game itu dari beranda.': 'This code belongs to another game. Open that game from the home page.',
-  'Kode ini untuk game lain (Pasien Nol). Buka game itu dari beranda.': 'This code belongs to another game (Patient Zero). Open that game from the home page.',
   'Kode ini untuk game lain (The Undercover Samurai). Buka game itu dari beranda.': 'This code belongs to another game (The Undercover Samurai). Open that game from the home page.',
   'Keluar dari room?': 'Leave the room?', 'Kamu dikeluarkan dari room.': 'You were removed from the room.', 'Kamu sekarang host.': 'You are now the host.',
   'Keluarkan pemain ini?': 'Remove this player?', 'Link disalin.': 'Link copied.', 'Akhiri game ini tanpa pemenang?': 'End this game with no winner?', 'Akhiri main solo?': 'End the solo game?',
