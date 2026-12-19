@@ -3,7 +3,7 @@
 // y = 0.5..5.5 = baris penjaga 0..5 (0 = paling dekat pagoda); penyerang muncul di y = SPAWN_Y lalu berjalan ke y kecil.
 // Semua angka di UNITS/RICE/RAIN adalah usulan v0.1 yang dikalibrasi dengan laga bot vs bot (tests/benteng-samurai.test.mjs).
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';
 export const LANES = 5, ROWS = 6, SPAWN_Y = 8.8, SIEGE_Y = -0.65;
 export const GAME_SEC = 360, SD_SEC = 90, OPEN_SEC = 20;
 export const PAGODA_OF_LANE = [0, 0, 1, 2, 2], PAGODA_X = [0.5, 2, 3.5], PAGODA_HP = [300, 200, 300];
