@@ -35,8 +35,8 @@ function board() {
     pag: PAGODA_HP.map((h) => ({ hp: h, max: h, cd: 0, shot: [] })), stats: { placed: 0, sent: 0, earned: 0, kills: 0, lost: 0 } };
 }
 
-// bots: [null | 'latihan' | 'mudah' | 'sedang', ...] untuk pemain 0 dan 1
-export function newGame({ seed = Date.now() % 1e9, bots = [null, 'sedang'] } = {}) {
+// bots: [null | 'latihan' | 'mudah' | 'sulit', ...] untuk pemain 0 dan 1
+export function newGame({ seed = Date.now() % 1e9, bots = [null, 'mudah'] } = {}) {
   const G = { v: VERSION, t: 0, phase: 'play', winner: null, reason: '', seed, bots, P: [board(), board()], ev: [], id: 1, think: [0.5, 0.5] };
   G.rand = rng(seed); return G;
 }
