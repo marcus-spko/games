@@ -3,7 +3,7 @@
 # Setiap bagian diberi tebal garis tepi ('ol'); finish() membuat cangkang hitam terbalik,
 # menggabungkan bagian menjadi satu objek per grup, lalu mengekspor .glb ke folder models.
 import bpy, bmesh, math, os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 ROOT = r'C:\Users\marcu\Downloads\MW Games'
 MODELS = os.path.join(ROOT, 'models')
@@ -110,7 +110,10 @@ class Builder:
             self.add('mouth', box(), '#141418', (hc.x, surf(0, mz) - 0.006, mz), scale=(0.075, 0.02, 0.022), smooth=False, ol=0, group=group)
         return surf
 
-    def finish(self, slot=0.0, export=True):
+    def finish(self, slot=0.0, export=True, pivots=None):
+        """pivots: {nama_grup: (x, y, z)} titik sendi; mesh grup itu digeser agar titik asalnya di sendi
+        (posisi node glTF = sendi), sehingga game bisa memutar bagian itu di sekitar sendinya."""
+        pivots = pivots or {}
         bpy.context.view_layer.update()  # pastikan posisi/rotasi/skala objek baru sudah dihitung (matrix_world)
         groups = {}
         for ob in self.parts: groups.setdefault(ob['group'], []).append(ob)
@@ -135,20 +138,23 @@ class Builder:
             with bpy.context.temp_override(active_object=target, selected_editable_objects=[target], selected_objects=[target]):
                 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
             target.name = gname; target.data.name = gname
+            pv = Vector(pivots.get(gname, (0, 0, 0)))
+            for o in (target, ol_ob):
+                o.data.transform(Matrix.Translation(-pv)); o['pivot'] = list(pv)
             out += [target, ol_ob]
         info = {}
         for o in out: info[o.name] = sum(len(p.vertices) - 2 for p in o.data.polygons)
         if export:
             os.makedirs(MODELS, exist_ok=True)
             for o in bpy.context.view_layer.objects: o.select_set(False)
-            for o in out: o.location = (0, 0, 0); o.select_set(True)
+            for o in out: o.location = Vector(o['pivot']); o.select_set(True)
             bpy.context.view_layer.objects.active = out[0]
             path = os.path.join(MODELS, self.name.lower() + '.glb')
             bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
                                       export_materials='EXPORT', export_normals=True, export_texcoords=False, export_cameras=False, export_lights=False)
             for o in out: o.select_set(False)
             info['_glb_bytes'] = os.path.getsize(path)
-        for o in out: o.location.x = slot
+        for o in out: o.location = Vector(o['pivot']) + Vector((slot, 0, 0))
         return info
 
 
