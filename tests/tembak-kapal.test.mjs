@@ -24,7 +24,9 @@ test('validasi armada', () => {
   assert.match(v({ ...FIX, mine: C(0, 0) }), /kosong/);
   assert.match(v({ ships: FIX.ships.slice(0, 4), mine: 63 }), /Semua kapal/);
   const touch = JSON.parse(JSON.stringify(FIX)); touch.ships[1].cells = [C(1, 4), C(1, 5), C(1, 6)];
-  assert.match(v(touch), /bersentuhan/);
+  assert.equal(v(touch), null, 'kapal boleh menempel (20 Des 2026)');
+  const over = JSON.parse(JSON.stringify(FIX)); over.ships[1].cells = [...FIX.ships[0].cells.slice(0, 3)];
+  assert.match(v(over), /tumpang tindih/);
   const bent = JSON.parse(JSON.stringify(FIX)); bent.ships[3].cells = [C(6, 0), C(7, 1)];
   assert.match(v(bent), /lurus/);
 });

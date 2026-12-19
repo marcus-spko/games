@@ -30,7 +30,7 @@ const LS = {
 };
 
 const DEFAULT_SETTINGS = {
-  mode: 'medis', mix: { umum: 50, medis: 30, sm: 20 }, clueSec: 20, discussSec: 90, roninHint: false, comp: null, wordLang: getLang(),
+  mode: 'medis', mix: { umum: 50, medis: 30, sm: 20 }, clueSec: 20, discussSec: 90, roninHint: false, comp: null, wordLang: getLang(), firstPasses: 1,
 };
 
 let db = null, me = null;
@@ -214,7 +214,7 @@ function buzzIfMyTurn() {
   let cur = null;
   if (G.status === 'clue') cur = G.order?.[G.turn];
   if (G.status === 'tie') cur = G.tie?.[G.tieTurn];
-  const key = `${G.no}-${G.status}-${G.round}-${G.turn}-${G.tieTurn}`;
+  const key = `${G.no}-${G.status}-${G.round}-${G.pass || 1}-${G.turn}-${G.tieTurn}`;
   if (cur === me && key !== lastTurnBuzz) { lastTurnBuzz = key; try { navigator.vibrate?.([120, 80, 120]); } catch {} }
 }
 
@@ -284,11 +284,15 @@ const roles = () => S.hostonly?.roles || {};
 async function goClue(round) {
   const st = S.settings || DEFAULT_SETTINGS;
   const order = E.turnOrder(aliveIds(), roles());
-  await G2({ status: 'clue', round, order, turn: 0, endsAt: db.now() + st.clueSec * 1000, tie: null, pending: null, vn: 0 });
+  await G2({ status: 'clue', round, order, pass: 1, turn: 0, endsAt: db.now() + st.clueSec * 1000, tie: null, pending: null, vn: 0 });
 }
+// kunci 'selesai' per giliran; putaran pertama bisa 2× petunjuk (pengaturan host), lintasan kedua pakai kunci berbeda
+const clueKey = (G) => `${G.no}-${G.round}-c${(G.pass || 1) > 1 ? 'b' : ''}${G.turn}`;
+const passesOf = (G, st) => ((G.round || 1) === 1 ? Math.max(1, Math.min(2, st.firstPasses || 1)) : 1);
 async function nextTurn() {
   const G = g(); const st = S.settings || DEFAULT_SETTINGS;
   if (G.turn + 1 < (G.order || []).length) await G2({ turn: G.turn + 1, endsAt: db.now() + st.clueSec * 1000 });
+  else if ((G.pass || 1) < passesOf(G, st)) await G2({ pass: (G.pass || 1) + 1, turn: 0, endsAt: db.now() + st.clueSec * 1000 });
   else await G2({ status: 'discuss', endsAt: st.discussSec > 0 ? db.now() + st.discussSec * 1000 : null });
 }
 async function goVote(cand, vn) {
@@ -414,7 +418,7 @@ async function direct() {
       }
       case 'clue': {
         const cur = G.order?.[G.turn];
-        const done = acts[cur]?.done === `${G.no}-${G.round}-c${G.turn}`;
+        const done = acts[cur]?.done === clueKey(G);
         if (done || !G.alive?.[cur] || (G.endsAt && now > G.endsAt + 1500)) await nextTurn();
         break;
       }
@@ -568,7 +572,7 @@ function viewLobby() {
     </div>
     <div class="card"><h2>Pengaturan</h2>
       ${host ? settingsForm(st, n) : `<p>Tema: <b>${esc(modeText)}</b></p><p data-notr>${L('Bahasa kata', 'Word language')}: <b>${st.wordLang === 'en' ? 'English' : 'Indonesia'}</b></p><p>Komposisi: <b>${compText(comp)}</b></p>
-        <p>Waktu petunjuk ${st.clueSec} dtk · diskusi ${st.discussSec ? st.discussSec + ' dtk' : 'tanpa batas'}${st.roninHint ? ' · Ronin dapat petunjuk' : ''}</p><p class="small muted">Hanya host yang bisa mengubah.</p>`}
+        <p>Waktu petunjuk ${st.clueSec} dtk · diskusi ${st.discussSec ? st.discussSec + ' dtk' : 'tanpa batas'}${st.roninHint ? ' · Ronin dapat petunjuk' : ''}</p>${(st.firstPasses || 1) > 1 ? `<p data-notr>${L('Putaran pertama: 2× petunjuk per pemain', 'First round: 2 clues per player')}</p>` : ''}<p class="small muted">Hanya host yang bisa mengubah.</p>`}
     </div>
     ${S.meta.group ? `<button class="btn" data-a="board">${S.showBoard ? 'Tutup peringkat' : 'Lihat peringkat grup'}</button>${S.showBoard ? viewBoard() : ''}` : ''}
     ${host ? '' : '<p class="center muted">Menunggu host memulai…</p>'}
@@ -601,6 +605,8 @@ function settingsForm(st, n) {
     </div></div>` : ''}
     <div class="grid2"><div><label for="clue">Waktu petunjuk (dtk)</label><input id="clue" type="number" inputmode="numeric" min="5" max="120" value="${st.clueSec}" data-set="clueSec"></div>
       <div><label for="disc">Diskusi (dtk, 0 = bebas)</label><input id="disc" type="number" inputmode="numeric" min="0" max="600" value="${st.discussSec}" data-set="discussSec"></div></div>
+    <div><label data-notr>${L('Putaran pertama', 'First round')}</label><div class="grid2">${[1, 2].map(k => `<button class="choice ${(st.firstPasses || 1) === k ? 'sel' : ''}" data-a="passes" data-v="${k}" data-notr>${k === 1 ? L('1× petunjuk', '1 clue each') : L('2× petunjuk', '2 clues each')}</button>`).join('')}</div>
+      <p class="small muted" style="margin-top:6px" data-notr>${L('Hanya putaran pertama. Putaran berikutnya tetap 1× petunjuk per pemain.', 'First round only. Later rounds stay at 1 clue per player.')}</p></div>
     <label class="toggle"><span><b>Ronin dapat petunjuk kategori</b><br><span class="small muted">contoh: "Minuman"</span></span><input type="checkbox" data-a="roninhint" ${st.roninHint ? 'checked' : ''}></label>
     <div><div class="row"><label class="grow" style="margin:0">Komposisi peran</label>
       <button class="btn sm ghost" data-a="compmode">${manual ? 'Pakai default' : 'Atur manual'}</button></div>
@@ -682,8 +688,10 @@ function viewGame() {
       const mine = cur === me;
       const lastOut = (G.out || []).filter(o => o.round === (G.round || 1) - 1).at(-1);
       const outBanner = lastOut ? `<div class="banner ${lastOut.role === E.SAMURAI ? 'bad' : 'ok'}">Putaran ${lastOut.round}: <b>${esc(nameOf(lastOut.uid))}</b> tersingkir, ternyata ${E.ROLE_INFO[lastOut.role].icon} <b>${E.ROLE_INFO[lastOut.role].name}</b>.${lastOut.role === E.SAMURAI ? ' Penyusup masih di antara kalian!' : ''}</div>` : '';
-      main = `${outBanner}<div class="card stack">${mine ? '<div class="banner ok big center">Giliranmu! Ucapkan satu petunjuk.</div>' : `<h2 class="center">${esc(nameOf(cur))} memberi petunjuk</h2>`}
-        ${timerHtml(G.endsAt)}${mine ? `<button class="btn primary" data-a="done" data-v="${G.no}-${G.round}-c${G.turn}">Selesai</button>` : ''}
+      const nPass = passesOf(G, S.settings || DEFAULT_SETTINGS), pass = G.pass || 1;
+      const passNote = nPass > 1 ? `<p class="center small muted" data-notr>${pass === 1 ? L('Petunjuk ke-1 dari 2 (putaran pertama)', 'Clue 1 of 2 (first round)') : L('Petunjuk ke-2: beri petunjuk yang berbeda', 'Clue 2 of 2: give a different clue')}</p>` : '';
+      main = `${outBanner}<div class="card stack">${mine ? '<div class="banner ok big center">Giliranmu! Ucapkan satu petunjuk.</div>' : `<h2 class="center">${esc(nameOf(cur))} memberi petunjuk</h2>`}${passNote}
+        ${timerHtml(G.endsAt)}${mine ? `<button class="btn primary" data-a="done" data-v="${clueKey(G)}">Selesai</button>` : ''}
         ${G.roninGuess?.rejected && G.round === (G.roninGuess.round || 0) + 1 ? `<div class="banner warn">Tebakan Ronin "${esc(G.roninGuess.text)}" ditolak (${G.roninGuess.yes} terima / ${G.roninGuess.no} tolak).</div>` : ''}
         <h3>Urutan putaran ${G.round}</h3>${orderList(G.order || [], G.turn)}</div>${myCard}${spectatorBox()}${bandar ? bandarInfo(true) : ''}`;
       break;
@@ -811,7 +819,7 @@ function updateTimers() {
 // ---------- interaksi ----------
 async function saveSettings(patch) {
   const st = { ...(S.settings || DEFAULT_SETTINGS), ...patch };
-  LS.set('uc_settings', { mode: st.mode, mix: st.mix, clueSec: st.clueSec, discussSec: st.discussSec, roninHint: st.roninHint, wordLang: st.wordLang });
+  LS.set('uc_settings', { mode: st.mode, mix: st.mix, clueSec: st.clueSec, discussSec: st.discussSec, roninHint: st.roninHint, wordLang: st.wordLang, firstPasses: st.firstPasses || 1 });
   await db.set(R('settings'), st).catch(e => toast('Gagal menyimpan: ' + (e.code || e.message)));
 }
 
@@ -844,6 +852,7 @@ app.addEventListener('click', async (ev) => {
       await saveSettings(p); break;
     }
     case 'roninhint': await saveSettings({ roninHint: el.checked }); break;
+    case 'passes': await saveSettings({ firstPasses: v === '2' ? 2 : 1 }); break;
     case 'wlang': await saveSettings({ wordLang: v }); break;
     case 'compmode': {
       const n = lobbyPlayers().filter(p => !(S.meta.bandar && p.uid === S.meta.host)).length;

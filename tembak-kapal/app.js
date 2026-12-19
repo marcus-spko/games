@@ -295,12 +295,12 @@ function topBar() {
 }
 function rulesCard() {
   return `<details class="card"><summary><b>${L('Cara main singkat', 'Quick rules')}</b></summary><div class="small" style="margin-top:8px" data-notr>${L(`
-    <p>1. Susun armadamu di papan rahasia (kapal lurus, tidak boleh bersentuhan termasuk menyerong).</p>
+    <p>1. Susun armadamu di papan rahasia (kapal lurus; boleh menempel kapal lain, asal tidak menumpuk).</p>
     <p>2. Tembak petak di papan lawan: · meleset, 🔥 kena, ☠️ tenggelam. Armada terakhir yang tersisa menang.</p>
     <p>3. <b>2 pemain:</b> bergiliran. <b>3–4 pemain:</b> Serentak, semua memilih tembakan lalu dibuka bersamaan.</p>
     <p>4. <b>Mode Seru:</b> 📡 Radar (jumlah petak kapal di area 3×3), 💣 Bom Silang (5 petak), 🚀 Torpedo (sepanjang baris sampai kapal pertama), masing-masing sekali per game; 💥 ranjau tersembunyi: penembaknya kehilangan tembakan berikutnya dan satu petak kapalnya terbongkar.</p>
     <p>5. Poin: kena +1, tenggelam + ukuran kapal, menang +10.</p>`, `
-    <p>1. Place your fleet on your secret board (ships are straight and may not touch, not even diagonally).</p>
+    <p>1. Place your fleet on your secret board (ships are straight; they may touch each other but not overlap).</p>
     <p>2. Fire at squares on a rival's board: · miss, 🔥 hit, ☠️ sunk. The last fleet afloat wins.</p>
     <p>3. <b>2 players:</b> take turns. <b>3–4 players:</b> Simultaneous: everyone picks a shot, then all shots are revealed together.</p>
     <p>4. <b>Wild mode:</b> 📡 Radar (counts ship squares in a 3×3 area), 💣 Cross Bomb (5 squares), 🚀 Torpedo (runs along a row until the first ship), each once per game; 💥 hidden mine: whoever hits it loses their next shot and one square of their own fleet is revealed.</p>
@@ -417,8 +417,7 @@ function placeTap(i) {
   const len = o.fleet[P.sel]; const [r, c] = T.rc(i, n); const cells = T.shipCells(r, c, len, P.vertical, n);
   if (!cells) return toast('Kapal keluar papan. Coba putar arah atau geser.');
   const others = P.ships.filter(s => s.id !== 's' + P.sel).flatMap(s => s.cells);
-  const touch = cells.some(x => { const [rr, cc] = T.rc(x, n); for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (T.inBoard(rr + dr, cc + dc, n) && others.includes(T.cellOf(rr + dr, cc + dc, n))) return true; } return false; });
-  if (touch) return toast('Kapal tidak boleh bersentuhan dengan kapal lain.');
+  if (cells.some(x => others.includes(x))) return toast('Kapal tidak boleh menumpuk di atas kapal lain.'); // menempel boleh
   if (P.mine != null && cells.includes(P.mine)) P.mine = null;
   P.ships = [...P.ships.filter(s => s.id !== 's' + P.sel), { id: 's' + P.sel, size: len, cells }];
   const next = o.fleet.findIndex((_, k) => !P.ships.some(s => s.id === 's' + k)); if (next >= 0) P.sel = next; else if (o.mines && P.mine == null) P.mineMode = true;

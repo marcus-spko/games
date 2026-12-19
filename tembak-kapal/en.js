@@ -15,7 +15,7 @@ export const EXACT = {
   'Pilih kapal, lalu ketuk petak awal (kapal memanjang ke kanan/bawah). Ketuk kapal yang sudah ditaruh untuk mengangkatnya.': 'Pick a ship, then tap its first square (it extends right/down). Tap a placed ship to pick it up.',
   '💥 Ranjau': '💥 Mine', '✓ 💥 Ranjau': '✓ 💥 Mine', '↕ Tegak': '↕ Vertical', '↔ Datar': '↔ Horizontal', '🎲 Acak': '🎲 Random', 'Kosongkan': 'Clear', 'Siap!': 'Ready!',
   'Ranjau harus di petak kosong.': 'The mine must go on an empty square.', 'Kapal keluar papan. Coba putar arah atau geser.': 'The ship goes off the board. Rotate it or move it.',
-  'Kapal tidak boleh bersentuhan dengan kapal lain.': 'Ships may not touch each other.',
+  'Kapal tidak boleh menumpuk di atas kapal lain.': 'Ships may not overlap each other.',
   'Kamu menonton (Bandar).': 'You are watching (host screen).', 'Armadamu sudah tenggelam. Kamu menonton.': 'Your fleet has sunk. You are watching.',
   '🎯 Giliranmu menembak!': '🎯 Your turn to fire!', '⏭️ Kamu kehilangan tembakan ronde ini (ranjau).': '⏭️ You lose your shot this round (mine).', '🎯 Pilih tembakanmu ronde ini!': '🎯 Pick your shot for this round!',
   '🎯 Tembak': '🎯 Shot', '📡 Radar': '📡 Radar', '💣 Bom': '💣 Bomb', '🚀 Torpedo': '🚀 Torpedo', '💣 Bom ✓': '💣 Bomb ✓', '📡 Radar ✓': '📡 Radar ✓', '🚀 Torpedo ✓': '🚀 Torpedo ✓',

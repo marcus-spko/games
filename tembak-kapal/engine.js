@@ -1,5 +1,6 @@
 // Mesin aturan Tembak Kapal — fungsi murni; dipakai online (HP host) dan main solo.
 // Keputusan 12 Des 2026: 8×8 + 5 kapal (Keluarga 6×6 + 3 kapal); 2 pemain Giliran, 3–4 pemain Serentak;
+// 20 Des 2026: kapal BOLEH bersentuhan (dr. Marcus) supaya susunan lebih sulit ditebak;
 // Mode Seru: Radar, Bom Silang, Torpedo (masing-masing 1× per game) + Ranjau laut; bot + solo; Mode Tim 2 lawan 2.
 
 export const MODES = {
@@ -22,13 +23,8 @@ export function shipCells(r, c, len, vertical, size) {
   for (let i = 0; i < len; i++) { const rr = r + (vertical ? i : 0), cc = c + (vertical ? 0 : i); if (!inBoard(rr, cc, size)) return null; out.push(cellOf(rr, cc, size)); }
   return out;
 }
-function neighbors8(cell, size) {
-  const [r, c] = rc(cell, size); const out = [];
-  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; if (inBoard(r + dr, c + dc, size)) out.push(cellOf(r + dr, c + dc, size)); }
-  return out;
-}
 
-// Validasi armada: lurus, di dalam papan, ukuran sesuai, tidak tumpang tindih, tidak bersentuhan (termasuk diagonal); ranjau di petak kosong.
+// Validasi armada: lurus, di dalam papan, ukuran sesuai, tidak tumpang tindih; boleh bersentuhan; ranjau di petak kosong.
 export function validateBoard(board, size, fleet, needMine) {
   if (!board || !Array.isArray(board.ships)) return 'Armada belum disusun.';
   const sizes = board.ships.map(s => s.cells?.length).sort((a, b) => b - a);
@@ -43,7 +39,6 @@ export function validateBoard(board, size, fleet, needMine) {
     if (!horiz && !vert) return 'Kapal harus lurus dan bersambung.';
     for (const x of cs) { if (occ.has(x)) return 'Kapal saling tumpang tindih.'; occ.set(x, sh.id); }
   }
-  for (const [x, id] of occ) for (const n of neighbors8(x, size)) if (occ.has(n) && occ.get(n) !== id) return 'Kapal tidak boleh bersentuhan, termasuk menyerong.';
   if (needMine) { if (!Number.isInteger(board.mine) || board.mine < 0 || board.mine >= size * size) return 'Pasang ranjau dulu.'; if (occ.has(board.mine)) return 'Ranjau harus di petak kosong.'; }
   return null;
 }
@@ -56,7 +51,7 @@ export function randomBoard(size, fleet, withMine, rng = Math.random) {
       for (let t = 0; t < 200; t++) {
         const v = rng() < 0.5; const r = Math.floor(rng() * size), c = Math.floor(rng() * size);
         const cells = shipCells(r, c, len, v, size);
-        if (!cells || cells.some(x => used.has(x) || neighbors8(x, size).some(n => used.has(n)))) continue;
+        if (!cells || cells.some(x => used.has(x))) continue; // boleh menempel kapal lain
         cells.forEach(x => used.add(x)); ships.push({ id: 's' + i, size: len, cells }); return;
       }
       ok = false;
@@ -233,10 +228,9 @@ export function botShot(s, id, level = 'normal', rng = Math.random) {
     }
     if (cand.length) return { target: t, kind: 'shot', cell: cand[Math.floor(rng() * cand.length)] };
   }
-  // berburu: petak pola papan catur yang belum disentuh, hindari tetangga kapal tenggelam
-  const sunkNb = new Set(Object.entries(marks).filter(([, m]) => m === 's').flatMap(([c]) => neighbors8(+c, n)));
-  let pool = free(t).filter(c => { const [r, cc] = rc(c, n); return (r + cc) % 2 === 0 && !sunkNb.has(c); });
-  if (!pool.length) pool = free(t).filter(c => !sunkNb.has(c)); if (!pool.length) pool = free(t);
+  // berburu: petak pola papan catur yang belum disentuh (kapal boleh menempel, jadi tetangga kapal tenggelam tetap mungkin berisi kapal)
+  let pool = free(t).filter(c => { const [r, cc] = rc(c, n); return (r + cc) % 2 === 0; });
+  if (!pool.length) pool = free(t);
   const cell = pool[Math.floor(rng() * pool.length)];
   if (s.opts.specials && !s.used[id]?.bomb && rng() < 0.25) return { target: t, kind: 'bomb', cell };
   return { target: t, kind: 'shot', cell };
