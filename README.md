@@ -23,6 +23,7 @@ Alamat: https://marcus-spko.github.io/games/
 | `warung-oma/` | Warung Makan Oma (EN: Oma's Eatery) — v0.3, 1 pemain tanpa internet, gaya v0.1 (ikon emoji, ketuk langsung, dapur manual): `engine.js` (sifat tamu, aturan urutan, ojol, kejadian harian, hari Oma izin, pengenalan bertahap, Normal/Hard dengan target dikalibrasi bot, kode cadangan `WMO3.`), `audio.js` (Web Audio), `img/` (potret & layar judul AI dari dr. Marcus), `app.js` |
 | `lab/diorama-3d/` | Uji coba 3D low-poly (Three.js r171 disalin ke `vendor/`, lisensi MIT), tidak ditautkan dari beranda |
 | `lab/td-3d/` | Uji beban 3D tower defence tema Imun Wars (InstancedMesh, 40–160 musuh, 30 menara, fps rata-rata & terendah), memakai Three.js dari `lab/diorama-3d/vendor/` |
+| `lab/td-3d-v2/` | Imun Wars gaya kartun: karakter besar berwajah, garis tepi hitam (inverted hull), bayangan toon 3 tingkat, karakter condong ke kamera, papan petak catur; uji kejelasan + fps |
 | `catur-berempat/` | Catur Berempat: `engine.js` (aturan papan silang + klasik, jam, bot), `app.js` (online + solo, dua bahasa) |
 | `js/i18n.js` | Pilihan bahasa ID/EN per HP (`mwg_lang`) |
 | `js/tr.js`, `js/tr-common.js`, `*/en.js` | Penerjemah tampilan ID → EN untuk 4 game lama (kamus bersama + kamus per game); teks yang tidak boleh diterjemahkan diberi `data-notr` |
