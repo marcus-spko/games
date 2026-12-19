@@ -10,9 +10,11 @@ import { OrbitControls } from '../diorama-3d/vendor/OrbitControls.js';
 
 const Q = new URLSearchParams(location.search);
 const SHADOWS = Q.get('bayangan') === '1', OUTLINES = Q.get('garis') !== '0';
-// arah hadap penjaga (uji): kamera = menghadap pemain (sekarang), musuh = membelakangi kamera, serong = 3/4,
-// putar = menghadap pemain saat aman, berbalik ke arah musuh saat ada lawan dalam jangkauan
-const FACE = Q.get('hadap') || 'kamera'; const DEF_RY = FACE === 'musuh' ? Math.PI : FACE === 'serong' ? Math.PI - 0.85 : 0;
+// arah hadap penjaga: putar = menghadap pemain saat aman, berbalik ke musuh saat ada lawan (DIPILIH dr. Marcus, bawaan);
+// uji pembanding: ?hadap=kamera (selalu menghadap pemain), ?hadap=musuh (selalu menghadap musuh).
+// Samurai berbalik penuh (180°); Pemanah berdiri menyamping (90°) seperti pemanah kyudo, busur dimiringkan agar tetap terlihat dari atas.
+const FACE = Q.get('hadap') || 'putar';
+const TURN_TO = { samurai: Math.PI, pemanah: +(Q.get('panah') || -Math.PI / 2) };
 const canvas = document.getElementById('c');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
@@ -109,7 +111,8 @@ LAYOUT.forEach((row, r) => row.forEach((t, l) => {
   DEF.push({ type: t, lane: l, row: r, x: laneX(l), z: rowZ(r), ph: rnd() * 6, cd: 1 + rnd() * 2, flash: 0, shake: 0, hp: MAXHP[t], max: MAXHP[t], show: 0, atk: -1, regrow: 0, burn: 0,
     stalks: t === 'pagar' ? STALK_X.map(() => ({ up: true, fall: 0 })) : null, turn: 0 });
 }));
-const faceOf = (d) => FACE === 'putar' ? Math.PI * d.turn * d.turn * (3 - 2 * d.turn) : DEF_RY;
+const turnK = (d) => FACE === 'kamera' ? 0 : FACE === 'musuh' ? 1 : d.turn * d.turn * (3 - 2 * d.turn);
+const faceOf = (d) => (TURN_TO[d.type] || 0) * turnK(d);
 const alive = (d) => d.type !== 'sawah' && d.hp > 0;
 const frontOf = (lane) => { let best = null; for (const d of DEF) if (d.lane === lane && alive(d) && (!best || d.z < best.z)) best = d; return best; };
 const ATK = [['ninja', 0], ['ninja', 1], ['oni', 2], ['ninja', 3], ['oni', 4]].map(([type, lane], i) => {
@@ -227,7 +230,7 @@ function step(dt) {
     d.turn = threat ? Math.min(1, d.turn + dt * 6) : Math.max(0, d.turn - dt * 3);
     if (d.type === 'pemanah') {
       if (d.atk < 0 && d.cd <= 0) { const tgt = ATK.find((a) => a.lane === d.lane && a.st !== 'gone' && a.z < d.z - 1 && a.z > d.z - 7.5); if (tgt) { d.atk = 0; d.cd = 1.5 + rnd() * 0.6; } else d.cd = 0.3; }
-      if (d.atk >= 0.35 && d.atk - dt < 0.35) ARROWS.push({ x: d.x - 0.35 * Math.cos(faceOf(d)), z: d.z - 0.5, lane: d.lane });
+      if (d.atk >= 0.35 && d.atk - dt < 0.35) { const th = faceOf(d), k = SCALE.pemanah, lx = -0.46, lz = 0.16; ARROWS.push({ x: d.x + (lx * Math.cos(th) + lz * Math.sin(th)) * k, z: d.z + (-lx * Math.sin(th) + lz * Math.cos(th)) * k, lane: d.lane }); }
       if (d.atk > BOW_CYCLE) d.atk = -1;
     } else if (d.type === 'samurai') {
       const foe = ATK.find((a) => a.lane === d.lane && a.st !== 'gone' && a.z < d.z && a.z > d.z - 2.6);
@@ -283,8 +286,10 @@ function oniPose(a) {
     P.armL[0] = s * 0.35; P.armR[0] = -s * 0.15 - 0.1; P.bob = Math.abs(c) * 0.07;
   } else {
     const T = a.t % ONI_CYCLE;
-    P.armR[0] = seg(T, [[0, 0], [0.6, -2.5], [0.72, 0.65], [1.0, 0.5], [1.4, 0]]);
-    P.torso[0] = seg(T, [[0, 0.05], [0.6, -0.22], [0.72, 0.35], [1.0, 0.3], [1.4, 0.05]]);
+    P.armR[0] = seg(T, [[0, 0], [0.6, -0.9], [0.72, 1.8], [1.0, 1.6], [1.4, 0]]);
+    P.armR[2] = seg(T, [[0, 0], [0.6, -0.15], [0.72, 0.1], [1.4, 0]]);
+    P.torso[0] = seg(T, [[0, 0.05], [0.6, -0.24], [0.72, 0.35], [1.0, 0.3], [1.4, 0.05]]);
+    P.head[0] = seg(T, [[0, 0], [0.6, 0.12], [0.72, -0.15], [1.4, 0]]);
     P.armL[0] = seg(T, [[0, 0], [0.6, -0.4], [0.72, 0.3], [1.4, 0]]);
     P.legL[0] = -0.3; P.legR[0] = 0.2; P.bob = T > 0.7 && T < 0.9 ? -0.06 : 0;
   }
@@ -295,22 +300,24 @@ function samuraiPose(d, t) {
   P.torso[1] = Math.sin(t * 1.1 + d.ph) * 0.05; P.head[0] = br * 0.03; P.armR[0] = br * 0.05; P.armL[0] = -br * 0.04;
   if (d.atk >= 0) {
     const T = d.atk;
-    P.armR[0] = seg(T, [[0, 0], [0.2, -1.9], [0.32, 0.75], [0.6, 0.55], [1.0, 0]]);
-    P.armR[2] = seg(T, [[0, 0], [0.2, 0.55], [0.32, -0.65], [1.0, 0]]);
-    P.torso[1] = seg(T, [[0, 0], [0.2, -0.25], [0.32, 0.35], [1.0, 0]]);
-    P.torso[0] = seg(T, [[0, 0], [0.2, -0.05], [0.32, 0.18], [1.0, 0]]);
+    P.armR[0] = seg(T, [[0, 0], [0.2, -0.85], [0.32, 2.0], [0.6, 1.75], [1.0, 0]]);
+    P.armR[2] = seg(T, [[0, 0], [0.2, -0.4], [0.32, 0.5], [0.6, 0.4], [1.0, 0]]);
+    P.torso[1] = seg(T, [[0, 0], [0.2, 0.25], [0.32, -0.35], [0.6, -0.25], [1.0, 0]]);
+    P.torso[0] = seg(T, [[0, 0], [0.2, -0.06], [0.32, 0.15], [1.0, 0]]);
+    P.head[1] = seg(T, [[0, 0], [0.2, -0.15], [0.32, 0.2], [1.0, 0]]);
   }
   return P;
 }
+const CANT = +(Q.get('miring') || 0.75);
 function pemanahPose(d, t) {
-  const P = basePose(); const br = Math.sin(t * 2.2 + d.ph);
-  P.head[0] = br * 0.03; P.armR[0] = br * 0.04;
+  const P = basePose(); const br = Math.sin(t * 2.2 + d.ph); const k = turnK(d);
+  P.head[0] = br * 0.03; P.armR[0] = br * 0.04; P.armL[0] = CANT * k; P.head[1] = -0.5 * k; // busur dimiringkan, kepala menoleh ke sasaran
   if (d.atk >= 0) {
     const T = d.atk;
-    P.armL[0] = seg(T, [[0, 0], [0.25, -0.55], [0.42, -0.5], [0.55, 0]]);
-    P.armR[0] = seg(T, [[0, 0], [0.3, -1.35], [0.36, -0.6], [0.55, 0]]);
-    P.armR[1] = seg(T, [[0, 0], [0.3, 0.75], [0.36, 0.3], [0.55, 0]]);
-    P.torso[1] = seg(T, [[0, 0], [0.3, 0.18], [0.55, 0]]);
+    P.armR[0] = seg(T, [[0, 0], [0.3, -1.4], [0.36, -1.0], [0.55, 0]]);
+    P.armR[1] = seg(T, [[0, 0], [0.3, -1.0], [0.36, -0.3], [0.55, 0]]);
+    P.armL[2] = seg(T, [[0, 0], [0.3, -0.12], [0.36, 0.05], [0.55, 0]]);
+    P.torso[1] = seg(T, [[0, 0], [0.3, -0.12], [0.55, 0]]);
   }
   return P;
 }
@@ -322,7 +329,9 @@ const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.
 function glowCol(g, dark = 1) { return col.setRGB((1 + g * 0.9) * dark, (1 + g * 0.3) * dark, (1 + g * 0.3) * dark); }
 function rootM(x, y, z, rz, s, sy = 1, ry = 0) { pos.set(x, y, z); quat.setFromEuler(eul.set(-LEAN, ry, rz)); scl.set(s, s * sy, s); return U.compose(pos, quat, scl); }
 function emit(im, m, glow, dark = 1) { im.body.setMatrixAt(im.n, m); im.body.setColorAt(im.n, glowCol(glow, dark)); im.n++; }
+const DBG = {}; // uji pose dari luar (window.__bs.dbg)
 function putRig(type, root, P, glow) {
+  if (DBG[type]) Object.assign(P, DBG[type]);
   const R = RIGS[type]; const pv = (n) => R[n].pivot;
   T4.makeTranslation(pv('torso').x, pv('torso').y, pv('torso').z); R4.makeRotationFromEuler(eul.set(...P.torso)); TM.multiplyMatrices(root, T4).multiply(R4); emit(R.torso, TM, glow);
   for (const n of RIG[type]) {
@@ -403,14 +412,20 @@ function draw(t) {
 
 // ---------- kamera ----------
 let camMode = 'tegak';
+// kamera dekat: ninja jalur 1 dari luar kiri, oni jalur 5 dari luar kanan, samurai jalur 2 baris 4 lewat celah jalur 1 (bisa diputar dengan jari)
+const CLOSE = { ninja: { a: 0, side: -1, dist: 5.6, depth: 4.0, h: 2.8, ty: 0.75 }, oni: { a: 4, side: 1, dist: 6.6, depth: 4.6, h: 3.6, ty: 1.05 }, samurai: { lane: 1, row: 3, side: -1, dist: 5.4, depth: 1.3, h: 2.5, ty: 0.85 } };
 const controls = new OrbitControls(camera, canvas); controls.enabled = false; controls.enableDamping = true; controls.autoRotateSpeed = 0.8;
 const camBase = new THREE.Vector3();
 function placeCamera() {
   const w = innerWidth, h = innerHeight; camera.aspect = w / h;
-  if (camMode === 'galeri' || camMode === 'ninja') {
+  if (camMode === 'galeri' || CLOSE[camMode]) {
     camera.clearViewOffset(); LEAN = 0;
     if (camMode === 'galeri') { controls.target.set(0, 1.0, GZ - 0.4); const gd = 9.5 * Math.max(1, 0.85 / camera.aspect); camera.position.set(0, 1.0 + gd * 0.45, GZ - 0.4 + gd); }
-    else { const x = laneX(0), z = rowZ(4) - 1.3; controls.target.set(x + 0.3, 0.75, z); const k = Math.max(1, 0.75 / camera.aspect); camera.position.set(x - 5.6 * k, 2.8, z + 4.0 * k); }
+    else {
+      const C = CLOSE[camMode], k = Math.max(1, 0.75 / camera.aspect); const a = C.a != null ? ATK[C.a] : null;
+      const x = a ? a.x : laneX(C.lane), z = a ? (a.st === 'gone' ? rowZ(4) - 1.3 : a.z + 1.2) : rowZ(C.row) - 0.7;
+      controls.target.set(x - 0.3 * C.side, C.ty, z); camera.position.set(x + C.side * C.dist * k, C.h, z + C.depth * k);
+    }
     controls.enabled = true; controls.update(); camera.updateProjectionMatrix(); camBase.copy(camera.position); return;
   }
   controls.enabled = false;
@@ -418,7 +433,7 @@ function placeCamera() {
   const needW = LANES * LW + 1.3; const fov = THREE.MathUtils.degToRad(camera.fov);
   const span = PZ + 2.6 - (ZTOP - 1);
   const dW = needW / (2 * Math.tan(fov / 2) * camera.aspect); const dH = (span * Math.sin(tilt) * 0.92) / (2 * Math.tan(fov / 2));
-  const top = 92, bot = 150; const usable = Math.max(0.4, (h - top - bot) / h);
+  const top = 92, bot = (document.querySelector('.panel')?.offsetHeight || 150) + 14; const usable = Math.max(0.4, (h - top - bot) / h);
   const d = Math.max(dW, dH / usable); const cz = (PZ + 2.6 + ZTOP - 1) / 2 + (camMode === 'miring' ? 1.6 : 0);
   camera.position.set(0, Math.sin(tilt) * d, cz + Math.cos(tilt) * d); camera.lookAt(0, 0, cz); camBase.copy(camera.position);
   camera.setViewOffset(w, h, 0, (bot - top) / 2, w, h); camera.updateProjectionMatrix();
@@ -456,10 +471,11 @@ function resetStats() { hist = []; worst = Infinity; warm = 1.5; }
 const clock = new THREE.Clock(); let running = true, tt = 0;
 function frame(dt) {
   if (!paused) { tt += dt; step(dt); }
-  if (camMode === 'ninja' && ready) { const a = ATK[0]; if (a.st !== 'gone') { v3.set(a.x + 0.3, 0.75, a.z + 1.2).sub(controls.target).multiplyScalar(Math.min(1, dt * 6)); controls.target.add(v3); camera.position.add(v3); } }
-  draw(tt); if (controls.enabled) controls.update();
-  if (shakeT > 0 && !controls.enabled) camera.position.set(camBase.x + (rnd() - 0.5) * 0.12, camBase.y, camBase.z + (rnd() - 0.5) * 0.12); else if (!controls.enabled) camera.position.copy(camBase);
-  renderer.render(scene, camera);
+  const C = CLOSE[camMode];
+  if (C && C.a != null && ready) { const a = ATK[C.a]; if (a.st !== 'gone') { v3.set(a.x - 0.3 * C.side, C.ty, a.z + 1.2).sub(controls.target).multiplyScalar(Math.min(1, dt * 6)); controls.target.add(v3); camera.position.add(v3); } }
+  draw(tt); if (controls.enabled) controls.update(); else camera.position.copy(camBase);
+  let sx = 0, sz = 0; if (shakeT > 0) { sx = (Math.random() - 0.5) * 0.12; sz = (Math.random() - 0.5) * 0.12; camera.position.x += sx; camera.position.z += sz; }
+  renderer.render(scene, camera); camera.position.x -= sx; camera.position.z -= sz;
 }
 function loop() {
   if (!running) return;
@@ -474,4 +490,4 @@ function loop() {
   requestAnimationFrame(loop);
 }
 setQuality(startQ); loop();
-window.__bs = { sim: (dt = 1 / 30, n = 1) => { for (let k = 0; k < n; k++) { tt += dt; step(dt); } }, ready: () => ready, stop: () => { running = false; }, frame: (dt = 1 / 60, n = 1) => { for (let k = 0; k < n; k++) frame(dt); }, setCam: (m) => { camMode = m; controls.autoRotate = false; placeCamera(); }, damage, heal, burn: (i) => burnSawah(DEF.filter((d) => d.type === 'sawah')[i]), info: () => info, atk: ATK, def: DEF, renderer, scene, camera, controls, look: (x, y, z, cx, cy, cz) => { camMode = "lihat"; LEAN = 0; camera.clearViewOffset(); controls.enabled = true; controls.target.set(x, y, z); camera.position.set(cx, cy, cz); controls.update(); camera.updateProjectionMatrix(); camBase.copy(camera.position); } };
+window.__bs = { sim: (dt = 1 / 30, n = 1) => { for (let k = 0; k < n; k++) { tt += dt; step(dt); } }, ready: () => ready, stop: () => { running = false; }, frame: (dt = 1 / 60, n = 1) => { for (let k = 0; k < n; k++) frame(dt); }, setCam: (m) => { camMode = m; controls.autoRotate = false; placeCamera(); }, damage, heal, burn: (i) => burnSawah(DEF.filter((d) => d.type === 'sawah')[i]), info: () => info, atk: ATK, def: DEF, dbg: DBG, renderer, scene, camera, controls, look: (x, y, z, cx, cy, cz) => { camMode = "lihat"; LEAN = 0; camera.clearViewOffset(); controls.enabled = true; controls.target.set(x, y, z); camera.position.set(cx, cy, cz); controls.update(); camera.updateProjectionMatrix(); camBase.copy(camera.position); } };
