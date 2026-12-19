@@ -1,6 +1,6 @@
 // Service worker MW Games: utamakan versi terbaru dari internet, simpan salinan untuk dibuka saat sinyal lemah.
 // Hanya berlaku di folder /games/ (tidak mengganggu SakuSKO atau Guardians).
-const CACHE = 'mwg-v0.11.0';
+const CACHE = 'mwg-v0.12.0';
 const CORE = ['./', './index.html', './css/app.css', './manifest.webmanifest', './icons/icon-192.png',
   './undercover/', './undercover/index.html', './undercover/app.js', './undercover/engine.js', './undercover/words.js',
   './pasien-nol/', './pasien-nol/index.html', './pasien-nol/app.js', './pasien-nol/engine.js',
@@ -8,6 +8,9 @@ const CORE = ['./', './index.html', './css/app.css', './manifest.webmanifest', '
   './tembak-kapal/', './tembak-kapal/index.html', './tembak-kapal/app.js', './tembak-kapal/engine.js',
   './catur-berempat/', './catur-berempat/index.html', './catur-berempat/app.js', './catur-berempat/engine.js',
   './juragan-klinik/', './juragan-klinik/index.html', './juragan-klinik/app.js', './juragan-klinik/engine.js', './warung-oma/', './warung-oma/index.html', './warung-oma/app.js', './warung-oma/engine.js', './warung-oma/audio.js', './warung-oma/img/judul.webp', './warung-oma/img/oma-senang.webp', './warung-oma/img/oma-bicara.webp', './warung-oma/img/oma-cemas.webp', './warung-oma/img/cowo-senang.webp', './warung-oma/img/cowo-bicara.webp', './warung-oma/img/cowo-cemas.webp', './warung-oma/img/cewe-senang.webp', './warung-oma/img/cewe-bicara.webp', './warung-oma/img/cewe-cemas.webp', './js/i18n.js', './js/tr.js', './js/keep-open.js', './js/tr-common.js', './undercover/en.js', './undercover/words-en.js', './pasien-nol/en.js', './kartu-kilat/en.js', './tembak-kapal/en.js',
+  './benteng-samurai/', './benteng-samurai/index.html', './benteng-samurai/app.js', './benteng-samurai/engine.js',
+  ...['samurai', 'pemanah', 'ninja', 'oni', 'pagar', 'sawah', 'pagoda'].map(n => `./benteng-samurai/models/${n}.glb`),
+  './lab/diorama-3d/vendor/three.module.min.js', './lab/diorama-3d/vendor/three.core.min.js', './lab/diorama-3d/vendor/BufferGeometryUtils.js', './lab/diorama-3d/vendor/GLTFLoader.js',
   './js/db.js', './js/qrcode.mjs', './js/firebase-app.js', './js/firebase-auth.js', './js/firebase-database.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

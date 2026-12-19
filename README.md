@@ -10,7 +10,7 @@ Alamat: https://marcus-spko.github.io/games/
 | Kartu Kilat (1–8 pemain, bot, main solo offline, Mode Tim) | Prototipe v0.1.0 |
 | Tembak Kapal (1–4 pemain, bot, main solo offline, Mode Seru, Mode Tim 2v2) | Prototipe v0.1.0 |
 | Catur Berempat (1–4 pemain: Bebas, Tim 2v2, klasik 8×8 untuk 2 pemain; jam catur; bot; solo offline; ID/EN) | Prototipe v0.1.0 |
-| Benteng Samurai / Samurai Fortress (1 pemain melawan bot Mudah/Sulit, 3D layar terbelah, ID/EN, tanpa internet setelah sekali dibuka) | Uji main v0.2.0, belum ditautkan di beranda: https://marcus-spko.github.io/games/benteng-samurai/ |
+| Benteng Samurai / Samurai Fortress (1 pemain melawan bot Mudah/Sulit, 3D layar terbelah, ID/EN, tanpa internet) | Prototipe v0.2.0, di beranda sejak 20 Des 2026 |
 
 ## Isi folder
 
