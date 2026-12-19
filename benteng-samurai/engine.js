@@ -3,7 +3,7 @@
 // y = 0.5..5.5 = baris penjaga 0..5 (0 = paling dekat pagoda); penyerang muncul di y = SPAWN_Y lalu berjalan ke y kecil.
 // Semua angka di UNITS/RICE/RAIN adalah usulan v0.1 yang dikalibrasi dengan laga bot vs bot (tests/benteng-samurai.test.mjs).
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const LANES = 5, ROWS = 6, SPAWN_Y = 8.8, SIEGE_Y = -0.65;
 export const GAME_SEC = 360, SD_SEC = 90, OPEN_SEC = 20;
 export const PAGODA_OF_LANE = [0, 0, 1, 2, 2], PAGODA_X = [0.5, 2, 3.5], PAGODA_HP = [300, 200, 300];
@@ -35,7 +35,7 @@ function board() {
     pag: PAGODA_HP.map((h) => ({ hp: h, max: h, cd: 0, shot: [] })), stats: { placed: 0, sent: 0, earned: 0, kills: 0, lost: 0 } };
 }
 
-// bots: [null | 'latihan' | 'mudah' | 'sulit', ...] untuk pemain 0 dan 1
+// bots: [null | 'mudah' | 'sulit', ...] untuk pemain 0 dan 1
 export function newGame({ seed = Date.now() % 1e9, bots = [null, 'mudah'] } = {}) {
   const G = { v: VERSION, t: 0, phase: 'play', winner: null, reason: '', seed, bots, P: [board(), board()], ev: [], id: 1, think: [0.5, 0.5] };
   G.rand = rng(seed); return G;
@@ -104,6 +104,8 @@ export function dmgPagoda(G, bi, i, amt) {
   for (let f = before - 1; f >= after; f--) ev(G, { k: 'floor', b: bi, i, f });
   if (p.hp <= 0) {
     ev(G, { k: 'pagDown', b: bi, i });
+    const cfg = G.bots[bi] && BOT[G.bots[bi]]; const B = G.P[bi];
+    if (cfg && cfg.lossBonus && !B.bonusMult) { B.rice += cfg.lossBonus.once; B.stats.earned += cfg.lossBonus.once; B.bonusMult = cfg.lossBonus.passive; ev(G, { k: 'bonus', b: bi, amt: cfg.lossBonus.once }); }
     if (G.phase === 'sd') end(G, 1 - bi, `Pagoda ${PAGODA_NAME[i]} ${bi === 0 ? 'Anda' : 'lawan'} roboh pertama di babak penentuan`);
     else if (towers(G.P[bi]) === 0) end(G, 1 - bi, 'Ketiga pagoda roboh');
   }
@@ -114,7 +116,7 @@ function stepBoard(G, bi, dt) {
   const B = G.P[bi], foeB = G.P[1 - bi]; const t = G.t;
   // beras
   const mult = (G.phase === 'sd' ? RICE.sdMult : 1); const help = towers(B) < towers(foeB) ? RICE.helpMult : 1;
-  B.passiveT += dt; if (B.passiveT >= RICE.passiveEvery) { B.passiveT -= RICE.passiveEvery; const r = Math.round(RICE.passive * mult * help); B.rice += r; B.stats.earned += r; }
+  B.passiveT += dt; if (B.passiveT >= RICE.passiveEvery) { B.passiveT -= RICE.passiveEvery; const r = Math.round(RICE.passive * mult * help * (B.bonusMult || 1)); B.rice += r; B.stats.earned += r; }
   for (const k in B.cd) B.cd[k] = Math.max(0, B.cd[k] - dt);
   // Hujan Panah
   for (let i = B.rainPending.length - 1; i >= 0; i--) {
@@ -224,15 +226,16 @@ export const timeLeft = (G) => G.phase === 'sd' ? GAME_SEC + SD_SEC - G.t : Math
 // ---------------- bot ----------------
 // every = jeda berpikir (detik); keep = beras cadangan; aim = peluang memilih jalur terbaik (sisanya acak);
 // firstAtk = detik serangan pertama; oniAt = detik paling awal mengirim Oni; sawah = target jumlah sawah.
-// Level game: Latihan (pengenalan), Mudah (dulu "Sedang" di v0.1), Sulit. Angka Sulit dipilih lewat pencarian otomatis
-// (±1.000 laga bot vs bot): bereaksi 2,5× lebih cepat, menyimpan cadangan beras lebih besar, Oni ditahan sampai detik 90
-// lalu dikirim beruntun. Tidak curang: beras dan aturan sama dengan pemain.
+// Dua level: Mudah (dulu "Sedang" di v0.1) dan Sulit. Angka dasar Sulit dipilih lewat pencarian otomatis
+// (±1.000 laga bot vs bot): bereaksi 2,5× lebih cepat, cadangan beras lebih besar, Oni ditahan sampai detik 90 lalu
+// dikirim beruntun. Tambahan Sulit: (1) mengingat jalur yang paling sering diserbu lalu memperkuatnya lebih dulu
+// (melawan serbuan satu jalur); (2) bonus beras setelah salah satu pagodanya roboh (permintaan dr. Marcus).
+// fixLane hanya untuk uji: bot selalu menyerbu jalur itu (meniru pemain yang menyerbu satu jalur).
 export const BOT = {
-  latihan: { every: 3.0, keep: 120, aim: 0.4, firstAtk: 50, oniAt: 150, sawah: 3, rainAt: 180, sendRatio: 0.25, burst: 0 },
   mudah: { every: 1.5, keep: 40, aim: 0.85, firstAtk: 25, oniAt: 60, sawah: 5, rainAt: 40, sendRatio: 0.5, burst: 450 },
-  sulit: { every: 0.6, keep: 90, aim: 0.7, firstAtk: 25, oniAt: 90, sawah: 5, rainAt: 80, sendRatio: 0.7, burst: 450 },
+  sulit: { every: 0.6, keep: 90, aim: 0.7, firstAtk: 25, oniAt: 90, sawah: 5, rainAt: 80, sendRatio: 0.7, burst: 450, memory: { min: 2, share: 0.4, save: true }, lossBonus: { once: 250, passive: 1.5 } },
 };
-export const LEVELS = ['latihan', 'mudah', 'sulit'];
+export const LEVELS = ['mudah', 'sulit'];
 const DEFV = { pemanah: 1.5, samurai: 2, pagar: 1.4, sawah: 0 };
 function laneDefense(B, lane) { let v = 0; for (const d of B.def) if (d.lane === lane) v += DEFV[d.type] * (d.hp / d.max); return v; }
 function laneThreat(B, lane) { let v = 0; for (const a of B.atk) if (a.lane === lane && a.st !== 'gone') v += (a.type === 'oni' ? 2.6 : 1) * (a.hp / a.max) * (a.y < 7 ? 1.4 : 1); return v; }
@@ -253,6 +256,21 @@ function botThink(G, p) {
     if (tryPlace('samurai', worst, [3, 4, 2])) return;
     if (me.rice < 100) return; // simpan beras untuk bertahan
   }
+  // 1b) Sulit: perkuat jalur yang paling sering diserbu (pola pemain menyerbu satu jalur)
+  if (cfg.memory) {
+    const Mm = (me.mem ||= { seen: new Set(), hits: [0, 0, 0, 0, 0], last: G.t });
+    const k = Math.exp(-(G.t - Mm.last) / 70); Mm.hits = Mm.hits.map((h) => h * k); Mm.last = G.t;
+    for (const a of me.atk) if (!Mm.seen.has(a.id)) { Mm.seen.add(a.id); Mm.hits[a.lane] += a.type === 'oni' ? 1.5 : 0.5; }
+    if (Mm.seen.size > 400) Mm.seen = new Set(me.atk.map((a) => a.id));
+    const tot = Mm.hits.reduce((x, y) => x + y, 0); let hot = 0; for (let l = 1; l < LANES; l++) if (Mm.hits[l] > Mm.hits[hot]) hot = l;
+    if (Mm.hits[hot] >= (cfg.memory.min ?? 2) && Mm.hits[hot] >= (cfg.memory.share ?? 0.4) * tot) {
+      for (const [card, row] of [['pemanah', 1], ['pagar', 5], ['samurai', 3], ['pemanah', 2], ['samurai', 4], ['pagar', 5]]) {
+        if (!cellFree(me, hot, row)) continue;
+        if (me.rice >= UNITS[card].cost && me.cd[card] <= 0) { if (act(G, p, { t: 'place', card, lane: hot, row }).ok) return; }
+        else if (cfg.memory.save && me.rice < UNITS[card].cost) return; // tabung untuk jalur panas
+      }
+    }
+  }
   // 2) ekonomi awal
   if (count('sawah') < cfg.sawah && (G.t < 90 || count('sawah') < 2)) {
     const lanes = [2, 1, 3, 0, 4].filter((l) => cellFree(me, l, 0));
@@ -262,7 +280,7 @@ function botThink(G, p) {
   const order = [0, 1, 2, 3, 4].sort((a, b) => laneDefense(me, a) - laneDefense(me, b) + (R() - 0.5) * 0.4);
   for (const l of order) if (!me.def.some((d) => d.lane === l && d.type === 'pemanah')) { if (tryPlace('pemanah', l, [1, 2, 0])) return; break; }
   // 4) menyerang: pilih jalur sasaran tiap ±15 detik, kirim beruntun ke jalur itu (serbuan) bila beras cukup
-  const pick = (score) => { if (R() > cfg.aim) return Math.floor(R() * LANES); let best = 0; for (let l = 1; l < LANES; l++) if (score(l) < score(best)) best = l; return best; };
+  const pick = (score) => { if (cfg.fixLane != null) return cfg.fixLane; if (R() > cfg.aim) return Math.floor(R() * LANES); let best = 0; for (let l = 1; l < LANES; l++) if (score(l) < score(best)) best = l; return best; };
   if (G.t >= Math.max(OPEN_SEC, cfg.firstAtk) && (me.focusT == null || G.t > me.focusT)) { me.focus = pick((l) => laneDefense(foe, l) + (foe.pag[PAGODA_OF_LANE[l]].hp <= 0 ? 9 : 0)); me.focusT = G.t + 15; }
   if (cfg.burst && me.focus != null && me.rice >= cfg.keep + cfg.burst) {
     if (G.t >= cfg.oniAt && act(G, p, { t: 'send', card: 'oni', lane: me.focus }).ok) return;

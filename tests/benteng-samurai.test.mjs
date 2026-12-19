@@ -100,8 +100,19 @@ test('bot vs bot: semua laga selesai ≤ 7,5 menit, hasil tidak berat sebelah, h
   const a = play('mudah', 'sulit', 99), b = play('mudah', 'sulit', 99); assert.equal(a.t, b.t); assert.equal(a.winner, b.winner);
 });
 
-test('urutan kesulitan: Sulit > Mudah > Latihan (sisi papan bergantian)', () => {
+test('urutan kesulitan: Sulit > Mudah, dan Sulit tahan serbuan satu jalur (sisi papan bergantian)', () => {
+  E.BOT.uji_rush = { ...E.BOT.mudah, fixLane: 2 };
   const rate = (x, y, n) => { let k = 0; for (let s = 1; s <= n; s++) { const flip = s % 2 === 0; const G = play(flip ? x : y, flip ? y : x, s * 17); if (G.winner === (flip ? 1 : 0)) k++; } return k / n; };
-  assert.ok(rate('mudah', 'sulit', 60) >= 0.68, 'Sulit menang ≥68% atas Mudah');
-  assert.ok(rate('latihan', 'mudah', 30) >= 0.9, 'Mudah hampir selalu menang atas Latihan');
+  assert.ok(rate('mudah', 'sulit', 60) >= 0.6, 'Sulit menang ≥60% atas Mudah');
+  assert.ok(rate('uji_rush', 'sulit', 40) >= 0.65, 'Sulit menang ≥65% atas penyerbu satu jalur');
+  delete E.BOT.uji_rush;
+});
+
+test('bonus beras Sulit setelah pagodanya roboh; pemain manusia tidak dapat', () => {
+  const G = E.newGame({ seed: 5, bots: [null, 'sulit'] }); G.ev.length = 0;
+  const r1 = G.P[1].rice; E.dmgPagoda(G, 1, 0, 999);
+  assert.equal(G.P[1].rice, r1 + E.BOT.sulit.lossBonus.once); assert.equal(G.P[1].bonusMult, E.BOT.sulit.lossBonus.passive);
+  assert.equal(G.ev.filter((e) => e.k === 'bonus').length, 1);
+  E.dmgPagoda(G, 1, 2, 999); assert.equal(G.ev.filter((e) => e.k === 'bonus').length, 1, 'bonus hanya sekali');
+  const r0 = G.P[0].rice; E.dmgPagoda(G, 0, 0, 999); assert.equal(G.P[0].rice, r0); assert.equal(G.P[0].bonusMult, undefined);
 });

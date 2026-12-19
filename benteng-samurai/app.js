@@ -1,5 +1,5 @@
 // Benteng Samurai v0.1 — tampilan main (1 pemain melawan bot, tanpa internet).
-// Aturan & bot ada di engine.js; berkas ini hanya menggambar papan 3D pemain, peta mini papan lawan, kartu, dan efek.
+// Aturan & bot ada di engine.js; berkas ini hanya menggambar papan 3D pemain, strip lawan, pemilih jalur, kartu, dan efek.
 // Model dari Blender (tools/blender/) ada di models/*.glb; cara gambar sama dengan lab/benteng-samurai-3d.
 import * as THREE from 'three';
 import { mergeGeometries } from '../lab/diorama-3d/vendor/BufferGeometryUtils.js';
@@ -317,8 +317,10 @@ let endAt = 0;
 function handleEvents() {
   for (const e of G.ev) {
     if (e.b === 1) { // papan lawan: cukup kabar penting
-      if (e.k === 'pagDown') toast(`💥 Pagoda ${E.PAGODA_NAME[e.i]} lawan roboh!`);
-      if (e.k === 'floor') miniFlash[e.i] = 1;
+      if (e.k === 'pagDown') { lastNews[e.i] = G.t; toast(`💥 Pagoda ${E.PAGODA_NAME[e.i]} lawan roboh!`); }
+      else if (e.k === 'floor') { foeFlash[e.i] = 1; lastNews[e.i] = 0; news(e.i, `Pagoda ${E.PAGODA_NAME[e.i]} lawan runtuh 1 lantai!`); }
+      else if (e.k === 'hitPag') { foeFlash[e.i] = Math.max(foeFlash[e.i], 0.4); news(e.i, `⚔️ Pasukan Anda menyerang pagoda ${E.PAGODA_NAME[e.i]} lawan`); }
+      else if (e.k === 'bonus') toast(`Lawan mendapat bonus beras +${e.amt} karena pagodanya roboh`, 2.5);
       continue;
     }
     const B = G.P[0];
@@ -353,54 +355,60 @@ function placeCamera() {
   const d = Math.max(dW, dH / usable); const cz = (PEND + ZTOP - 0.4) / 2;
   camera.position.set(0, Math.sin(tilt) * d, cz + Math.cos(tilt) * d); camera.lookAt(0, 0, cz); camBase.copy(camera.position);
   camera.setViewOffset(w, h, 0, (bot - top) / 2, w, h); camera.updateProjectionMatrix();
-  $('hint').style.top = (top + 2) + 'px';
+  $('hint').style.top = (top + 2) + 'px'; $('picker').style.top = (top + 2) + 'px';
 }
 const camBase = new THREE.Vector3();
 let quality = (devicePixelRatio || 1) > 2.5 && Math.min(screen.width, screen.height) < 500 ? 'hemat' : 'tinggi';
 try { quality = localStorage.getItem('mwg_bs_mutu') || quality; } catch (e) { /* abaikan */ }
 function applyQuality() { renderer.setPixelRatio(quality === 'tinggi' ? Math.min(devicePixelRatio || 1, 2) : 1); renderer.setSize(innerWidth, innerHeight, false); $('qualBtn').textContent = `Mutu gambar: ${quality === 'tinggi' ? 'Tinggi' : 'Hemat'}`; }
-function resize() { applyQuality(); placeCamera(); sizeMini(); }
+function resize() { applyQuality(); placeCamera(); sizeTrack(); }
 addEventListener('resize', resize);
 
-// ---------- peta mini papan lawan ----------
-const mini = $('mini'); const mctx = mini.getContext('2d'); let miniFlash = [0, 0, 0];
-function sizeMini() { const r = mini.getBoundingClientRect(); const k = Math.min(2, devicePixelRatio || 1); mini.width = Math.round(r.width * k); mini.height = Math.round(r.height * k); }
-const MINI_TOP = 0.2; // bagian atas untuk pagoda lawan
-const MINI_END = E.SPAWN_Y + 0.6;
-const miniY = (y, H) => H * MINI_TOP + ((y - E.SIEGE_Y) / (MINI_END - E.SIEGE_Y)) * H * (1 - MINI_TOP - 0.02);
-function drawMini(dt) {
-  const W = mini.width, H = mini.height, k = W / mini.clientWidth, lw = W / LANES; const B = G.P[1];
-  mctx.clearRect(0, 0, W, H); mctx.fillStyle = '#2b3a29'; mctx.fillRect(0, 0, W, H);
-  for (let l = 0; l < LANES; l++) { mctx.fillStyle = l % 2 ? '#3d5e33' : '#43683a'; mctx.fillRect(l * lw + k, H * MINI_TOP, lw - 2 * k, H * (1 - MINI_TOP)); }
-  mctx.fillStyle = '#ffffff18'; for (let r = 0; r <= E.ROWS; r++) mctx.fillRect(0, miniY(r, H), W, k);
-  // pagoda lawan
-  const spans = [[0, 2], [2, 3], [3, 5]];
+// ---------- strip lawan (atas) + pemilih jalur saat mengirim ----------
+// Strip tipis: nyawa 3 pagoda lawan + titik pasukan kita yang sedang berjalan di papan lawan (bawah → atas).
+// Pemilih jalur muncul hanya setelah kartu Ninja/Oni diketuk; tiap tombol menulis pertahanan lawan di jalur itu.
+const track = $('track'); const tctx = track.getContext('2d'); let foeFlash = [0, 0, 0];
+function sizeTrack() { const r = track.getBoundingClientRect(); const k = Math.min(2, devicePixelRatio || 1); track.width = Math.max(1, Math.round(r.width * k)); track.height = Math.max(1, Math.round(r.height * k)); }
+function updateFoe(dt) {
+  const B = G.P[1];
   B.pag.forEach((p, i) => {
-    const x0 = spans[i][0] * lw + 3 * k, x1 = spans[i][1] * lw - 3 * k, f = p.hp / p.max; miniFlash[i] = Math.max(0, miniFlash[i] - dt * 2);
-    mctx.fillStyle = miniFlash[i] > 0 ? `rgba(255,120,90,${0.5 + miniFlash[i] * 0.5})` : '#1a1b24'; mctx.fillRect(x0, 2 * k, x1 - x0, H * MINI_TOP - 4 * k);
-    mctx.fillStyle = p.hp <= 0 ? '#555' : f > 0.67 ? '#3fd68a' : f > 0.34 ? '#ffd23f' : '#ff5a4f'; mctx.fillRect(x0, H * MINI_TOP - 6 * k, (x1 - x0) * f, 3 * k);
-    mctx.fillStyle = '#f3efe6'; mctx.font = `700 ${10 * k}px system-ui`; mctx.textAlign = 'center'; mctx.textBaseline = 'middle';
-    mctx.fillText(p.hp > 0 ? `${E.PAGODA_NAME[i]} ${Math.ceil(p.hp)}` : `${E.PAGODA_NAME[i]} roboh`, (x0 + x1) / 2, H * MINI_TOP * 0.42);
+    const el = $('fp' + i), f = p.hp / p.max; foeFlash[i] = Math.max(0, foeFlash[i] - dt * 2);
+    el.querySelector('em').textContent = p.hp > 0 ? Math.ceil(p.hp) : 'roboh'; el.classList.toggle('down', p.hp <= 0); el.classList.toggle('hit', foeFlash[i] > 0);
+    const b = el.querySelector('b'); b.style.width = (f * 100) + '%'; b.style.background = f > 0.67 ? '#3fd68a' : f > 0.34 ? '#ffd23f' : '#ff5a4f';
   });
-  const C = { sawah: '#f2c94c', pemanah: '#5fd17a', samurai: '#ff5a5f', pagar: '#9bd45a' };
-  for (const d of B.def) {
-    const cx = (d.lane + 0.5) * lw, cy = miniY(d.y, H); mctx.fillStyle = C[d.type];
-    if (d.type === 'pagar') mctx.fillRect(cx - lw * 0.32, cy - 2 * k, lw * 0.64, 4 * k);
-    else if (d.type === 'sawah') mctx.fillRect(cx - 4 * k, cy - 3 * k, 8 * k, 6 * k);
-    else { mctx.beginPath(); mctx.arc(cx, cy, 3.6 * k, 0, 6.29); mctx.fill(); }
-  }
+  const W = track.width, H = track.height, k = W / Math.max(1, track.clientWidth), lw = W / LANES;
+  tctx.clearRect(0, 0, W, H);
+  for (let l = 0; l < LANES; l++) { tctx.fillStyle = l % 2 ? '#2a2f3d' : '#30364a'; tctx.fillRect(l * lw + k, 0, lw - 2 * k, H); }
+  const yOf = (y) => 2 * k + ((y - E.SIEGE_Y) / (E.SPAWN_Y + 0.6 - E.SIEGE_Y)) * (H - 4 * k);
   for (const a of B.atk) {
-    if (a.st === 'gone' || a.y > MINI_END) continue; const cx = (a.x + 0.5) * lw, cy = miniY(a.y, H) - (a.st === 'jump' ? 3 * k : 0);
-    mctx.fillStyle = a.type === 'oni' ? '#4f86ff' : '#111'; mctx.strokeStyle = a.type === 'oni' ? '#cfe0ff' : '#ff4d4d'; mctx.lineWidth = 1.5 * k;
-    mctx.beginPath(); mctx.arc(cx, cy, (a.type === 'oni' ? 4.6 : 3) * k, 0, 6.29); mctx.fill(); mctx.stroke();
+    if (a.st === 'gone' || a.y > E.SPAWN_Y + 0.6) continue;
+    tctx.fillStyle = a.type === 'oni' ? '#4f86ff' : '#111'; tctx.strokeStyle = a.type === 'oni' ? '#cfe0ff' : '#ff6b6b'; tctx.lineWidth = 1.4 * k;
+    tctx.beginPath(); tctx.arc((a.x + 0.5) * lw, yOf(a.y), (a.type === 'oni' ? 4 : 2.8) * k, 0, 6.29); tctx.fill(); tctx.stroke();
   }
-  mctx.fillStyle = '#ffffffc0'; for (const p of B.arrows) mctx.fillRect((p.lane + 0.5) * lw - 0.5 * k, miniY(p.y, H) - 3 * k, k, 5 * k);
-  if (sel && sel.card && E.UNITS[sel.card].kind === 'atk') {
-    const a = 0.35 + 0.25 * Math.sin(performance.now() / 160);
-    for (let l = 0; l < LANES; l++) { mctx.strokeStyle = `rgba(245,184,61,${a + 0.3})`; mctx.lineWidth = 2 * k; mctx.strokeRect(l * lw + 2 * k, H * MINI_TOP + k, lw - 4 * k, H * (1 - MINI_TOP) - 3 * k); }
-    mctx.fillStyle = '#f5b83d'; mctx.font = `800 ${11 * k}px system-ui`; mctx.textAlign = 'center'; mctx.fillText(`Ketuk jalur untuk mengirim ${E.NAME[sel.card]}`, W / 2, H - 9 * k);
-  } else { mctx.fillStyle = '#ffffff70'; mctx.font = `600 ${9 * k}px system-ui`; mctx.textAlign = 'left'; mctx.fillText('papan lawan', 4 * k, H - 6 * k); }
 }
+const ICON = { pemanah: '🏹', samurai: '⚔️', pagar: '🎋', sawah: '🌾' };
+const laneScore = (B, l) => B.def.filter((d) => d.lane === l).reduce((s2, d) => s2 + ({ pemanah: 1.5, samurai: 2, pagar: d.hp / 30, sawah: 0 })[d.type], 0);
+function updatePicker() {
+  const on = !!(G && sel && sel.card && E.UNITS[sel.card].kind === 'atk'); $('picker').style.display = on ? 'block' : 'none'; if (!on) return;
+  const B = G.P[1]; $('pkTitle').textContent = `Kirim ${E.NAME[sel.card]}${sel.card === 'ninja' ? ' ×3' : ''} ke jalur lawan mana?`;
+  const scores = [0, 1, 2, 3, 4].map((l) => laneScore(B, l)); const min = Math.min(...scores), max = Math.max(...scores);
+  for (let l = 0; l < LANES; l++) {
+    const btn = $('pk' + l); const D = B.def.filter((d) => d.lane === l); const pg = B.pag[E.PAGODA_OF_LANE[l]];
+    const parts = ['pemanah', 'samurai', 'pagar', 'sawah'].map((t) => [t, D.filter((d) => d.type === t).length]).filter(([, n]) => n > 0).map(([t, n]) => `${ICON[t]}${n}`);
+    const html = `<b>${l + 1}</b><small>ke ${E.PAGODA_NAME[E.PAGODA_OF_LANE[l]]}${pg.hp <= 0 ? ' (roboh)' : ` ${Math.ceil(pg.hp)}`}</small><span>${parts.length ? parts.join(' ') : 'kosong'}</span>${max > min && scores[l] === min ? '<em>paling tipis</em>' : ''}`;
+    if (btn.dataset.h !== html) { btn.innerHTML = html; btn.dataset.h = html; }
+  }
+}
+for (let l = 0; l < LANES; l++) {
+  const b = document.createElement('button'); b.className = 'pl'; b.id = 'pk' + l; $('pkLanes').appendChild(b);
+  b.addEventListener('click', () => {
+    if (!G || !sel || !sel.card) return; const card = sel.card;
+    const r = E.act(G, 0, { t: 'send', card, lane: l }); if (!r.ok) toast(r.err); else toast(`${E.NAME[card]} dikirim ke jalur ${l + 1}`, 1.2); setSel(null);
+  });
+}
+$('pkClose').addEventListener('click', () => setSel(null));
+const lastNews = [0, 0, 0];
+function news(i, msg) { if (G.t - lastNews[i] < 8) return; lastNews[i] = G.t; toast(msg, 1.8); }
 
 // ---------- kartu & masukan ----------
 let sel = null; // { card } | { rain: true }
@@ -419,7 +427,7 @@ for (const c of E.CARDS) {
     setSel({ card: c });
   });
 }
-function setSel(s) { sel = s; for (const c in cardBtns) cardBtns[c].classList.toggle('sel', !!(s && s.card === c)); $('rainBtn').classList.toggle('sel', !!(s && s.rain)); }
+function setSel(s) { sel = s; for (const c in cardBtns) cardBtns[c].classList.toggle('sel', !!(s && s.card === c)); $('rainBtn').classList.toggle('sel', !!(s && s.rain)); if (G) updatePicker(); }
 $('rainBtn').addEventListener('click', () => {
   if (!G || G.phase === 'end') return; if (sel && sel.rain) return setSel(null);
   const err = E.canAct(G, 0, { t: 'rain', lane: 0 }); if (err) return toast(err);
@@ -440,32 +448,17 @@ canvas.addEventListener('pointerup', (e) => {
     const r = E.act(G, 0, { t: 'place', card: sel.card, lane, row }); if (!r.ok) { toast(r.err); if (r.err !== 'Petak sudah terisi') setSel(null); return; }
     setSel(null); return;
   }
-  if (sel && sel.card) toast('Ketuk jalur di kotak papan lawan (atas)');
-});
-mini.addEventListener('pointerup', (e) => {
-  if (!G || G.phase === 'end' || paused) return;
-  if (!(sel && sel.card && E.UNITS[sel.card].kind === 'atk')) { if (!sel) toast('Pilih kartu Ninja atau Oni dulu, lalu ketuk jalur di sini', 2); return; }
-  const r0 = mini.getBoundingClientRect(); const lane = Math.max(0, Math.min(4, Math.floor(((e.clientX - r0.left) / r0.width) * LANES)));
-  const r = E.act(G, 0, { t: 'send', card: sel.card, lane }); if (!r.ok) toast(r.err); else toast(`${E.NAME[sel.card]} dikirim ke jalur ${lane + 1}`, 1.2); setSel(null);
+  if (sel && sel.card) toast('Pilih jalur lawan pada tombol di atas');
 });
 let toastT = 0;
 function toast(msg, sec = 2) { const el = $('toast'); el.textContent = msg; el.style.display = 'block'; toastT = sec; }
 
-// ---------- petunjuk (mode Latihan) ----------
-const cnt = (type) => G.P[0].def.filter((d) => d.type === type).length;
-const foesIn = (pred) => G.P[0].atk.some((a) => a.st !== 'gone' && pred(a));
+// ---------- petunjuk singkat di awal laga ----------
 let HINTS = [], hintNow = null;
 function makeHints() {
-  if (mode !== 'latihan') return [{ when: () => true, done: (h) => G.t > 9 || G.P[0].stats.placed >= 3, text: 'Pasang Sawah dan Pemanah dulu. Serangan dibuka di detik 20.' }];
   return [
-    { when: () => true, done: () => cnt('sawah') >= 1, text: '① Ketuk kartu Sawah, lalu ketuk petak di baris paling bawah. Sawah menambah beras.' },
-    { when: () => true, done: () => cnt('pemanah') >= 1, text: '② Pasang Pemanah. Ia berbalik dan menembak lurus ke atas jalurnya.' },
-    { when: () => true, done: () => cnt('sawah') >= 3, text: '③ Tambah Sawah sampai 3 supaya beras cepat bertambah.' },
-    { when: () => G.t >= E.OPEN_SEC, done: () => G.P[0].stats.sent >= 1, text: '④ Serangan dibuka! Ketuk Ninja, lalu ketuk satu jalur di kotak lawan (atas).' },
-    { when: () => foesIn((a) => a.y < 10), done: (h) => G.t - h.at > 7, text: 'Musuh datang dari atas. Pemanah menembak; Samurai & Pagar menahan di depan.' },
-    { when: () => foesIn((a) => a.type === 'oni' && a.y < 10.5), done: (h) => G.t - h.at > 8, text: 'Oni datang! Ia cepat merusak pagar & pagoda. Pasang Pagar di depan dan Samurai di belakangnya.' },
-    { when: () => G.P[0].rain && [0, 1, 2, 3, 4].some((l) => G.P[0].atk.filter((a) => a.lane === l && a.st !== 'gone' && a.y < 9).length >= 3), done: (h) => !G.P[0].rain || G.t - h.at > 8, text: 'Jalur ramai musuh? Ketuk 🏹 Hujan Panah, lalu ketuk jalur itu.' },
-    { when: () => G.t >= 100 && G.P[0].stats.sent < 4, done: (h) => G.P[0].stats.sent >= 4 || G.t - h.at > 10, text: 'Jangan lupa menyerang: Oni bagus untuk merobohkan pagoda lawan.' },
+    { when: () => true, done: () => G.t > 12 || G.P[0].stats.placed >= 3, text: 'Pasang Sawah (beras) dan Pemanah dulu. Serangan dibuka di detik 20.' },
+    { when: () => G.t >= E.OPEN_SEC, done: (h) => G.P[0].stats.sent >= 1 || G.t - h.at > 9, text: 'Serangan dibuka! Ketuk Ninja atau Oni, lalu pilih jalur lawan.' },
   ];
 }
 function updateHint() {
@@ -491,7 +484,7 @@ function updateHud() {
 }
 
 // ---------- alur layar ----------
-let G = null, mode = 'latihan', paused = false, ready = false;
+let G = null, mode = 'mudah', paused = false, ready = false;
 function show(id, on) { $(id).classList.toggle('show', on); }
 function startGame(m) {
   if (!ready) return; mode = m; G = E.newGame({ seed: (Date.now() % 1e9) | 0, bots: [null, m] }); seedFx = G.seed;
@@ -562,8 +555,8 @@ function frame(dt) {
   if (!G || !ready) return;
   if (!paused && G.phase !== 'end') E.tick(G, dt);
   handleEvents();
-  const vdt = paused ? 0 : dt; draw(vdt); drawMini(vdt);
-  hudT -= dt; if (hudT <= 0) { hudT = 0.1; updateHud(); updateHint(); }
+  const vdt = paused ? 0 : dt; draw(vdt); updateFoe(vdt);
+  hudT -= dt; if (hudT <= 0) { hudT = 0.1; updateHud(); updateHint(); updatePicker(); }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').style.display = 'none'; }
   if (shakeT > 0) camera.position.set(camBase.x + (Math.random() - 0.5) * 0.14, camBase.y, camBase.z + (Math.random() - 0.5) * 0.14); else camera.position.copy(camBase);
   renderer.render(scene, camera);

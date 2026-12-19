@@ -20,7 +20,21 @@
   #clock { flex: 1; text-align: center; font: 800 18px ui-monospace, monospace; letter-spacing: .5px; }
   #clock.sd { color: var(--red); }
   #clock small { display: block; font: 600 10px system-ui, sans-serif; color: var(--muted); letter-spacing: 0; margin-top: -2px; }
-  #mini { display: block; width: 100%; height: 74px; margin-top: 4px; border-radius: 10px; touch-action: none; }
+  #foe { margin-top: 4px; background: #24161a; border: 1px solid #e5484d55; border-radius: 10px; padding: 4px 6px 5px; }
+  .foeRow { display: flex; align-items: center; gap: 6px; }
+  .foeTag { font: 800 10px system-ui, sans-serif; color: #ff9a9a; letter-spacing: .5px; }
+  .fp { flex: 1; font: 700 10px system-ui, sans-serif; color: #f3efe6; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px; border-radius: 6px; padding: 1px 3px; }
+  .fp i { display: block; height: 6px; background: #000a; border-radius: 3px; overflow: hidden; } .fp i b { display: block; height: 100%; background: #3fd68a; transition: width .25s; }
+  .fp em { font-style: normal; font-family: ui-monospace, monospace; } .fp.down { opacity: .45; } .fp.hit { background: #ff5a4f55; }
+  #track { display: block; width: 100%; height: 20px; margin-top: 4px; border-radius: 6px; }
+  #picker { position: fixed; left: 8px; right: 8px; z-index: 5; background: #12131af2; border: 2px solid var(--gold); border-radius: 14px; padding: 8px; display: none; }
+  .pkHead { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .pkHead b { flex: 1; font-size: 14px; color: var(--gold); }
+  .pkHead button { background: #ffffff1a; border: 1px solid #ffffff33; color: var(--text); border-radius: 10px; padding: 4px 10px; font-size: 14px; }
+  #pkLanes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .pl { border-radius: 10px; border: 1px solid #e5484d88; background: #3a2226; color: var(--text); padding: 5px 2px; font: 600 10px system-ui, sans-serif; text-align: center; min-height: 86px; }
+  .pl b { display: block; font-size: 18px; } .pl small { display: block; color: var(--muted); font-size: 9.5px; margin: 1px 0 3px; }
+  .pl span { display: block; font-size: 11px; line-height: 1.35; } .pl em { display: block; font-style: normal; color: var(--gold); font-size: 9.5px; margin-top: 2px; }
+  .pkNote { font-size: 10.5px; color: var(--muted); margin-top: 6px; text-align: center; }
   #bottom { bottom: 0; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(#12131a00, #12131af2 26%); }
   .brow { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
   #rice { font: 800 18px ui-monospace, monospace; background: #00000080; border-radius: 10px; padding: 4px 10px; border: 1px solid #ffffff1c; }
@@ -63,29 +77,32 @@
 <canvas id="c"></canvas>
 <div class="hud" id="top">
   <div class="tbar"><button id="pauseBtn">⏸</button><div id="clock">6:00<small>tahan dulu</small></div><button id="helpBtn">?</button></div>
-  <canvas id="mini"></canvas>
+  <div id="foe"><div class="foeRow"><span class="foeTag">LAWAN</span>
+    <div class="fp" id="fp0">Kiri<i><b></b></i><em>300</em></div><div class="fp" id="fp1">Istana<i><b></b></i><em>200</em></div><div class="fp" id="fp2">Kanan<i><b></b></i><em>300</em></div></div>
+    <canvas id="track"></canvas></div>
 </div>
 <div class="hud" id="bottom">
   <div class="brow"><div id="rice">🍚 150 <small>beras</small></div><button id="rainBtn">🏹 Hujan Panah</button></div>
   <div id="cards"></div>
 </div>
+<div id="picker"><div class="pkHead"><b id="pkTitle">Kirim ke jalur lawan mana?</b><button id="pkClose" aria-label="Batal">✕</button></div><div id="pkLanes"></div><div class="pkNote">🏹 Pemanah · ⚔️ Samurai · 🎋 Pagar · 🌾 Sawah = pertahanan lawan di jalur itu</div></div>
 <div id="hint"></div><div id="toast"></div><div id="hps"></div><div id="floats"></div><div id="fps"></div>
 
 <div class="ov show" id="start"><div class="wrap">
   <p class="small"><a href="../">← MW Games</a></p>
   <h1>Benteng Samurai</h1>
-  <p class="muted small">v0.1 uji main · 1 pemain melawan bot · tanpa internet</p>
+  <p class="muted small">v0.1.1 uji main · 1 pemain melawan bot · tanpa internet</p>
   <div class="card small">Jaga 3 pagoda Anda dari Ninja dan Oni kiriman lawan, sambil mengirim pasukan untuk merobohkan pagoda lawan.</div>
   <div class="modes" id="modes">
-    <button class="btn gold" data-mode="latihan">Latihan<small>Pengenalan: bot santai + petunjuk langkah demi langkah</small></button>
-    <button class="btn" data-mode="mudah">Mudah<small>Bot menyerbu terfokus dan memakai Hujan Panah</small></button>
-    <button class="btn primary" data-mode="sulit">Sulit<small>Bot bereaksi lebih cepat, menabung, lalu menyerbu beruntun</small></button>
+    <button class="btn gold" data-mode="mudah">Mudah<small>Bot menyerbu terfokus dan memakai Hujan Panah</small></button>
+    <button class="btn primary" data-mode="sulit">Sulit<small>Bot lebih cepat, memperkuat jalur yang sering Anda serbu, dan dapat bonus beras saat pagodanya roboh</small></button>
   </div>
   <p class="muted small center" id="loadMsg">Memuat tokoh 3D…</p>
   <details class="card" open><summary>Cara main singkat</summary><ul>
     <li><b>Beras</b> bertambah sendiri tiap 3 detik. <b>Sawah</b> menambah 25 beras tiap 12 detik.</li>
     <li>Ketuk kartu penjaga (<b>Sawah, Pemanah, Samurai, Pagar</b>), lalu ketuk petak di papan Anda.</li>
-    <li>Ketuk kartu <b>Ninja</b> (datang bertiga) atau <b>Oni</b>, lalu ketuk jalur di <b>papan lawan</b> (kotak atas).</li>
+    <li>Ketuk kartu <b>Ninja</b> (datang bertiga) atau <b>Oni</b>, lalu pilih <b>jalur lawan</b> pada 5 tombol yang muncul. Tiap tombol menulis pertahanan lawan di jalur itu.</li>
+    <li>Strip merah di atas = nyawa 3 pagoda lawan; titik di bawahnya = pasukan Anda yang sedang berjalan ke sana.</li>
     <li>20 detik pertama belum bisa menyerang. Laga 6 menit.</li>
     <li><b>Saling kalah:</b> Pemanah kuat melawan Ninja. Ninja membakar Sawah dan melompati Pagar pertama. Oni cepat merusak Pagar dan pagoda, tahan dengan Pagar + Samurai.</li>
     <li><b>Hujan Panah</b> sekali per laga: ketuk tombolnya, lalu ketuk jalur yang ramai musuh di papan Anda.</li>
