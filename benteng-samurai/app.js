@@ -239,7 +239,8 @@ class BoardView {
     this.rings = Array.from({ length: 6 }, () => { const m = this.add(new THREE.Mesh(RING_GEO, new THREE.MeshBasicMaterial({ color: '#e8dcc0', transparent: true, opacity: 0, depthWrite: false }))); m.visible = false; return m; });
     this.cells = this.add(this.dyn(new THREE.InstancedMesh(CELL_GEO, new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.3, depthWrite: false }), 30)));
     this.lanes = this.add(this.dyn(new THREE.InstancedMesh(LANE_GEO, new THREE.MeshBasicMaterial({ color: idx ? '#f5b83d' : '#7fb8ff', transparent: true, opacity: 0.22, depthWrite: false }), 5)));
-    this.hp = [0, 1, 2].map((i) => { const el = document.createElement('div'); el.className = 'hp' + (idx ? ' foe' : ''); el.innerHTML = '<span></span><i><b></b></i>'; $('hps').appendChild(el); return el; });
+    // nyawa pagoda di baris tipis bilah atas (lawan) / bilah bawah (sendiri), sejajar pagodanya: tidak menutupi papan
+    this.hp = [0, 1, 2].map(() => { const el = document.createElement('div'); el.className = 'hp' + (idx ? ' foe' : ''); el.innerHTML = '<span></span><i><b></b></i>'; $(idx ? 'pagFoe' : 'pagMe').appendChild(el); return el; });
     this.reset();
   }
   add(o) { o.layers.set(this.layer); this.group.add(o); return o; }
@@ -361,10 +362,9 @@ class BoardView {
     }
     // label nyawa pagoda
     B.pag.forEach((p, i) => {
-      // papan sendiri: label di atas pagoda; papan lawan: label di depan kaki pagoda (atasnya tertutup bilah waktu)
-      const el = this.hp[i]; (this.idx ? v3.set(0, 0.05, -1.45) : v3.set(0, 1.0 + Math.max(1, Math.ceil((p.hp / p.max) * 3 - 1e-6)) * 0.95, 0)).applyMatrix4(this.PF[i].root);
-      const [sx, sy, on] = this.toScreen(v3); el.style.display = on && running() ? 'block' : 'none'; el.style.left = sx + 'px'; el.style.top = sy + 'px';
-      const f = p.hp / p.max; el.firstChild.textContent = p.hp > 0 ? `${Math.ceil(p.hp)}` : L('roboh', 'fallen');
+      const el = this.hp[i]; v3.set(0, 0, 0).applyMatrix4(this.PF[i].root); const [sx] = this.toScreen(v3);
+      el.style.display = running() ? 'flex' : 'none'; el.style.left = (sx - el.parentElement.getBoundingClientRect().left) + 'px';
+      const f = p.hp / p.max; el.classList.toggle('down', p.hp <= 0); el.querySelector('span').textContent = p.hp > 0 ? `${Math.ceil(p.hp)}` : L('roboh', 'fallen');
       const b = el.querySelector('b'); b.style.width = (f * 100) + '%'; b.style.background = f > 0.67 ? '#3fd68a' : f > 0.34 ? '#ffd23f' : '#ff5a4f';
     });
   }
