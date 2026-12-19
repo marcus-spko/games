@@ -10,6 +10,9 @@ import { OrbitControls } from '../diorama-3d/vendor/OrbitControls.js';
 
 const Q = new URLSearchParams(location.search);
 const SHADOWS = Q.get('bayangan') === '1', OUTLINES = Q.get('garis') !== '0';
+// arah hadap penjaga (uji): kamera = menghadap pemain (sekarang), musuh = membelakangi kamera, serong = 3/4,
+// putar = menghadap pemain saat aman, berbalik ke arah musuh saat ada lawan dalam jangkauan
+const FACE = Q.get('hadap') || 'kamera'; const DEF_RY = FACE === 'musuh' ? Math.PI : FACE === 'serong' ? Math.PI - 0.85 : 0;
 const canvas = document.getElementById('c');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
@@ -104,8 +107,9 @@ const DEF = [];
 LAYOUT.forEach((row, r) => row.forEach((t, l) => {
   if (!t) return;
   DEF.push({ type: t, lane: l, row: r, x: laneX(l), z: rowZ(r), ph: rnd() * 6, cd: 1 + rnd() * 2, flash: 0, shake: 0, hp: MAXHP[t], max: MAXHP[t], show: 0, atk: -1, regrow: 0, burn: 0,
-    stalks: t === 'pagar' ? STALK_X.map(() => ({ up: true, fall: 0 })) : null });
+    stalks: t === 'pagar' ? STALK_X.map(() => ({ up: true, fall: 0 })) : null, turn: 0 });
 }));
+const faceOf = (d) => FACE === 'putar' ? Math.PI * d.turn * d.turn * (3 - 2 * d.turn) : DEF_RY;
 const alive = (d) => d.type !== 'sawah' && d.hp > 0;
 const frontOf = (lane) => { let best = null; for (const d of DEF) if (d.lane === lane && alive(d) && (!best || d.z < best.z)) best = d; return best; };
 const ATK = [['ninja', 0], ['ninja', 1], ['oni', 2], ['ninja', 3], ['oni', 4]].map(([type, lane], i) => {
@@ -219,9 +223,11 @@ function step(dt) {
   for (const d of DEF) {
     d.flash = Math.max(0, d.flash - dt * 4); d.shake = Math.max(0, d.shake - dt * 4); d.show = Math.max(0, d.show - dt); d.cd -= dt;
     if (d.atk >= 0) d.atk += dt;
+    const threat = d.type === 'pemanah' ? ATK.some((a) => a.lane === d.lane && a.st !== 'gone' && a.z < d.z - 1 && a.z > d.z - 7.5) : d.type === 'samurai' ? ATK.some((a) => a.lane === d.lane && a.st !== 'gone' && a.z < d.z && a.z > d.z - 3.2) : false;
+    d.turn = threat ? Math.min(1, d.turn + dt * 6) : Math.max(0, d.turn - dt * 3);
     if (d.type === 'pemanah') {
       if (d.atk < 0 && d.cd <= 0) { const tgt = ATK.find((a) => a.lane === d.lane && a.st !== 'gone' && a.z < d.z - 1 && a.z > d.z - 7.5); if (tgt) { d.atk = 0; d.cd = 1.5 + rnd() * 0.6; } else d.cd = 0.3; }
-      if (d.atk >= 0.35 && d.atk - dt < 0.35) ARROWS.push({ x: d.x - 0.35, z: d.z - 0.5, lane: d.lane });
+      if (d.atk >= 0.35 && d.atk - dt < 0.35) ARROWS.push({ x: d.x - 0.35 * Math.cos(faceOf(d)), z: d.z - 0.5, lane: d.lane });
       if (d.atk > BOW_CYCLE) d.atk = -1;
     } else if (d.type === 'samurai') {
       const foe = ATK.find((a) => a.lane === d.lane && a.st !== 'gone' && a.z < d.z && a.z > d.z - 2.6);
@@ -314,7 +320,7 @@ let LEAN = 0.74;
 const mat4 = new THREE.Matrix4(), U = new THREE.Matrix4(), TM = new THREE.Matrix4(), PM = new THREE.Matrix4(), R4 = new THREE.Matrix4(), T4 = new THREE.Matrix4(), S4 = new THREE.Matrix4();
 const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3(), eul = new THREE.Euler(), col = new THREE.Color(), v3 = new THREE.Vector3(), up = new THREE.Vector3(), XAX = new THREE.Vector3(1, 0, 0);
 function glowCol(g, dark = 1) { return col.setRGB((1 + g * 0.9) * dark, (1 + g * 0.3) * dark, (1 + g * 0.3) * dark); }
-function rootM(x, y, z, rz, s, sy = 1) { pos.set(x, y, z); quat.setFromEuler(eul.set(-LEAN, 0, rz)); scl.set(s, s * sy, s); return U.compose(pos, quat, scl); }
+function rootM(x, y, z, rz, s, sy = 1, ry = 0) { pos.set(x, y, z); quat.setFromEuler(eul.set(-LEAN, ry, rz)); scl.set(s, s * sy, s); return U.compose(pos, quat, scl); }
 function emit(im, m, glow, dark = 1) { im.body.setMatrixAt(im.n, m); im.body.setColorAt(im.n, glowCol(glow, dark)); im.n++; }
 function putRig(type, root, P, glow) {
   const R = RIGS[type]; const pv = (n) => R[n].pivot;
@@ -356,7 +362,7 @@ function draw(t) {
       });
     } else {
       const P = d.type === 'samurai' ? samuraiPose(d, t) : pemanahPose(d, t);
-      putRig(d.type, rootM(d.x, 0, d.z, sh, s), P, d.flash);
+      putRig(d.type, rootM(d.x, 0, d.z, sh, s, 1, faceOf(d)), P, d.flash);
       if (d.show > 0) bar(d.x, d.z, HEIGHT[d.type] * s, d.hp / d.max, false);
     }
   }
