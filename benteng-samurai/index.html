@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12131a">
+<title>Benteng Samurai · MW Games</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../css/app.css">
+<style>
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .hud { position: fixed; left: 0; right: 0; z-index: 2; pointer-events: none; }
+  .hud > * { pointer-events: auto; }
+  #top { top: 0; padding: calc(6px + env(safe-area-inset-top)) 8px 4px; background: linear-gradient(#12131af0 70%, #12131a00); }
+  .tbar { display: flex; align-items: center; gap: 8px; height: 30px; }
+  .tbar a, .tbar button { color: var(--text); background: #ffffff14; border: 1px solid #ffffff22; border-radius: 10px; font: 600 13px system-ui, sans-serif; padding: 5px 10px; text-decoration: none; }
+  #clock { flex: 1; text-align: center; font: 800 18px ui-monospace, monospace; letter-spacing: .5px; }
+  #clock.sd { color: var(--red); }
+  #clock small { display: block; font: 600 10px system-ui, sans-serif; color: var(--muted); letter-spacing: 0; margin-top: -2px; }
+  #mini { display: block; width: 100%; height: 74px; margin-top: 4px; border-radius: 10px; touch-action: none; }
+  #bottom { bottom: 0; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(#12131a00, #12131af2 26%); }
+  .brow { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  #rice { font: 800 18px ui-monospace, monospace; background: #00000080; border-radius: 10px; padding: 4px 10px; border: 1px solid #ffffff1c; }
+  #rice small { font: 600 11px system-ui, sans-serif; color: var(--muted); }
+  #rainBtn { margin-left: auto; border-radius: 12px; border: 1px solid #5aa9ff88; background: #1b2c46; color: #dbe9ff; font: 700 13px system-ui, sans-serif; padding: 6px 12px; }
+  #rainBtn:disabled { opacity: .4; }
+  #rainBtn.sel { background: #5aa9ff; color: #071426; }
+  #cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .cardb { position: relative; border-radius: 12px; border: 2px solid #ffffff1f; background: #22253a; padding: 2px 0 3px; color: var(--text); font: 700 10px system-ui, sans-serif; text-align: center; overflow: hidden; }
+  .cardb.atk { background: #3a2226; border-color: #e5484d55; }
+  .cardb img { display: block; width: 100%; height: 42px; object-fit: contain; pointer-events: none; }
+  .cardb .nm { display: block; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+  .cardb .cost { display: block; color: var(--gold); font-size: 11px; }
+  .cardb .cdv { position: absolute; inset: 0; background: #000000a0; pointer-events: none; }
+  .cardb.poor { filter: grayscale(.85) brightness(.7); }
+  .cardb.sel { border-color: var(--gold); box-shadow: 0 0 0 2px #f5b83d66; transform: translateY(-3px); }
+  .cardb.lock .cost::after { content: ' 🔒'; }
+  #hint { position: fixed; left: 10px; right: 10px; z-index: 3; top: 120px; text-align: center; font: 650 13px system-ui, sans-serif; background: #1f2a3dee; border: 1px solid #5aa9ff66; color: #e6f0ff; border-radius: 12px; padding: 8px 10px; display: none; pointer-events: none; }
+  #toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 4; background: #000000c8; border-radius: 12px; padding: 8px 14px; font: 700 14px system-ui, sans-serif; display: none; pointer-events: none; text-align: center; max-width: 80%; }
+  .hp { position: fixed; z-index: 1; transform: translate(-50%, -100%); pointer-events: none; text-align: center; font: 700 11px ui-monospace, monospace; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+  .hp i { display: block; width: 70px; height: 7px; margin: 2px auto 0; background: #000a; border-radius: 4px; overflow: hidden; border: 1px solid #0008; }
+  .hp i b { display: block; height: 100%; background: #3fd68a; transition: width .25s, background .25s; }
+  .float { position: fixed; z-index: 1; pointer-events: none; font: 800 14px system-ui, sans-serif; color: #ffe27a; text-shadow: 0 1px 3px #000; transform: translate(-50%, -50%); }
+  .ov { position: fixed; inset: 0; z-index: 10; background: #12131af4; overflow-y: auto; display: none; }
+  .ov.show { display: block; }
+  .ov .wrap { padding-bottom: 40px; }
+  .ov h1 { font-size: 28px; margin: 14px 0 2px; }
+  .modes { display: grid; gap: 10px; margin: 16px 0; }
+  .modes .btn small { display: block; font-weight: 500; font-size: 12px; opacity: .85; margin-top: 2px; }
+  details.card { margin-top: 12px; } details.card summary { font-weight: 700; cursor: pointer; }
+  details.card li { margin: 4px 0; font-size: 14px; }
+  .stats { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; font-size: 14px; margin: 12px 0; }
+  .stats b { text-align: right; }
+  #err { position: fixed; inset: 30% 16px auto; z-index: 20; background: #3e2b2b; border: 1px solid #7a4646; padding: 14px; border-radius: 12px; display: none; }
+  #fps { position: fixed; right: 8px; top: 130px; z-index: 2; font: 700 11px ui-monospace, monospace; background: #000a; padding: 2px 6px; border-radius: 6px; display: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "../lab/diorama-3d/vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="top">
+  <div class="tbar"><button id="pauseBtn">⏸</button><div id="clock">6:00<small>tahan dulu</small></div><button id="helpBtn">?</button></div>
+  <canvas id="mini"></canvas>
+</div>
+<div class="hud" id="bottom">
+  <div class="brow"><div id="rice">🍚 150 <small>beras</small></div><button id="rainBtn">🏹 Hujan Panah</button></div>
+  <div id="cards"></div>
+</div>
+<div id="hint"></div><div id="toast"></div><div id="hps"></div><div id="floats"></div><div id="fps"></div>
+
+<div class="ov show" id="start"><div class="wrap">
+  <p class="small"><a href="../">← MW Games</a></p>
+  <h1>Benteng Samurai</h1>
+  <p class="muted small">v0.1 uji main · 1 pemain melawan bot · tanpa internet</p>
+  <div class="card small">Jaga 3 pagoda Anda dari Ninja dan Oni kiriman lawan, sambil mengirim pasukan untuk merobohkan pagoda lawan.</div>
+  <div class="modes" id="modes">
+    <button class="btn gold" data-mode="latihan">Latihan<small>Bot santai + petunjuk langkah demi langkah</small></button>
+    <button class="btn" data-mode="mudah">Mudah<small>Bot mulai menyerang di detik 30</small></button>
+    <button class="btn primary" data-mode="sedang">Sedang<small>Bot menyerbu terfokus, memakai Hujan Panah</small></button>
+  </div>
+  <p class="muted small center" id="loadMsg">Memuat tokoh 3D…</p>
+  <details class="card" open><summary>Cara main singkat</summary><ul>
+    <li><b>Beras</b> bertambah sendiri tiap 3 detik. <b>Sawah</b> menambah 25 beras tiap 12 detik.</li>
+    <li>Ketuk kartu penjaga (<b>Sawah, Pemanah, Samurai, Pagar</b>), lalu ketuk petak di papan Anda.</li>
+    <li>Ketuk kartu <b>Ninja</b> (datang bertiga) atau <b>Oni</b>, lalu ketuk jalur di <b>papan lawan</b> (kotak atas).</li>
+    <li>20 detik pertama belum bisa menyerang. Laga 6 menit.</li>
+    <li><b>Saling kalah:</b> Pemanah kuat melawan Ninja. Ninja membakar Sawah dan melompati Pagar pertama. Oni cepat merusak Pagar dan pagoda, tahan dengan Pagar + Samurai.</li>
+    <li><b>Hujan Panah</b> sekali per laga: ketuk tombolnya, lalu ketuk jalur yang ramai musuh di papan Anda.</li>
+    <li>Pagoda roboh 1 lantai tiap kehilangan sepertiga nyawa, dan ikut menembak musuh yang sampai di kakinya.</li>
+    <li><b>Menang:</b> robohkan ketiga pagoda lawan. Waktu habis → pagoda tersisa terbanyak menang. Seri → babak penentuan 90 detik (beras 2×, pasukan lebih kuat): pagoda pertama yang roboh kalah.</li>
+  </ul></details>
+</div></div>
+
+<div class="ov" id="pause"><div class="wrap">
+  <h1>Jeda</h1>
+  <div class="modes">
+    <button class="btn gold" id="resumeBtn">▶ Lanjut</button>
+    <button class="btn" id="qualBtn">Mutu gambar: Tinggi</button>
+    <button class="btn" id="quitBtn">Keluar ke menu</button>
+  </div>
+  <p class="muted small" id="pauseInfo"></p>
+</div></div>
+
+<div class="ov" id="end"><div class="wrap">
+  <h1 id="endTitle">Menang!</h1>
+  <p id="endReason" class="muted"></p>
+  <div class="card"><div class="stats" id="endStats"></div></div>
+  <div class="modes">
+    <button class="btn gold" id="againBtn">Main lagi</button>
+    <button class="btn" id="menuBtn">Menu</button>
+  </div>
+</div></div>
+<div id="err">Perangkat ini tidak bisa menampilkan 3D (WebGL). Coba buka di Chrome terbaru.</div>
+<script type="module" src="app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});</script>
+</body>
+</html>
