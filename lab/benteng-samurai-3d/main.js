@@ -13,6 +13,7 @@ catch (e) { document.getElementById('err').style.display = 'block'; throw e; }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#1d2a1c');
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
+const Q = new URLSearchParams(location.search); const SHADOWS = Q.get('bayangan') !== '0', OUTLINES = Q.get('garis') !== '0'; // untuk membandingkan tampilan
 const rnd = (() => { let x = 20261219; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); })();
 
 // ---------- papan ----------
@@ -30,7 +31,7 @@ function colored(geo, color, m) {
 }
 const grad = new THREE.DataTexture(new Uint8Array([70, 160, 255]), 3, 1, THREE.RedFormat); grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
 const TOON = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: grad });
-const OUT = new THREE.MeshBasicMaterial({ color: '#1b0f14' });
+const OUT = new THREE.MeshBasicMaterial({ color: '#1b0f14' }); OUT.visible = OUTLINES;
 const VC = new THREE.MeshLambertMaterial({ vertexColors: true });
 {
   const parts = []; const W = LANES * LW;
@@ -218,7 +219,7 @@ function placeCamera() {
   camera.setViewOffset(w, h, 0, (bot - top) / 2, w, h); camera.updateProjectionMatrix();
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); placeCamera(); }
-function setQuality(q) { const dpr = devicePixelRatio || 1; renderer.setPixelRatio(q === 'tinggi' ? Math.min(dpr, 2) : 1); renderer.shadowMap.enabled = q === 'tinggi'; sun.castShadow = q === 'tinggi'; scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((mm) => { mm.needsUpdate = true; }); }); resize(); resetStats(); }
+function setQuality(q) { const dpr = devicePixelRatio || 1; renderer.setPixelRatio(q === 'tinggi' ? Math.min(dpr, 2) : 1); renderer.shadowMap.enabled = q === 'tinggi' && SHADOWS; sun.castShadow = q === 'tinggi' && SHADOWS; scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((mm) => { mm.needsUpdate = true; }); }); resize(); resetStats(); }
 addEventListener('resize', resize);
 const startQ = (devicePixelRatio || 1) > 2.5 && Math.min(screen.width, screen.height) < 500 ? 'hemat' : 'tinggi';
 document.querySelector(`[data-q="${startQ}"]`).classList.add('on');
