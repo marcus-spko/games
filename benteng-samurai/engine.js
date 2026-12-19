@@ -224,11 +224,15 @@ export const timeLeft = (G) => G.phase === 'sd' ? GAME_SEC + SD_SEC - G.t : Math
 // ---------------- bot ----------------
 // every = jeda berpikir (detik); keep = beras cadangan; aim = peluang memilih jalur terbaik (sisanya acak);
 // firstAtk = detik serangan pertama; oniAt = detik paling awal mengirim Oni; sawah = target jumlah sawah.
+// Level game: Latihan (pengenalan), Mudah (dulu "Sedang" di v0.1), Sulit. Angka Sulit dipilih lewat pencarian otomatis
+// (±1.000 laga bot vs bot): bereaksi 2,5× lebih cepat, menyimpan cadangan beras lebih besar, Oni ditahan sampai detik 90
+// lalu dikirim beruntun. Tidak curang: beras dan aturan sama dengan pemain.
 export const BOT = {
   latihan: { every: 3.0, keep: 120, aim: 0.4, firstAtk: 50, oniAt: 150, sawah: 3, rainAt: 180, sendRatio: 0.25, burst: 0 },
-  mudah: { every: 2.2, keep: 60, aim: 0.65, firstAtk: 30, oniAt: 75, sawah: 4, rainAt: 90, sendRatio: 0.45, burst: 0 },
-  sedang: { every: 1.5, keep: 40, aim: 0.85, firstAtk: 25, oniAt: 60, sawah: 5, rainAt: 40, sendRatio: 0.5, burst: 450 },
+  mudah: { every: 1.5, keep: 40, aim: 0.85, firstAtk: 25, oniAt: 60, sawah: 5, rainAt: 40, sendRatio: 0.5, burst: 450 },
+  sulit: { every: 0.6, keep: 90, aim: 0.7, firstAtk: 25, oniAt: 90, sawah: 5, rainAt: 80, sendRatio: 0.7, burst: 450 },
 };
+export const LEVELS = ['latihan', 'mudah', 'sulit'];
 const DEFV = { pemanah: 1.5, samurai: 2, pagar: 1.4, sawah: 0 };
 function laneDefense(B, lane) { let v = 0; for (const d of B.def) if (d.lane === lane) v += DEFV[d.type] * (d.hp / d.max); return v; }
 function laneThreat(B, lane) { let v = 0; for (const a of B.atk) if (a.lane === lane && a.st !== 'gone') v += (a.type === 'oni' ? 2.6 : 1) * (a.hp / a.max) * (a.y < 7 ? 1.4 : 1); return v; }
@@ -282,3 +286,5 @@ function botThink(G, p) {
     if (count('sawah') < 5) { const lanes = [0, 1, 2, 3, 4].filter((q) => cellFree(me, q, 0)); if (lanes.length) tryPlace('sawah', lanes[0], [0]); }
   }
 }
+
+

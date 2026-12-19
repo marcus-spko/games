@@ -95,14 +95,13 @@ test('pagoda menembak penyerang di kakinya', () => {
 
 test('bot vs bot: semua laga selesai ≤ 7,5 menit, hasil tidak berat sebelah, hasil sama untuk seed sama', () => {
   let w = [0, 0], draws = 0;
-  for (let s = 1; s <= 24; s++) { const G = play('sedang', 'sedang', s * 31); assert.ok(G.t <= E.GAME_SEC + E.SD_SEC + 0.5); if (G.winner < 0) draws++; else w[G.winner]++; }
+  for (let s = 1; s <= 24; s++) { const G = play('mudah', 'mudah', s * 31); assert.ok(G.t <= E.GAME_SEC + E.SD_SEC + 0.5); if (G.winner < 0) draws++; else w[G.winner]++; }
   assert.ok(w[0] >= 6 && w[1] >= 6, `sebaran menang ${w}`); assert.ok(draws <= 3, `seri ${draws}`);
-  const a = play('mudah', 'sedang', 99), b = play('mudah', 'sedang', 99); assert.equal(a.t, b.t); assert.equal(a.winner, b.winner);
+  const a = play('mudah', 'sulit', 99), b = play('mudah', 'sulit', 99); assert.equal(a.t, b.t); assert.equal(a.winner, b.winner);
 });
 
-test('urutan kesulitan: Sedang > Mudah > Latihan', () => {
-  const rate = (x, y, n) => { let k = 0; for (let s = 1; s <= n; s++) if (play(x, y, s * 17).winner === 1) k++; return k / n; };
-  assert.ok(rate('mudah', 'sedang', 30) >= 0.55, 'Sedang menang ≥55% atas Mudah');
-  assert.ok(rate('latihan', 'mudah', 30) >= 0.5, 'Mudah menang ≥50% atas Latihan');
-  assert.ok(rate('latihan', 'sedang', 20) >= 0.9, 'Sedang hampir selalu menang atas Latihan');
+test('urutan kesulitan: Sulit > Mudah > Latihan (sisi papan bergantian)', () => {
+  const rate = (x, y, n) => { let k = 0; for (let s = 1; s <= n; s++) { const flip = s % 2 === 0; const G = play(flip ? x : y, flip ? y : x, s * 17); if (G.winner === (flip ? 1 : 0)) k++; } return k / n; };
+  assert.ok(rate('mudah', 'sulit', 60) >= 0.68, 'Sulit menang ≥68% atas Mudah');
+  assert.ok(rate('latihan', 'mudah', 30) >= 0.9, 'Mudah hampir selalu menang atas Latihan');
 });
