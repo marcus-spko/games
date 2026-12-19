@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Benteng Samurai · tokoh dari Blender</title>
+<title>Benteng Samurai · uji semua tokoh</title>
 <meta name="theme-color" content="#14151c">
 <style>
   html, body { margin: 0; height: 100%; background: #14151c; color: #f3eee4; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
@@ -20,6 +20,9 @@
   .panel button.on { background: #e8a02a; color: #1a1206; border-color: #e8a02a; }
   .lbl { font-size: 11px; opacity: .8; flex: none; }
   .legend { font-size: 11px; text-align: center; text-shadow: 0 1px 3px #000; opacity: .9; }
+  .hp { position: fixed; transform: translate(-50%, -100%); pointer-events: none; text-align: center; font: 700 11px ui-monospace, monospace; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+  .hp i { display: block; width: 74px; height: 8px; margin: 2px auto 0; background: #000a; border-radius: 4px; overflow: hidden; border: 1px solid #0008; }
+  .hp i b { display: block; height: 100%; background: #3fd68a; transition: width .25s, background .25s; }
   #err { position: fixed; inset: 30% 16px auto; background: #3e2b2b; border: 1px solid #7a4646; padding: 14px; border-radius: 12px; display: none; }
 </style>
 <script type="importmap">{ "imports": { "three": "../diorama-3d/vendor/three.module.min.js" } }</script>
@@ -29,12 +32,15 @@
 <div class="bar"><a href="../../">← MW Games</a><b>Benteng Samurai · uji tokoh</b><span style="width:60px"></span></div>
 <div id="stat"><span id="fps">– fps</span><span id="avg">rata-rata –</span><span id="cnt">–</span></div>
 <div class="panel">
-  <div class="legend">Samurai dibuat di Blender (laptop dr. Marcus), diekspor ke file .glb · garis tepi ikut dari Blender · <span id="tri"></span></div>
-  <div class="row"><span class="lbl">Samurai</span><button data-n="5">5</button><button data-n="30" class="on">30</button>
-    <span class="lbl" style="margin-left:6px">Kamera</span><button data-cam="tegak" class="on">Tegak</button><button data-cam="miring">Miring</button><button data-cam="dekat">Dekat</button></div>
+  <div class="legend">Semua tokoh dibuat di Blender laptop Anda · <b>ketuk pagoda</b> untuk uji runtuh per lantai · <span id="tri"></span></div>
+  <div class="row"><span class="lbl">Kamera</span><button data-cam="tegak" class="on">Tegak</button><button data-cam="miring">Miring</button><button data-cam="galeri">Galeri</button>
+    <button data-a="heal" style="margin-left:6px">↺ Pulihkan menara</button></div>
   <div class="row"><span class="lbl">Mutu</span><button data-q="tinggi">Tinggi</button><button data-q="hemat">Hemat</button>
     <button data-a="pause" style="margin-left:6px">⏸ Jeda</button><button data-a="reset">↺ Ukur ulang</button></div>
 </div>
+<div class="hp" id="hp0"><span>300/300</span><i><b style="width:100%"></b></i></div>
+<div class="hp" id="hp1"><span>200/200</span><i><b style="width:100%"></b></i></div>
+<div class="hp" id="hp2"><span>300/300</span><i><b style="width:100%"></b></i></div>
 <div id="err">Browser ini belum mendukung 3D (WebGL). Coba Chrome atau Safari versi terbaru.</div>
 <script type="module" src="./main.js"></script>
 </body>
