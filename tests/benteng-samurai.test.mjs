@@ -116,3 +116,78 @@ test('bonus beras Sulit setelah pagodanya roboh; pemain manusia tidak dapat', ()
   E.dmgPagoda(G, 1, 2, 999); assert.equal(G.ev.filter((e) => e.k === 'bonus').length, 1, 'bonus hanya sekali');
   const r0 = G.P[0].rice; E.dmgPagoda(G, 0, 0, 999); assert.equal(G.P[0].rice, r0); assert.equal(G.P[0].bonusMult, undefined);
 });
+
+// ---------- PvP: langkah tetap, salin keadaan, sinkronisasi dua HP (20 Des 2026) ----------
+import * as Sy from '../benteng-samurai/sync.js';
+function lcg(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+// pemain tiruan: memilih perintah sah dari keadaan yang ia lihat
+function randomCmd(G, p, R) {
+  const me = G.P[p]; const cards = E.CARDS.filter((c) => me.cd[c] <= 0 && me.rice >= E.UNITS[c].cost);
+  if (me.rain && G.t > E.RAIN.openAt && R() < 0.02) return { t: 'rain', lane: Math.floor(R() * 5) };
+  if (!cards.length || R() < 0.5) return null;
+  const card = cards[Math.floor(R() * cards.length)];
+  if (E.UNITS[card].kind === 'atk') return G.t >= E.OPEN_SEC ? { t: 'send', card, lane: Math.floor(R() * 5) } : null;
+  return { t: 'place', card, lane: Math.floor(R() * 5), row: Math.floor(R() * E.ROWS) };
+}
+test('salin keadaan & sidik jari: hasil salinan berjalan identik dengan aslinya', () => {
+  const A = E.newGame({ seed: 77, bots: ['mudah', 'sulit'] }); for (let i = 0; i < 1200; i++) E.fixedStep(A);
+  const pvp = E.newGame({ seed: 5, bots: [null, null] }); const R = lcg(3);
+  for (let i = 0; i < 900; i++) { for (const p of [0, 1]) { const c = randomCmd(pvp, p, R); if (c) E.act(pvp, p, c); } E.fixedStep(pvp); }
+  const B = E.restore(E.snapshot(pvp)); assert.equal(E.stateHash(B), E.stateHash(pvp));
+  const R1 = lcg(9), R2 = lcg(9);
+  for (let i = 0; i < 1500; i++) { for (const p of [0, 1]) { const c1 = randomCmd(pvp, p, R1), c2 = randomCmd(B, p, R2); if (c1) E.act(pvp, p, c1); if (c2) E.act(B, p, c2); } E.fixedStep(pvp); E.fixedStep(B); }
+  assert.equal(E.stateHash(B), E.stateHash(pvp)); assert.equal(B.rand(), pvp.rand(), 'acak berbenih ikut tersalin');
+  assert.ok(A.n === 1200 && A.t > 39.9);
+});
+
+// jaringan tiruan: jeda acak, sebagian pesan perintah tamu hilang lalu dikirim ulang
+function runPvp({ seed, lat = [40, 250], drop = 0.05, corruptAt = -1, maxMs = 420000 }) {
+  const R = lcg(seed); const G0 = E.newGame({ seed, bots: [null, null] });
+  const H = new Sy.Host(E.restore(E.snapshot(G0))); const Gs = new Sy.Guest(E.restore(E.snapshot(G0)));
+  const q = []; const send = (at, fn) => q.push({ at, fn }); const L = () => lat[0] + R() * (lat[1] - lat[0]);
+  let ack = { n: 0, seq: 0 }, lastFront = -1e9, lastAck = -1e9, pending = new Map(), kk = 0, stalls = 0, resyncs = 0, needSync = false;
+  const RH = lcg(seed + 1), RG = lcg(seed + 2); const execG = []; Gs.onExec = (c, r) => { if (c.p === 1) execG.push(r.ok); };
+  for (let t = 0; t < maxMs; t += 16) {
+    for (let i = q.length - 1; i >= 0; i--) if (q[i].at <= t) { const m = q.splice(i, 1)[0]; m.fn(); }
+    // host: berjalan sesuai waktu nyata, berhenti bila tamu tertinggal
+    const target = Math.floor(t / (1000 / 30)); let newCmd = false;
+    if (H.G.phase !== 'end' && R() < 0.06) { const c = randomCmd(H.G, 0, RH); if (c) { H.local(0, c); newCmd = true; } }
+    while (H.G.n < target && H.G.n - ack.n <= Sy.MAXLAG && H.G.phase !== 'end') H.step();
+    if (H.G.n < target && H.G.n - ack.n > Sy.MAXLAG) stalls++;
+    if (newCmd || t - lastFront >= 100) { lastFront = t; const f = JSON.parse(JSON.stringify(H.front(ack.seq))); send(t + L(), () => Gs.onFront(f)); }
+    // tamu
+    if (Gs.G.phase !== 'end' && R() < 0.06) { const c = randomCmd(Gs.G, 1, RG); if (c) { const k = 'k' + (++kk); pending.set(k, { c, at: t }); if (R() > drop) send(t + L(), () => H.remote(1, k, c)); } }
+    for (const [k, v] of pending) { if (H.keys.has(k) && Gs.cmds.size && [...Gs.cmds.values()].some((x) => x.k === k)) pending.delete(k); else if (t - v.at > 1500) { v.at = t; send(t + L(), () => H.remote(1, k, v.c)); } }
+    for (let s = 0; s < 8 && Gs.canStep(); s++) Gs.step();
+    if (t === corruptAt) Gs.G.P[1].rice += 7; // sengaja dibuat menyimpang
+    if (Gs.bad && !needSync) { needSync = true; resyncs++; send(t + L(), () => { const snap = E.snapshot(H.G); send(t + 2 * L(), () => { Gs.reset(E.restore(snap)); needSync = false; }); }); }
+    if (t - lastAck >= 250) { lastAck = t; const a = Gs.ack(); send(t + L(), () => { ack = a; }); }
+    if (H.G.phase === 'end' && Gs.G.phase === 'end' && Gs.G.n >= H.G.n) break;
+  }
+  return { H, Gs, stalls, resyncs, execG };
+}
+test('PvP tiruan: jeda 40–250 ms + 5% pesan hilang → kedua HP berakhir identik', () => {
+  for (const seed of [11, 12, 13]) {
+    const { H, Gs, resyncs } = runPvp({ seed });
+    assert.equal(H.G.phase, 'end', 'laga selesai'); assert.equal(Gs.G.n, H.G.n);
+    assert.equal(E.stateHash(Gs.G), E.stateHash(H.G), 'keadaan akhir sama'); assert.equal(resyncs, 0, 'tanpa salin ulang');
+    assert.equal(Gs.G.winner, H.G.winner); assert.ok(H.log.some((c) => c.p === 1) && H.log.some((c) => c.p === 0));
+  }
+});
+test('PvP tiruan: keadaan tamu sengaja dirusak → ketahuan lewat sidik jari lalu pulih dari salinan host', () => {
+  const { H, Gs, resyncs } = runPvp({ seed: 21, corruptAt: 16 * 1500 });
+  assert.ok(resyncs >= 1); assert.equal(E.stateHash(Gs.G), E.stateHash(H.G));
+});
+test('PvP tiruan: sinyal sangat buruk (300–1200 ms) → host menunggu, tetap identik', () => {
+  const { H, Gs, stalls } = runPvp({ seed: 31, lat: [300, 1200], drop: 0.15 });
+  assert.ok(stalls > 0, 'host sempat menunggu tamu'); assert.equal(E.stateHash(Gs.G), E.stateHash(H.G));
+});
+test('host dimuat ulang: simpanan + log diputar ulang menghasilkan keadaan yang sama', () => {
+  const G0 = E.newGame({ seed: 41, bots: [null, null] }); const H = new Sy.Host(E.restore(E.snapshot(G0))); const R = lcg(4);
+  let save = null;
+  for (let i = 0; i < 2400; i++) { for (const p of [0, 1]) { const c = randomCmd(H.G, p, R); if (c && R() < 0.2) (p ? H.remote(1, 'g' + i, c) : H.local(0, c)); } H.step(); if (H.G.n % Sy.SAVE_EVERY === 0) save = { n: H.G.n, seq: H.seq, s: E.snapshot(H.G) }; }
+  const fromSave = Sy.Host.resume(E.restore(save.s), H.log.filter((c) => c.s > 0), H.G.n);
+  const fromStart = Sy.Host.resume(E.restore(E.snapshot(G0)), H.log, H.G.n);
+  assert.equal(E.stateHash(fromSave.G), E.stateHash(H.G)); assert.equal(E.stateHash(fromStart.G), E.stateHash(H.G));
+  assert.equal(fromSave.seq, H.seq); assert.ok(fromSave.keys.has('g5') || [...H.keys].length === fromSave.keys.size);
+});

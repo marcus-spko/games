@@ -10,7 +10,7 @@ Alamat: https://marcus-spko.github.io/games/
 | Kartu Kilat (1–8 pemain, bot, main solo offline, Mode Tim) | Prototipe v0.1.0 |
 | Tembak Kapal (1–4 pemain, bot, main solo offline, Mode Seru = jurus per kapal, Mode Tim 2v2) | Prototipe v0.2.0 (20 Des 2026) |
 | Catur Berempat (1–4 pemain: Bebas, Tim 2v2, klasik 8×8 untuk 2 pemain; jam catur; bot; solo offline; ID/EN) | Prototipe v0.1.0 |
-| Benteng Samurai / Samurai Fortress (1 pemain melawan bot Mudah/Sulit, 3D layar terbelah, ID/EN, tanpa internet) | Prototipe v0.2.0, di beranda sejak 20 Des 2026 |
+| Benteng Samurai / Samurai Fortress (lawan bot Mudah/Sulit tanpa internet, atau 1 lawan 1 online; 3D layar terbelah, ID/EN) | Prototipe v0.3.0 (PvP 20 Des 2026), di beranda sejak 20 Des 2026 |
 
 ## Isi folder
 
@@ -26,7 +26,7 @@ Alamat: https://marcus-spko.github.io/games/
 | `lab/td-3d/` | Uji beban 3D tower defence tema Imun Wars (InstancedMesh, 40–160 musuh, 30 menara, fps rata-rata & terendah), memakai Three.js dari `lab/diorama-3d/vendor/` (termasuk GLTFLoader r171) |
 | `lab/td-3d-v2/` | Imun Wars gaya kartun: karakter besar berwajah, garis tepi hitam (inverted hull), bayangan toon 3 tingkat, karakter condong ke kamera, papan petak catur; uji kejelasan + fps |
 | `lab/benteng-samurai-3d/` | Uji semua tokoh Benteng Samurai dari Blender: samurai, pemanah, ninja, oni, pagar bambu, sawah, pagoda 3 lantai (`models/*.glb` + `benteng-samurai.blend`); penjaga & penyerang InstancedMesh + toon + garis tepi; ketuk pagoda untuk uji runtuh per lantai; kamera Tegak/Miring/Galeri |
-| `benteng-samurai/` | Benteng Samurai: `engine.js` (dua papan, beras, 6 kartu, kirim pasukan, Hujan Panah, pagoda menembak, menang-kalah + babak penentuan, bot Mudah/Sulit; Sulit mengingat jalur yang sering diserbu dan dapat bonus beras saat pagodanya roboh), `app.js` (dua papan 3D layar terbelah: papan lawan di atas membesar saat memilih jalur kiriman; mutu gambar Hemat/Tinggi/Maks; teks ID/EN lewat `js/i18n.js`), `models/*.glb` (salinan dari lab) |
+| `benteng-samurai/` | Benteng Samurai: `engine.js` (dua papan, beras, 6 kartu, kirim pasukan, Hujan Panah, pagoda menembak, menang-kalah + babak penentuan, bot Mudah/Sulit; Sulit mengingat jalur yang sering diserbu dan dapat bonus beras saat pagodanya roboh), `app.js` (dua papan 3D layar terbelah: papan lawan di atas membesar saat memilih jalur kiriman; mutu gambar Hemat/Tinggi/Maks; teks ID/EN lewat `js/i18n.js`), `models/*.glb` (salinan dari lab), `sync.js` (PvP: langkah tetap, perintah berjadwal ±0,5 dtk, sidik jari & salin keadaan), `pvp.js` (room, lobby, sambungan Firebase, putus sambung 60 dtk, peringkat grup `groups/{kode}/bs`) |
 | `tools/blender/` | Skrip pembuat model di Blender: `mwg_build.py` (pustaka), `run.py` (pemuat), `units/*.py` (satu berkas per tokoh). Dijalankan lewat Blender MCP di laptop dr. Marcus |
 | `catur-berempat/` | Catur Berempat: `engine.js` (aturan papan silang + klasik, jam, bot), `app.js` (online + solo, dua bahasa) |
 | `js/i18n.js` | Pilihan bahasa ID/EN per HP (`mwg_lang`) |

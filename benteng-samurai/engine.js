@@ -3,7 +3,7 @@
 // y = 0.5..5.5 = baris penjaga 0..5 (0 = paling dekat pagoda); penyerang muncul di y = SPAWN_Y lalu berjalan ke y kecil.
 // Semua angka di UNITS/RICE/RAIN adalah usulan v0.1 yang dikalibrasi dengan laga bot vs bot (tests/benteng-samurai.test.mjs).
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 export const LANES = 5, ROWS = 6, SPAWN_Y = 8.8, SIEGE_Y = -0.65;
 export const GAME_SEC = 360, SD_SEC = 90, OPEN_SEC = 20;
 export const PAGODA_OF_LANE = [0, 0, 1, 2, 2], PAGODA_X = [0.5, 2, 3.5], PAGODA_HP = [300, 200, 300];
@@ -29,7 +29,9 @@ export const JUMP = { sec: 0.55, dist: 1.6 };
 export const PAG_SHOT = { dmg: 4, rate: 1.2, wind: 0.3 };
 const START_CD = { sawah: 0, pemanah: 0, samurai: 3, pagar: 5, ninja: OPEN_SEC, oni: OPEN_SEC };
 
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// acak berbenih; keadaannya disimpan di G.rs supaya permainan bisa disalin persis (PvP: sidik jari & salin keadaan)
+function nextRand(G) { G.rs = (G.rs + 0x6D2B79F5) >>> 0; let t = G.rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function attachRand(G) { Object.defineProperty(G, 'rand', { value: () => nextRand(G), enumerable: false, configurable: true, writable: true }); return G; }
 function board() {
   return { rice: RICE.start, passiveT: 0, cd: { ...START_CD }, rain: 1, rainPending: [], def: [], atk: [], arrows: [],
     pag: PAGODA_HP.map((h) => ({ hp: h, max: h, cd: 0, shot: [] })), stats: { placed: 0, sent: 0, earned: 0, kills: 0, lost: 0 } };
@@ -37,8 +39,8 @@ function board() {
 
 // bots: [null | 'mudah' | 'sulit', ...] untuk pemain 0 dan 1
 export function newGame({ seed = Date.now() % 1e9, bots = [null, 'mudah'] } = {}) {
-  const G = { v: VERSION, t: 0, phase: 'play', winner: null, reason: '', seed, bots, P: [board(), board()], ev: [], id: 1, think: [0.5, 0.5] };
-  G.rand = rng(seed); return G;
+  const G = { v: VERSION, t: 0, n: 0, phase: 'play', winner: null, reason: '', seed, bots, P: [board(), board()], ev: [], id: 1, think: [0.5, 0.5], rs: seed >>> 0 };
+  return attachRand(G);
 }
 export const towers = (b) => b.pag.filter((p) => p.hp > 0).length;
 export const hpSum = (b) => b.pag.reduce((s, p) => s + Math.max(0, p.hp), 0);
@@ -221,6 +223,17 @@ function step(G, dt) {
   }
 }
 export function tick(G, dt) { while (dt > 1e-9 && G.phase !== 'end') { const s = Math.min(dt, 1 / 30); step(G, s); dt -= s; } }
+
+// ---------------- PvP: langkah tetap + salin keadaan ----------------
+// Kedua HP menjalankan langkah yang sama persis (1/30 detik), jadi hasilnya identik selama perintahnya sama.
+// Mesin hanya memakai + − × ÷, pembulatan, dan acak berbenih (Math.exp hanya di memori bot, tidak dipakai di PvP).
+export const DT = 1 / 30;
+export function fixedStep(G) { if (G.phase === 'end') return; step(G, DT); G.n++; } // setelah selesai, langkah berhenti di kedua HP
+// keadaan → teks (tanpa daftar peristiwa tampilan & memori bot), dan sebaliknya
+export function snapshot(G) { return JSON.stringify(G, (k, v) => (k === 'ev' || k === 'mem' ? undefined : v)); }
+export function restore(s) { const G = JSON.parse(s); G.ev = []; return attachRand(G); }
+// sidik jari keadaan (FNV-1a 32 bit) untuk mencocokkan dua HP
+export function stateHash(G) { const s = snapshot(G); let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16); }
 export const timeLeft = (G) => G.phase === 'sd' ? GAME_SEC + SD_SEC - G.t : Math.max(0, GAME_SEC - G.t);
 
 // ---------------- bot ----------------

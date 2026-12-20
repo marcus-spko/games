@@ -1,4 +1,5 @@
-// Benteng Samurai v0.2 — tampilan main (1 pemain melawan bot, tanpa internet).
+// Benteng Samurai v0.3 — tampilan main: 1 pemain melawan bot (tanpa internet) atau 1 lawan 1 online (pvp.js + sync.js).
+// ME = sisi papan milik HP ini di mesin (0 atau 1). Slot tampilan: VIEWS[0] = papan sendiri (bawah), VIEWS[1] = lawan (atas).
 // Aturan & bot ada di engine.js. Berkas ini menggambar DUA papan 3D (layar terbelah, pilihan C dr. Marcus):
 // atas = papan lawan (dilihat dari sisi gerbang, pasukan kita berjalan menjauh menuju pagoda lawan),
 // bawah = papan sendiri. Saat kartu Ninja/Oni dipilih, papan lawan membesar dan jalurnya bisa diketuk langsung.
@@ -8,8 +9,10 @@ import { mergeGeometries } from '../lab/diorama-3d/vendor/BufferGeometryUtils.js
 import { GLTFLoader } from '../lab/diorama-3d/vendor/GLTFLoader.js';
 import * as E from './engine.js';
 import { getLang, setLang, L } from '../js/i18n.js';
+import { initPvp } from './pvp.js';
 
 const Q = new URLSearchParams(location.search);
+const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (id) => document.getElementById(id);
 const canvas = $('c');
 let renderer;
@@ -277,11 +280,12 @@ class BoardView {
   slash(x, y, z, side, color = '#ffffff') { const m = this.slashes.find((s) => !s.visible); if (!m) return; m.material.color.set(color); m.visible = true; m.userData = { t: 0, side, x, y, z }; }
   ring(x, z) { const m = this.rings.find((s) => !s.visible); if (!m) return; m.visible = true; m.position.set(x, 0.08, z); m.userData = { t: 0 }; }
   pagTop(i, out) { return out.set(0, 2.6, 0).applyMatrix4(this.PF[i].root); }
-  findAtk(id) { return G.P[this.idx].atk.find((a) => a.id === id); }
+  get side() { return this.idx === 0 ? ME : 1 - ME; } // sisi mesin yang digambar slot ini
+  findAtk(id) { return G.P[this.side].atk.find((a) => a.id === id); }
   // titik lokal papan → posisi layar (px) di dalam kotak pandang papan ini
   toScreen(p) { v4.copy(p).applyMatrix4(this.group.matrixWorld).project(this.cam); return [this.rect.x + (v4.x + 1) / 2 * this.rect.w, this.rect.y + (1 - v4.y) / 2 * this.rect.h, v4.z < 1 && Math.abs(v4.x) < 1.15 && Math.abs(v4.y) < 1.15]; }
   draw(dt) {
-    const B = G.P[this.idx]; const t = G.t; this.cam.updateMatrixWorld(); this.qCam = qb.copy(this.invQ).multiply(this.cam.quaternion).clone();
+    const B = G.P[this.side]; const t = G.t; this.cam.updateMatrixWorld(); this.qCam = qb.copy(this.invQ).multiply(this.cam.quaternion).clone();
     for (const ty in this.rigs) for (const p in this.rigs[ty]) this.rigs[ty][p].n = 0;
     this.sawah.n = 0; this.stalk.n = 0; this.frame.n = 0; for (const k in this.pag) this.pag[k].n = 0; this.nb = 0;
     const alive = new Set();
@@ -369,7 +373,7 @@ class BoardView {
     });
   }
   onEvent(e) {
-    const B = G.P[this.idx];
+    const B = G.P[this.side];
     if (e.k === 'slash') { const d = B.def.find((q) => q.id === e.id); if (d) this.slash(laneX(d.lane), 0.9, Z(d.y) - 0.7, rnd() < 0.5 ? 1 : -1, '#fff4d6'); }
     else if (e.k === 'stab') { const a = this.findAtk(e.id); if (a) { const z = Z(a.y); this.slash(laneX(a.x), 0.85, z + 0.55, rnd() < 0.5 ? 1 : -1); this.burst(laneX(a.x), 0.8, z + 0.75, 4, e.target === 'sawah' ? '#ff9a3c' : '#ffe9a8', 1.6); } }
     else if (e.k === 'smash') { const a = this.findAtk(e.id); if (a) { const x = laneX(a.x), z = Z(a.y) + 0.9; this.ring(x, z); this.burst(x, 0.12, z, 16, '#c9b48e', 2.6); this.shake = 0.25; } }
@@ -440,7 +444,7 @@ function updateLaneLabels() {
   const box = $('lnums'); if (!box.children.length) for (let l = 0; l < LANES; l++) { const d = document.createElement('div'); d.className = 'lnum'; box.appendChild(d); }
   if (!on) { for (const d of box.children) d.style.display = 'none'; return; }
   $('sendBanner').textContent = L(`Ketuk jalur lawan untuk mengirim ${CARDN(sel.card)}`, `Tap an enemy lane to send ${CARDN(sel.card)}`);
-  const B = G.P[1]; const score = (l) => B.def.filter((d) => d.lane === l).reduce((s2, d) => s2 + ({ pemanah: 1.5, samurai: 2, pagar: d.hp / 30, sawah: 0 })[d.type], 0);
+  const B = G.P[1 - ME]; const score = (l) => B.def.filter((d) => d.lane === l).reduce((s2, d) => s2 + ({ pemanah: 1.5, samurai: 2, pagar: d.hp / 30, sawah: 0 })[d.type], 0);
   const sc = [0, 1, 2, 3, 4].map(score); const min = Math.min(...sc), max = Math.max(...sc); const nMin = sc.filter((x) => x === min).length;
   for (let l = 0; l < LANES; l++) {
     const el = box.children[l]; const [x, y, ok] = VIEWS[1].toScreen(v3.set(laneX(l), 0.2, Z(6.6)));
@@ -454,17 +458,17 @@ let endAt = 0; const lastNews = [0, 0, 0]; const lastDown = [-1, -1];
 function news(i, msg) { if (G.t - lastNews[i] < 8) return; lastNews[i] = G.t; toast(msg, 1.8); }
 function handleEvents() {
   for (const e of G.ev) {
-    if (e.b === 0 || e.b === 1) VIEWS[e.b].onEvent(e);
+    if (e.b === 0 || e.b === 1) VIEWS[e.b === ME ? 0 : 1].onEvent(e);
     if (e.k === 'pagDown') lastDown[e.b] = e.i;
-    if (e.b === 1) {
+    if (e.b === 1 - ME) {
       if (e.k === 'pagDown') { lastNews[e.i] = G.t; toast(L(`💥 Pagoda ${dispPag(1, e.i)} lawan roboh!`, `💥 The opponent's ${dispPag(1, e.i)} pagoda fell!`)); }
       else if (e.k === 'floor') { lastNews[e.i] = 0; news(e.i, L(`Pagoda ${dispPag(1, e.i)} lawan runtuh 1 lantai!`, `The opponent's ${dispPag(1, e.i)} pagoda lost a floor!`)); }
       else if (e.k === 'hitPag') news(e.i, L(`⚔️ Pasukan Anda menyerang pagoda ${dispPag(1, e.i)} lawan`, `⚔️ Your troops are hitting the opponent's ${dispPag(1, e.i)} pagoda`));
       else if (e.k === 'bonus') toast(L(`Lawan mendapat bonus beras +${e.amt} karena pagodanya roboh`, `The opponent gets +${e.amt} bonus rice for losing a pagoda`), 2.5);
-    } else if (e.b === 0 && e.k === 'pagDown') toast(L(`Pagoda ${PN(e.i)} Anda roboh!`, `Your ${PN(e.i)} pagoda fell!`));
+    } else if (e.b === ME && e.k === 'pagDown') toast(L(`Pagoda ${PN(e.i)} Anda roboh!`, `Your ${PN(e.i)} pagoda fell!`));
     else if (e.k === 'sd') toast(L('⚔️ Babak penentuan 90 detik! Beras 2×, pasukan lebih kuat. Pagoda pertama yang roboh kalah.', '⚔️ 90-second showdown! Rice 2×, stronger troops. First pagoda to fall loses.'), 3.5);
   }
-  if (G.phase === 'end' && !endAt) endAt = performance.now() + 1600;
+  if (G.phase === 'end' && !endAt && !pvpOn) endAt = performance.now() + 1600; // PvP: layar akhir dari pvp.js (hasil resmi host)
   G.ev.length = 0;
 }
 
@@ -490,7 +494,9 @@ for (const c of E.CARDS) {
   b.addEventListener('click', () => {
     if (!G || G.phase === 'end') return;
     if (sel && sel.card === c) { setSel(null); return; }
-    const me = G.P[0];
+    const me = G.P[ME]; const rv = pvpOn ? NET.reserved() : null;
+    if (rv && rv.cards.has(c)) return toast(L(`${UN(c)} sedang dikirim, tunggu sebentar`, `${UN(c)} is on its way, wait a moment`), 1.2);
+    if (rv && me.rice - rv.rice < U2.cost) return toast(L(`Beras kurang: butuh ${U2.cost}, sisa ${Math.floor(me.rice - rv.rice)} (sebagian sedang dipakai)`, `Not enough rice: need ${U2.cost}, ${Math.floor(me.rice - rv.rice)} left (some is being spent)`));
     if (U2.kind === 'atk' && G.t < E.OPEN_SEC) return toast(L(`Serangan dibuka di detik ${E.OPEN_SEC}`, `Attacks unlock at second ${E.OPEN_SEC}`));
     if (me.cd[c] > 0) return toast(L(`${UN(c)} siap lagi dalam ${Math.ceil(me.cd[c])} detik`, `${UN(c)} ready in ${Math.ceil(me.cd[c])} s`));
     if (me.rice < U2.cost) return toast(L(`Beras kurang: butuh ${U2.cost}, ada ${Math.floor(me.rice)}`, `Not enough rice: need ${U2.cost}, have ${Math.floor(me.rice)}`));
@@ -500,7 +506,7 @@ for (const c of E.CARDS) {
 function setSel(s) { sel = s; for (const c in cardBtns) cardBtns[c].classList.toggle('sel', !!(s && s.card === c)); $('rainBtn').classList.toggle('sel', !!(s && s.rain)); if (G) updateLaneLabels(); }
 $('rainBtn').addEventListener('click', () => {
   if (!G || G.phase === 'end') return; if (sel && sel.rain) return setSel(null);
-  const err = E.canAct(G, 0, { t: 'rain', lane: 0 }); if (err) return toast(trErr(err));
+  const err = (pvpOn && NET.reserved()?.rain) ? 'Hujan Panah sudah dipakai' : E.canAct(G, ME, { t: 'rain', lane: 0 }); if (err) return toast(trErr(err));
   setSel({ rain: true }); toast(L('Ketuk jalur di papan Anda', 'Tap a lane on your board'), 1.4);
 });
 $('cancelSend').addEventListener('click', () => setSel(null));
@@ -513,7 +519,7 @@ canvas.addEventListener('pointerup', (e) => {
   if (V.idx === 1) { // papan lawan: kirim pasukan, atau intip (perbesar sebentar)
     if (sendMode()) {
       if (lane < 0 || lane >= LANES) return;
-      const card = sel.card; const r = E.act(G, 0, { t: 'send', card, lane });
+      const card = sel.card; const r = doAct({ t: 'send', card, lane });
       if (!r.ok) toast(trErr(r.err)); else toast(L(`${CARDN(card)} dikirim ke jalur ${laneNo(1, lane)}`, `${CARDN(card)} sent to lane ${laneNo(1, lane)}`), 1.2);
       setSel(null);
     } else if (sel) toast(L('Pasang penjaga di papan Anda (bawah)', 'Place defenders on your board (bottom)'));
@@ -521,14 +527,17 @@ canvas.addEventListener('pointerup', (e) => {
     return;
   }
   if (lane < 0 || lane >= LANES) return;
-  if (sel && sel.rain) { const r = E.act(G, 0, { t: 'rain', lane }); if (!r.ok) toast(trErr(r.err)); setSel(null); return; }
+  if (sel && sel.rain) { const r = doAct({ t: 'rain', lane }); if (!r.ok) toast(trErr(r.err)); setSel(null); return; }
   if (sel && sel.card && E.UNITS[sel.card].kind === 'def') {
     if (row < 0 || row >= E.ROWS) return toast(L('Pasang di petak yang menyala (6 baris terbawah)', 'Place on a glowing tile (bottom 6 rows)'));
-    const r = E.act(G, 0, { t: 'place', card: sel.card, lane, row }); if (!r.ok) { toast(trErr(r.err)); if (r.err !== 'Petak sudah terisi') setSel(null); return; }
+    const r = doAct({ t: 'place', card: sel.card, lane, row }); if (!r.ok) { toast(trErr(r.err)); if (r.err !== 'Petak sudah terisi') setSel(null); return; }
+    if (r.pending) floatText('⏳', VIEWS[0], new THREE.Vector3(laneX(lane), 0.6, Z(row + 0.5)));
     setSel(null); return;
   }
   if (sel && sel.card) toast(L('Ketuk jalur di papan lawan (atas)', 'Tap a lane on the enemy board (top)'));
 });
+// aksi pemain: langsung di mesin (lawan bot) atau dikirim lewat sinkronisasi (PvP, berlaku ±0,5 detik kemudian)
+function doAct(cmd) { return pvpOn ? NET.send(cmd) : E.act(G, ME, cmd); }
 let toastT = 0;
 function toast(msg, sec = 2) { const el = $('toast'); el.textContent = msg; el.style.display = 'block'; toastT = sec; }
 
@@ -536,8 +545,8 @@ function toast(msg, sec = 2) { const el = $('toast'); el.textContent = msg; el.s
 let HINTS = [], hintNow = null;
 function makeHints() {
   return [
-    { when: () => true, done: () => G.t > 12 || G.P[0].stats.placed >= 3, text: () => L('Pasang Sawah (beras) dan Pemanah di papan Anda. Serangan dibuka di detik 20.', 'Place Rice fields and Archers on your board. Attacks unlock at second 20.') },
-    { when: () => G.t >= E.OPEN_SEC, done: (h) => G.P[0].stats.sent >= 1 || G.t - h.at > 9, text: () => L('Serangan dibuka! Ketuk Ninja atau Oni, lalu ketuk jalur di papan lawan (atas).', 'Attacks open! Tap Ninja or Oni, then tap a lane on the enemy board (top).') },
+    { when: () => true, done: () => G.t > 12 || G.P[ME].stats.placed >= 3, text: () => L('Pasang Sawah (beras) dan Pemanah di papan Anda. Serangan dibuka di detik 20.', 'Place Rice fields and Archers on your board. Attacks unlock at second 20.') },
+    { when: () => G.t >= E.OPEN_SEC, done: (h) => G.P[ME].stats.sent >= 1 || G.t - h.at > 9, text: () => L('Serangan dibuka! Ketuk Ninja atau Oni, lalu ketuk jalur di papan lawan (atas).', 'Attacks open! Tap Ninja or Oni, then tap a lane on the enemy board (top).') },
   ];
 }
 function updateHint() {
@@ -552,24 +561,33 @@ function updateHint() {
 const fmt = (s) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 let hudT = 0;
 function updateHud() {
-  const me = G.P[0]; $('rice').innerHTML = `🍚 ${Math.floor(me.rice)} <small>${L('beras', 'rice')}</small>`;
+  const me = G.P[ME]; const rv = pvpOn ? NET.reserved() : null; const rice = me.rice - (rv ? rv.rice : 0);
+  $('rice').innerHTML = `🍚 ${Math.floor(rice)} <small>${L('beras', 'rice')}</small>`;
+  const st = pvpOn ? NET.status() : null; const ne = $('net');
+  ne.style.display = st ? 'block' : 'none';
+  if (st) ne.textContent = st === 'wait' ? L('Menunggu HP lawan siap…', "Waiting for the opponent's phone…") : st === 'sync' ? L('Menyelaraskan dengan HP host…', 'Syncing with the host phone…') : st === 'foe' ? L('Sinyal lawan tersendat, menunggu…', "The opponent's signal is lagging, waiting…") : L('Menunggu HP host… (sinyal)', 'Waiting for the host phone… (signal)');
   const cl = $('clock'); const sd = G.phase === 'sd'; cl.classList.toggle('sd', sd);
   cl.innerHTML = sd ? `${fmt(E.timeLeft(G))}<small>${L('babak penentuan · beras 2×', 'showdown · rice 2×')}</small>`
-    : `${fmt(E.timeLeft(G))}<small>${G.t < E.OPEN_SEC ? L(`serangan dibuka ${fmt(E.OPEN_SEC - G.t)}`, `attacks open in ${fmt(E.OPEN_SEC - G.t)}`) : L(`pagoda Anda ${E.towers(me)} · lawan ${E.towers(G.P[1])}`, `pagodas: you ${E.towers(me)} · enemy ${E.towers(G.P[1])}`)}</small>`;
+    : `${fmt(E.timeLeft(G))}<small>${G.t < E.OPEN_SEC ? L(`serangan dibuka ${fmt(E.OPEN_SEC - G.t)}`, `attacks open in ${fmt(E.OPEN_SEC - G.t)}`) : L(`pagoda Anda ${E.towers(me)} · lawan ${E.towers(G.P[1 - ME])}`, `pagodas: you ${E.towers(me)} · enemy ${E.towers(G.P[1 - ME])}`)}</small>`;
   for (const c of E.CARDS) {
     const U2 = E.UNITS[c], b = cardBtns[c]; const locked = U2.kind === 'atk' && G.t < E.OPEN_SEC; const full = locked ? E.OPEN_SEC : U2.cd;
-    b.classList.toggle('poor', me.rice < U2.cost); b.classList.toggle('lock', locked);
-    b.querySelector('.cdv').style.height = (me.cd[c] > 0 ? Math.min(100, (me.cd[c] / full) * 100) : 0) + '%';
+    const pend = rv && rv.cards.has(c);
+    b.classList.toggle('poor', rice < U2.cost); b.classList.toggle('lock', locked);
+    b.querySelector('.cdv').style.height = (pend ? 100 : me.cd[c] > 0 ? Math.min(100, (me.cd[c] / full) * 100) : 0) + '%';
   }
-  const rb = $('rainBtn'); rb.disabled = !me.rain || G.t < E.RAIN.openAt; rb.textContent = me.rain ? L('🏹 Hujan Panah', '🏹 Arrow Rain') : L('🏹 sudah dipakai', '🏹 used');
-  if (sel && sel.card && (me.rice < E.UNITS[sel.card].cost || me.cd[sel.card] > 0)) setSel(null);
+  const rainUsed = !me.rain || (rv && rv.rain);
+  const rb = $('rainBtn'); rb.disabled = rainUsed || G.t < E.RAIN.openAt; rb.textContent = !rainUsed ? L('🏹 Hujan Panah', '🏹 Arrow Rain') : L('🏹 sudah dipakai', '🏹 used');
+  if (sel && sel.card && (rice < E.UNITS[sel.card].cost || me.cd[sel.card] > 0 || (rv && rv.cards.has(sel.card)))) setSel(null);
 }
 
 // ---------- teks statis (ID/EN) ----------
 function renderTexts() {
   document.documentElement.lang = getLang();
   $('title').textContent = L('Benteng Samurai', 'Samurai Fortress'); document.title = `${L('Benteng Samurai', 'Samurai Fortress')} · MW Games`;
-  $('subtitle').textContent = L('v0.2 uji main · 1 pemain melawan bot · tanpa internet', 'v0.2 playtest · 1 player vs bot · works offline');
+  $('subtitle').textContent = L('v0.3 uji main · lawan bot tanpa internet, atau lawan teman online', 'v0.3 playtest · vs bot offline, or vs a friend online');
+  $('pvpBtn').innerHTML = `⚔️ ${L('Lawan teman (online)', 'Play a friend (online)')}<small>${L('1 lawan 1, dua HP, butuh internet', 'One-on-one, two phones, needs internet')}</small>`;
+  $('endWait').textContent = L('Menunggu host memulai laga berikutnya…', 'Waiting for the host to start the next match…');
+  $('quitBtn').textContent = pvpOn ? L('🏳️ Menyerah', '🏳️ Surrender') : L('Keluar ke menu', 'Quit to menu');
   $('intro').textContent = L('Jaga 3 pagoda Anda dari Ninja dan Oni kiriman lawan, sambil mengirim pasukan untuk merobohkan pagoda lawan.', 'Guard your 3 pagodas from the Ninjas and Oni your opponent sends, while sending your own troops to topple theirs.');
   document.querySelector('[data-mode="mudah"]').innerHTML = `${L('Mudah', 'Easy')}<small>${L('Bot menyerbu terfokus dan memakai Hujan Panah', 'The bot attacks in focused waves and uses Arrow Rain')}</small>`;
   document.querySelector('[data-mode="sulit"]').innerHTML = `${L('Sulit', 'Hard')}<small>${L('Bot lebih cepat, memperkuat jalur yang sering Anda serbu, dan dapat bonus beras saat pagodanya roboh', 'A faster bot that reinforces the lane you attack most, and gets bonus rice when one of its pagodas falls')}</small>`;
@@ -603,48 +621,63 @@ function renderTexts() {
     '<b>Menang:</b> robohkan ketiga pagoda lawan. Waktu habis → pagoda tersisa terbanyak menang. Seri → babak penentuan 90 detik (beras 2×, pasukan lebih kuat): pagoda pertama yang roboh kalah.',
   ];
   $('howList').innerHTML = how.map((x) => `<li>${x}</li>`).join('');
-  $('pauseTitle').textContent = L('Jeda', 'Paused'); $('resumeBtn').textContent = L('▶ Lanjut', '▶ Resume'); $('quitBtn').textContent = L('Keluar ke menu', 'Quit to menu');
+  $('pauseTitle').textContent = pvpOn ? 'Menu' : L('Jeda', 'Paused'); $('resumeBtn').textContent = pvpOn ? L('▶ Kembali ke laga', '▶ Back to the match') : L('▶ Lanjut', '▶ Resume');
   $('againBtn').textContent = L('Main lagi', 'Play again'); $('menuBtn').textContent = 'Menu';
-  $('foeTag').textContent = L('LAWAN', 'ENEMY'); $('meTag').textContent = L('ANDA', 'YOU');
+  $('foeTag').textContent = L('LAWAN', 'ENEMY') + (pvpOn && pvpNames ? ' · ' + pvpNames[1 - ME] : ''); $('meTag').textContent = L('ANDA', 'YOU');
   for (const c of E.CARDS) cardBtns[c].querySelector('.nm').textContent = CARDN(c);
   $('rainBtn').textContent = L('🏹 Hujan Panah', '🏹 Arrow Rain'); $('rice').innerHTML = `🍚 ${E.RICE.start} <small>${L('beras', 'rice')}</small>`;
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); renderTexts(); }));
 
 // ---------- alur layar ----------
-let G = null, mode = 'mudah', paused = false, ready = false;
+let G = null, mode = 'mudah', paused = false, ready = false, ME = 0, pvpOn = false, pvpRes = null, pvpNames = null;
 const running = () => !!G && !$('start').classList.contains('show') && !$('end').classList.contains('show');
 function show(id, on) { $(id).classList.toggle('show', on); }
-function startGame(m) {
-  if (!ready) return; mode = m; G = E.newGame({ seed: (Date.now() % 1e9) | 0, bots: [null, m] }); seedFx = G.seed;
+function resetScene() {
   for (const V of VIEWS) V.reset(); FLOATS.forEach((f) => f.el.remove()); FLOATS.length = 0; lastDown[0] = lastDown[1] = -1; lastNews.fill(0);
   setSel(null); endAt = 0; HINTS = makeHints(); hintNow = null; paused = false; split = splitTo = 0.42; peekUntil = 0;
   show('start', false); show('end', false); show('pause', false); resize(); clock.getDelta();
 }
+function startGame(m) {
+  if (!ready) return; mode = m; ME = 0; pvpOn = false; pvpRes = null; pvpNames = null; G = E.newGame({ seed: (Date.now() % 1e9) | 0, bots: [null, m] }); seedFx = G.seed;
+  resetScene(); renderTexts();
+}
 document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => startGame(b.dataset.mode)));
-$('pauseBtn').addEventListener('click', () => { if (!G || G.phase === 'end') return; paused = true; $('pauseInfo').textContent = `${mode === 'sulit' ? L('Sulit', 'Hard') : L('Mudah', 'Easy')} · ${fmt(E.timeLeft(G))}`; show('pause', true); });
-$('helpBtn').addEventListener('click', () => { if (!G) return; paused = true; show('pause', true); $('pauseInfo').innerHTML = `<ul>${$('howList').innerHTML}</ul>`; });
+$('pauseBtn').addEventListener('click', () => {
+  if (!G || G.phase === 'end') return;
+  if (pvpOn) { $('pauseInfo').textContent = L('Permainan tetap berjalan selama menu ini terbuka.', 'The match keeps running while this menu is open.'); show('pause', true); return; }
+  paused = true; $('pauseInfo').textContent = `${mode === 'sulit' ? L('Sulit', 'Hard') : L('Mudah', 'Easy')} · ${fmt(E.timeLeft(G))}`; show('pause', true); });
+$('helpBtn').addEventListener('click', () => { if (!G) return; if (!pvpOn) paused = true; show('pause', true); $('pauseInfo').innerHTML = `<ul>${$('howList').innerHTML}</ul>`; });
 $('resumeBtn').addEventListener('click', () => { paused = false; show('pause', false); clock.getDelta(); });
-$('quitBtn').addEventListener('click', () => { G = null; paused = false; show('pause', false); show('start', true); $('hint').style.display = 'none'; });
-$('againBtn').addEventListener('click', () => startGame(mode));
-$('menuBtn').addEventListener('click', () => { G = null; show('end', false); show('start', true); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.phase !== 'end' && !paused) $('pauseBtn').click(); });
+$('quitBtn').addEventListener('click', () => {
+  if (pvpOn) { if (confirm(L('Menyerah? Lawan langsung menang.', 'Surrender? Your opponent wins right away.'))) { show('pause', false); NET.surrender(); } return; }
+  G = null; paused = false; show('pause', false); show('start', true); $('hint').style.display = 'none';
+});
+$('againBtn').addEventListener('click', () => { if (pvpOn) { NET.rematch(); return; } startGame(mode); });
+$('menuBtn').addEventListener('click', () => { if (pvpOn) { show('end', false); NET.toLobby(); return; } G = null; show('end', false); show('start', true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.phase !== 'end' && !paused && !pvpOn) $('pauseBtn').click(); });
 function endReason() {
-  const w = G.winner, loser = 1 - w; const en = getLang() === 'en';
+  const w = pvpRes ? pvpRes.winner : G.winner, loser = 1 - w; const en = getLang() === 'en'; const reason = pvpRes ? pvpRes.reason : G.reason;
   if (w < 0) return L('Seri: sisa nyawa pagoda sama.', 'Draw: both sides have the same pagoda health left.');
-  const youWon = w === 0;
-  if (G.reason === 'Ketiga pagoda roboh') return youWon ? L('Ketiga pagoda lawan roboh.', "All three enemy pagodas fell.") : L('Ketiga pagoda Anda roboh.', 'All three of your pagodas fell.');
-  if (/Waktu habis/.test(G.reason)) return youWon ? L('Waktu habis, pagoda Anda tersisa lebih banyak.', 'Time is up and you have more pagodas left.') : L('Waktu habis, pagoda lawan tersisa lebih banyak.', 'Time is up and the enemy has more pagodas left.');
-  if (/roboh pertama/.test(G.reason)) { const nm = lastDown[loser] >= 0 ? dispPag(loser, lastDown[loser]) : ''; return youWon ? L(`Pagoda ${nm} lawan roboh pertama di babak penentuan.`, `The enemy's ${nm} pagoda fell first in the showdown.`) : L(`Pagoda ${nm} Anda roboh pertama di babak penentuan.`, `Your ${nm} pagoda fell first in the showdown.`); }
-  if (/Babak penentuan habis/.test(G.reason)) return youWon ? L('Babak penentuan habis, sisa nyawa pagoda Anda lebih banyak.', 'The showdown ended and your pagodas have more health left.') : L('Babak penentuan habis, sisa nyawa pagoda lawan lebih banyak.', 'The showdown ended and the enemy pagodas have more health left.');
-  return en ? '' : G.reason + '.';
+  const youWon = w === ME;
+  if (reason === 'menyerah') return youWon ? L('Lawan menyerah.', 'Your opponent surrendered.') : L('Anda menyerah.', 'You surrendered.');
+  if (reason === 'putus') return youWon ? L('Sambungan lawan terputus lebih dari 60 detik.', "The opponent's connection was lost for over 60 seconds.") : L('Sambungan Anda terputus lebih dari 60 detik.', 'Your connection was lost for over 60 seconds.');
+  if (reason === 'Ketiga pagoda roboh') return youWon ? L('Ketiga pagoda lawan roboh.', "All three enemy pagodas fell.") : L('Ketiga pagoda Anda roboh.', 'All three of your pagodas fell.');
+  if (/Waktu habis/.test(reason)) return youWon ? L('Waktu habis, pagoda Anda tersisa lebih banyak.', 'Time is up and you have more pagodas left.') : L('Waktu habis, pagoda lawan tersisa lebih banyak.', 'Time is up and the enemy has more pagodas left.');
+  if (/roboh pertama/.test(reason)) { const nm = lastDown[loser] >= 0 ? dispPag(loser === ME ? 0 : 1, lastDown[loser]) : ''; return youWon ? L(`Pagoda ${nm} lawan roboh pertama di babak penentuan.`, `The enemy's ${nm} pagoda fell first in the showdown.`) : L(`Pagoda ${nm} Anda roboh pertama di babak penentuan.`, `Your ${nm} pagoda fell first in the showdown.`); }
+  if (/Babak penentuan habis/.test(reason)) return youWon ? L('Babak penentuan habis, sisa nyawa pagoda Anda lebih banyak.', 'The showdown ended and your pagodas have more health left.') : L('Babak penentuan habis, sisa nyawa pagoda lawan lebih banyak.', 'The showdown ended and the enemy pagodas have more health left.');
+  return en ? '' : reason + '.';
 }
 function showEnd() {
-  const me = G.P[0], foe = G.P[1]; const w = G.winner;
-  $('endTitle').textContent = w === 0 ? L('🏯 Menang!', '🏯 Victory!') : w === 1 ? L('Kalah', 'Defeat') : L('Seri', 'Draw');
+  const me = G.P[ME], foe = G.P[1 - ME]; const w = pvpRes ? pvpRes.winner : G.winner;
+  $('endTitle').textContent = w === ME ? L('🏯 Menang!', '🏯 Victory!') : w === 1 - ME ? L('Kalah', 'Defeat') : L('Seri', 'Draw');
   $('endReason').textContent = endReason();
   const rows = [[L('Pagoda tersisa', 'Pagodas left'), E.towers(me), E.towers(foe)], [L('Sisa nyawa pagoda', 'Pagoda health left'), Math.ceil(E.hpSum(me)), Math.ceil(E.hpSum(foe))], [L('Penjaga dipasang', 'Defenders placed'), me.stats.placed, foe.stats.placed], [L('Kiriman pasukan', 'Troops sent'), me.stats.sent, foe.stats.sent], [L('Musuh dikalahkan', 'Enemies defeated'), me.stats.kills, foe.stats.kills], [L('Beras terkumpul', 'Rice gathered'), me.stats.earned, foe.stats.earned]];
-  $('endStats').innerHTML = `<span></span><b class="muted">${L('Anda', 'You')}</b><b class="muted">${L('Lawan', 'Enemy')}</b>` + rows.map((r) => `<span>${r[0]}</span><b>${r[1]}</b><b>${r[2]}</b>`).join('') + `<span class="muted">${L('Lama laga', 'Match time')}</span><b>${fmt(G.t)}</b><b></b>`;
+  const foeName = pvpNames ? pvpNames[1 - ME] : L('Lawan', 'Enemy');
+  $('endStats').innerHTML = `<span></span><b class="muted">${L('Anda', 'You')}</b><b class="muted">${esc(foeName)}</b>` + rows.map((r) => `<span>${r[0]}</span><b>${r[1]}</b><b>${r[2]}</b>`).join('') + `<span class="muted">${L('Lama laga', 'Match time')}</span><b>${fmt(G.t)}</b><b></b>`;
+  const host = pvpOn && NET.isHost();
+  $('againBtn').style.display = !pvpOn || host ? '' : 'none'; $('menuBtn').textContent = pvpOn ? L('Ke lobby', 'To lobby') : 'Menu';
+  $('endWait').style.display = pvpOn && !host ? 'block' : 'none';
   show('end', true); $('hint').style.display = 'none';
 }
 
@@ -672,6 +705,28 @@ function makeThumbs() {
   return out;
 }
 
+// ---------- PvP 1 lawan 1 online ----------
+let pendingBegin = null;
+function pvpBegin(g, side, names, resync) {
+  if (resync && G && pvpOn) { G = g; return; } // salinan keadaan dari host: tampilan tetap
+  if (!ready) { pendingBegin = [g, side, names]; return; } // tokoh 3D masih dimuat
+  pvpOn = true; pvpRes = null; pvpNames = names; ME = side; G = g; seedFx = G.seed; mode = 'pvp';
+  resetScene(); renderTexts(); show('pvp', false);
+}
+const NET = initPvp({
+  showMenu: () => { show('pvp', false); show('start', true); },
+  showOverlay: (id, on) => { show(id, on); if (id === 'pvp' && on) show('start', false); },
+  toast: (m) => toast(m, 2.2),
+  begin: pvpBegin,
+  executed: (cmd, r) => { if (!r.ok) toast(trErr(r.err)); },
+  finish: (res) => { pvpRes = res; setTimeout(() => { if (G && pvpOn) showEnd(); }, G && G.phase === 'end' ? 1600 : 200); },
+  leaveMatch: () => { if (pvpOn) { pvpOn = false; G = null; pvpRes = null; show('end', false); show('pause', false); $('hint').style.display = 'none'; $('net').style.display = 'none'; renderTexts(); } },
+});
+$('pvpBtn').addEventListener('click', () => { show('start', false); NET.open(); });
+// tautan undangan (?room=KODE) atau halaman dimuat ulang saat di room PvP: langsung ke room (paralel dengan memuat tokoh 3D)
+{ let savedRoom = null; try { savedRoom = JSON.parse(localStorage.getItem('mwg_bs_room') || 'null'); } catch (e) { /* abaikan */ }
+  if (Q.get('room')) NET.open(Q.get('room').toUpperCase()); else if (savedRoom) NET.open(); }
+
 // ---------- muat ----------
 renderTexts(); applyQuality();
 Promise.all(NAMES.map(load)).then((list) => {
@@ -679,6 +734,7 @@ Promise.all(NAMES.map(load)).then((list) => {
   VIEWS = [new BoardView(0), new BoardView(1)];
   const TH = makeThumbs(); for (const c of E.CARDS) if (TH[c]) cardBtns[c].querySelector('img').src = TH[c];
   ready = true; renderTexts(); layout();
+  if (pendingBegin) { const pb = pendingBegin; pendingBegin = null; pvpBegin(...pb); }
   if (Q.get('mulai')) startGame(Q.get('mulai'));
 }).catch((e) => { $('loadMsg').textContent = L('Gagal memuat tokoh 3D: ', 'Could not load 3D characters: ') + e.message; });
 
@@ -687,7 +743,7 @@ const clock = new THREE.Clock(); let frames = 0, acc = 0, loopOn = true;
 const fpsEl = $('fps'); if (Q.get('fps')) fpsEl.style.display = 'block';
 function frame(dt) {
   if (!G || !ready) return;
-  if (!paused && G.phase !== 'end') E.tick(G, dt);
+  if (!pvpOn && !paused && G.phase !== 'end') E.tick(G, dt); // PvP: langkah dijalankan NET.frame di loop()
   handleEvents(); updateSplit(dt);
   const vdt = paused ? 0 : dt; for (const V of VIEWS) V.draw(vdt);
   for (let i = FLOATS.length - 1; i >= 0; i--) {
@@ -703,9 +759,9 @@ function frame(dt) {
 }
 function loop() {
   if (!loopOn) return;
-  const dt = Math.min(0.05, clock.getDelta()); frame(dt);
+  const dt = Math.min(0.05, clock.getDelta()); if (NET.active()) NET.frame(dt); frame(dt);
   frames++; acc += dt; if (acc >= 0.5) { fpsEl.textContent = `${Math.round(frames / acc)} fps`; frames = 0; acc = 0; }
   requestAnimationFrame(loop);
 }
 loop();
-window.__bs = { E, get G() { return G; }, start: startGame, stop: () => { loopOn = false; }, frame: (dt = 1 / 60, n = 1) => { for (let k = 0; k < n; k++) frame(dt); }, ready: () => ready, renderer, views: () => VIEWS, setSel, sel: () => sel, layout };
+window.__bs = { E, get G() { return G; }, get ME() { return ME; }, net: () => NET, start: startGame, stop: () => { loopOn = false; }, frame: (dt = 1 / 60, n = 1) => { for (let k = 0; k < n; k++) frame(dt); }, ready: () => ready, renderer, views: () => VIEWS, setSel, sel: () => sel, layout };

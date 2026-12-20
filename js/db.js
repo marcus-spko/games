@@ -81,7 +81,9 @@ async function mockApi() {
   const listeners = new Set();
   const fire = () => { const r = read(); listeners.forEach(l => { const v = at(r, l.p); const s = JSON.stringify(v ?? null); if (s !== l.last) { l.last = s; l.cb(v ?? null); } }); };
   const write = (fn) => { const r = fn(read()); localStorage.setItem(KEY, JSON.stringify(r)); fire(); };
-  window.addEventListener('storage', (e) => { if (e.key === KEY) fire(); });
+  // ?lag=200 (khusus uji): perubahan dari tab lain baru terlihat setelah 200–300 ms, meniru jeda internet
+  const LAG = +params.get('lag') || 0;
+  window.addEventListener('storage', (e) => { if (e.key === KEY) { if (LAG) setTimeout(fire, LAG + Math.random() * LAG * 0.5); else fire(); } });
   return {
     uid, mock: true,
     now: () => Date.now(),

@@ -45,6 +45,7 @@
   .cardb.sel { border-color: var(--gold); box-shadow: 0 0 0 2px #f5b83d66; transform: translateY(-3px); }
   .cardb.lock .cost::after { content: ' 🔒'; }
   #hint { position: fixed; left: 10px; right: 10px; z-index: 3; text-align: center; font: 650 13px system-ui, sans-serif; background: #1f2a3dee; border: 1px solid #5aa9ff66; color: #e6f0ff; border-radius: 12px; padding: 8px 10px; display: none; pointer-events: none; }
+  #net { position: fixed; left: 50%; top: calc(54px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 4; background: #b8641bee; color: #fff; border-radius: 12px; padding: 6px 14px; font: 700 13px system-ui, sans-serif; display: none; pointer-events: none; white-space: nowrap; }
   #toast { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 4; background: #000000c8; border-radius: 12px; padding: 8px 14px; font: 700 14px system-ui, sans-serif; display: none; pointer-events: none; text-align: center; max-width: 80%; }
   .pagrow { position: relative; height: 21px; pointer-events: none; }
   #pagFoe { margin-top: 3px; } #pagMe { margin-bottom: 4px; }
@@ -82,7 +83,7 @@
   <div class="brow"><div id="rice"></div><button id="rainBtn"></button></div>
   <div id="cards"></div>
 </div>
-<div id="hint"></div><div id="toast"></div><div id="hps"></div><div id="floats"></div><div id="fps"></div>
+<div id="hint"></div><div id="net"></div><div id="toast"></div><div id="hps"></div><div id="floats"></div><div id="fps"></div>
 
 <div class="ov show" id="start"><div class="wrap">
   <p class="small"><a href="../" id="backLink">← MW Games</a></p>
@@ -92,6 +93,7 @@
   <div class="modes">
     <button class="btn gold" data-mode="mudah"></button>
     <button class="btn primary" data-mode="sulit"></button>
+    <button class="btn" id="pvpBtn"></button>
   </div>
   <div class="seg" id="langSeg"><span></span><button data-lang="id">Indonesia</button><button data-lang="en">English</button></div>
   <div class="seg" id="qualSeg"><span></span><button data-q="hemat"></button><button data-q="tinggi"></button><button data-q="maks"></button></div>
@@ -113,11 +115,13 @@
   <h1 id="endTitle"></h1>
   <p id="endReason" class="muted"></p>
   <div class="card"><div class="stats" id="endStats"></div></div>
+  <p id="endWait" class="muted center" style="display:none"></p>
   <div class="modes">
     <button class="btn gold" id="againBtn"></button>
     <button class="btn" id="menuBtn"></button>
   </div>
 </div></div>
+<div class="ov" id="pvp"><div class="wrap" id="pvpBody"></div></div>
 <div id="err">Perangkat ini tidak bisa menampilkan 3D (WebGL). / This device cannot show 3D (WebGL).</div>
 <script type="module" src="app.js"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});</script>
