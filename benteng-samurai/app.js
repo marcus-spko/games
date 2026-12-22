@@ -10,6 +10,7 @@ import { GLTFLoader } from '../lab/diorama-3d/vendor/GLTFLoader.js';
 import * as E from './engine.js';
 import { getLang, setLang, L } from '../js/i18n.js';
 import { initPvp } from './pvp.js';
+import { sfx, music, setSound, soundPref, buzz } from '../js/sfx.js';
 
 const Q = new URLSearchParams(location.search);
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -454,10 +455,26 @@ function updateLaneLabels() {
 }
 
 // ---------- peristiwa mesin → efek & kabar ----------
+// layar tetap menyala selama laga (terutama PvP: layar host yang mati menghentikan kedua HP)
+let lock = null, lockTry = 0;
+async function keepAwake(on) {
+  try {
+    if (!on) { const l = lock; lock = null; await l?.release(); return; }
+    if (lock || document.hidden || !('wakeLock' in navigator) || performance.now() - lockTry < 3000) return; lockTry = performance.now();
+    const l = await navigator.wakeLock.request('screen'); lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; });
+  } catch (e) { /* HP tidak mendukung atau baterai hemat */ }
+}
 let endAt = 0; const lastNews = [0, 0, 0]; const lastDown = [-1, -1];
 function news(i, msg) { if (G.t - lastNews[i] < 8) return; lastNews[i] = G.t; toast(msg, 1.8); }
+// bunyi per peristiwa: [nama, keras di papan sendiri, keras di papan lawan]; papan lawan lebih pelan supaya tidak ramai
+const SND = { place: ['place', 1, 0], shoot: ['arrow', 0.6, 0.2], pagShoot: ['arrow', 0.5, 0.15], slash: ['slash', 0.7, 0.25], stab: ['slash', 0.5, 0.25], smash: ['smash', 0.9, 0.4], dieAtk: ['poof', 0.8, 0.35], dieDef: ['break', 0.8, 0.4], rice: ['rice', 0.7, 0], rain: ['rain', 1, 0.7], hitPag: ['break', 0.4, 0.2], floor: ['floor', 1, 0.7], pagDown: ['tower', 1, 0.9], sd: ['gong', 1, 1] };
+function sound(e) {
+  if (e.k === 'spawn') { if (e.b === ME) sfx(e.type === 'oni' ? 'oni' : 'horn', 0.8, 0.4); else sfx('place', 0.7); return; } // pasukan lawan masuk papan kita = tanda bahaya
+  const q = SND[e.k]; if (!q) return; const v = e.b === ME || e.b === undefined ? q[1] : q[2]; if (v) sfx(q[0], v, 0.07); if (e.b === ME && (e.k === 'floor' || e.k === 'pagDown')) buzz(e.k === 'floor' ? 80 : 200);
+}
 function handleEvents() {
   for (const e of G.ev) {
+    sound(e);
     if (e.b === 0 || e.b === 1) VIEWS[e.b === ME ? 0 : 1].onEvent(e);
     if (e.k === 'pagDown') lastDown[e.b] = e.i;
     if (e.b === 1 - ME) {
@@ -584,7 +601,7 @@ function updateHud() {
 function renderTexts() {
   document.documentElement.lang = getLang();
   $('title').textContent = L('Benteng Samurai', 'Samurai Fortress'); document.title = `${L('Benteng Samurai', 'Samurai Fortress')} · MW Games`;
-  $('subtitle').textContent = L('v0.3 uji main · lawan bot tanpa internet, atau lawan teman online', 'v0.3 playtest · vs bot offline, or vs a friend online');
+  $('subtitle').textContent = L('v0.3.1 uji main · lawan bot tanpa internet, atau lawan teman online', 'v0.3.1 playtest · vs bot offline, or vs a friend online');
   $('pvpBtn').innerHTML = `⚔️ ${L('Lawan teman (online)', 'Play a friend (online)')}<small>${L('1 lawan 1, dua HP, butuh internet', 'One-on-one, two phones, needs internet')}</small>`;
   $('endWait').textContent = L('Menunggu host memulai laga berikutnya…', 'Waiting for the host to start the next match…');
   $('quitBtn').textContent = pvpOn ? L('🏳️ Menyerah', '🏳️ Surrender') : L('Keluar ke menu', 'Quit to menu');
@@ -596,6 +613,10 @@ function renderTexts() {
   for (const id of ['qualSeg', 'qualSeg2']) {
     const s = $(id); s.querySelector('span').textContent = L('Mutu gambar', 'Graphics');
     s.querySelector('[data-q="hemat"]').textContent = L('Hemat', 'Saver'); s.querySelector('[data-q="tinggi"]').textContent = L('Tinggi', 'High'); s.querySelector('[data-q="maks"]').textContent = L('Maks', 'Max');
+  }
+  for (const id of ['sndSeg', 'sndSeg2']) {
+    const s = $(id), p = soundPref(); s.querySelector('span').textContent = L('Suara', 'Sound');
+    for (const k of ['sfx', 'music']) { const b = s.querySelector(`[data-snd="${k}"]`); b.textContent = `${p[k] ? '✓' : '✕'} ${k === 'sfx' ? L('Efek', 'Effects') : L('Musik', 'Music')}`; b.classList.toggle('on', p[k]); }
   }
   $('loadMsg').textContent = ready ? L('Pilih level untuk mulai.', 'Pick a level to start.') : L('Memuat tokoh 3D…', 'Loading 3D characters…');
   $('howTitle').textContent = L('Cara main singkat', 'How to play');
@@ -678,7 +699,7 @@ function showEnd() {
   const host = pvpOn && NET.isHost();
   $('againBtn').style.display = !pvpOn || host ? '' : 'none'; $('menuBtn').textContent = pvpOn ? L('Ke lobby', 'To lobby') : 'Menu';
   $('endWait').style.display = pvpOn && !host ? 'block' : 'none';
-  show('end', true); $('hint').style.display = 'none';
+  show('end', true); $('hint').style.display = 'none'; sfx(w === ME ? 'win' : w === 1 - ME ? 'lose' : 'gong');
 }
 
 // ---------- gambar kecil untuk kartu (dari model 3D yang sama) ----------
@@ -757,9 +778,15 @@ function frame(dt) {
   for (const V of VIEWS) V.render(); renderer.setViewport(0, 0, innerWidth, innerHeight);
   if (endAt && performance.now() > endAt && !$('end').classList.contains('show')) showEnd();
 }
+let ambT = 0;
+function ambience(dt) { // 2× per detik: layar tetap menyala dan musik mengikuti keadaan laga
+  ambT -= dt; if (ambT > 0) return; ambT = 0.5; const live = !!G && G.phase !== 'end' && (pvpOn || !paused);
+  keepAwake(live || (pvpOn && !!G)); music(live ? 'taiko' : null, !!G && G.phase === 'sd');
+}
+document.querySelectorAll('[data-snd]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.snd; setSound(k, !soundPref()[k]); renderTexts(); }));
 function loop() {
   if (!loopOn) return;
-  const dt = Math.min(0.05, clock.getDelta()); if (NET.active()) NET.frame(dt); frame(dt);
+  const dt = Math.min(0.05, clock.getDelta()); if (NET.active()) NET.frame(dt); frame(dt); ambience(dt);
   frames++; acc += dt; if (acc >= 0.5) { fpsEl.textContent = `${Math.round(frames / acc)} fps`; frames = 0; acc = 0; }
   requestAnimationFrame(loop);
 }

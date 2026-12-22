@@ -47,9 +47,9 @@ label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px
 .badge.red { background: rgba(229,72,77,.18); color: #ff8a8e; }
 .badge.green { background: rgba(60,207,142,.16); color: var(--green); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
-.top .brand { font-weight: 800; letter-spacing: .3px; font-size: 15px; flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.top .back { white-space: nowrap; text-decoration: none; min-width: 64px; }
-.top .right { min-width: 64px; display: flex; justify-content: flex-end; }
+.top .brand { font-weight: 800; letter-spacing: .3px; font-size: 15px; flex: 1; text-align: center; line-height: 1.15; }
+.top .back { padding: 13px 6px 13px 0; white-space: nowrap; text-decoration: none; min-width: 0; }
+.top .right { min-width: 0; flex-shrink: 0; display: flex; justify-content: flex-end; }
 .banner { border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; }
 .banner.warn { background: rgba(245,184,61,.15); color: var(--gold); border: 1px solid rgba(245,184,61,.35); }
 .banner.bad { background: rgba(229,72,77,.15); color: #ffb0b3; border: 1px solid rgba(229,72,77,.4); }

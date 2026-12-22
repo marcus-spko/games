@@ -15,8 +15,8 @@
   .hud { position: fixed; left: 0; right: 0; z-index: 2; pointer-events: none; }
   .hud > * { pointer-events: auto; }
   #top { top: 0; padding: calc(6px + env(safe-area-inset-top)) 8px 6px; background: rgba(18, 19, 26, .97); } /* sedikit tembus: latar buram penuh di atas kanvas WebGL bisa memicu salah potong tampilan di Chrome */
-  .tbar { display: flex; align-items: center; gap: 8px; height: 32px; }
-  .tbar button { color: var(--text); background: #ffffff14; border: 1px solid #ffffff22; border-radius: 10px; font: 700 14px system-ui, sans-serif; padding: 5px 11px; }
+  .tbar { display: flex; align-items: center; gap: 8px; height: 44px; }
+  .tbar button { color: var(--text); background: #ffffff14; border: 1px solid #ffffff22; border-radius: 10px; font: 700 15px system-ui, sans-serif; min-width: 44px; height: 44px; padding: 0 10px; }
   #clock { flex: 1; text-align: center; font: 800 18px ui-monospace, monospace; letter-spacing: .5px; }
   #clock.sd { color: var(--red); }
   #clock small { display: block; font: 600 10px system-ui, sans-serif; color: var(--muted); letter-spacing: 0; margin-top: -2px; }
@@ -31,15 +31,15 @@
   .brow { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
   #rice { font: 800 18px ui-monospace, monospace; background: #00000080; border-radius: 10px; padding: 4px 10px; border: 1px solid #ffffff1c; }
   #rice small { font: 600 11px system-ui, sans-serif; color: var(--muted); }
-  #rainBtn { margin-left: auto; border-radius: 12px; border: 1px solid #5aa9ff88; background: #1b2c46; color: #dbe9ff; font: 700 13px system-ui, sans-serif; padding: 6px 12px; }
+  #rainBtn { margin-left: auto; border-radius: 12px; border: 1px solid #5aa9ff88; background: #1b2c46; color: #dbe9ff; font: 700 13px system-ui, sans-serif; padding: 6px 12px; min-height: 40px; }
   #rainBtn:disabled { opacity: .4; }
   #rainBtn.sel { background: #5aa9ff; color: #071426; }
-  #cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  #cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
   .cardb { position: relative; border-radius: 12px; border: 2px solid #ffffff1f; background: #22253a; padding: 2px 0 3px; color: var(--text); font: 700 10px system-ui, sans-serif; text-align: center; overflow: hidden; }
   .cardb.atk { background: #3a2226; border-color: #e5484d55; }
   .cardb img { display: block; width: 100%; height: 44px; object-fit: contain; pointer-events: none; }
-  .cardb .nm { display: block; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
-  .cardb .cost { display: block; color: var(--gold); font-size: 11px; }
+  .cardb .nm { display: block; font-size: 12px; letter-spacing: -.55px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .cardb .cost { display: block; color: var(--gold); font-size: 12px; }
   .cardb .cdv { position: absolute; inset: 0; background: #000000a0; pointer-events: none; }
   .cardb.poor { filter: grayscale(.85) brightness(.7); }
   .cardb.sel { border-color: var(--gold); box-shadow: 0 0 0 2px #f5b83d66; transform: translateY(-3px); }
@@ -62,7 +62,7 @@
   .modes .btn small { display: block; font-weight: 500; font-size: 12px; opacity: .85; margin-top: 2px; }
   .seg { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
   .seg span { font-size: 13px; color: var(--muted); min-width: 92px; }
-  .seg button { border-radius: 10px; border: 1px solid #ffffff2a; background: #ffffff10; color: var(--text); font: 700 13px system-ui, sans-serif; padding: 6px 12px; }
+  .seg button { border-radius: 10px; border: 1px solid #ffffff2a; background: #ffffff10; color: var(--text); font: 700 13px system-ui, sans-serif; padding: 6px 12px; min-height: 40px; }
   .seg button.on { background: var(--gold); color: #1a1205; border-color: var(--gold); }
   details.card { margin-top: 12px; } details.card summary { font-weight: 700; cursor: pointer; }
   details.card li { margin: 4px 0; font-size: 14px; }
@@ -96,6 +96,7 @@
     <button class="btn" id="pvpBtn"></button>
   </div>
   <div class="seg" id="langSeg"><span></span><button data-lang="id">Indonesia</button><button data-lang="en">English</button></div>
+  <div class="seg" id="sndSeg"><span></span><button data-snd="sfx"></button><button data-snd="music"></button></div>
   <div class="seg" id="qualSeg"><span></span><button data-q="hemat"></button><button data-q="tinggi"></button><button data-q="maks"></button></div>
   <p class="muted small center" id="loadMsg"></p>
   <details class="card" open><summary id="howTitle"></summary><ul id="howList"></ul></details>
@@ -107,6 +108,7 @@
     <button class="btn gold" id="resumeBtn"></button>
     <button class="btn" id="quitBtn"></button>
   </div>
+  <div class="seg" id="sndSeg2"><span></span><button data-snd="sfx"></button><button data-snd="music"></button></div>
   <div class="seg" id="qualSeg2"><span></span><button data-q="hemat"></button><button data-q="tinggi"></button><button data-q="maks"></button></div>
   <div id="pauseInfo" class="muted small"></div>
 </div></div>

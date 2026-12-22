@@ -229,3 +229,17 @@ test('simulasi Mode Seru: jurus terpakai, umpan dikenali bot, semua game selesai
   console.log('  jurus terpakai (per pemain, ' + games + ' game):', JSON.stringify(usage));
   for (const k of Object.keys(usage)) assert.ok(usage[k] > 0, k + ' pernah dipakai');
 });
+
+test('Keluarga 2 pemain: penembak pertama menang lebih dulu → lawan mendapat 1 tembakan penutup', () => {
+  const setup = () => { const s = T.startBattle(T.newGame(['a', 'b'], { mode: 'keluarga' })); s.turn = 0; s.first = 'a'; return s; };
+  const kill = (s, id, sisa) => { const cs = s.boards[id].ships.flatMap(x => x.cells); cs.slice(0, cs.length - sisa).forEach(c => { s.shots[id][c] = 'h'; }); return cs.slice(cs.length - sisa); };
+  // seri bila tembakan penutup juga menghabisi
+  let s = setup(); const [cb] = kill(s, 'b', 1), [ca] = kill(s, 'a', 1);
+  s = T.shoot(s, 'a', { target: 'b', cell: cb }); assert.equal(s.phase, 'battle'); assert.equal(T.cur(s), 'b'); assert.ok(s.log.some(e => e.closing === 'b'));
+  s = T.shoot(s, 'b', { target: 'a', cell: ca }); assert.equal(s.phase, 'over'); assert.equal(s.draw, true);
+  // meleset → penembak pertama menang
+  s = setup(); const [c2] = kill(s, 'b', 1); s = T.shoot(s, 'a', { target: 'b', cell: c2 }); const laut = Array.from({ length: 36 }, (_, i) => i).find(i => !s.boards.a.ships.some(x => x.cells.includes(i)));
+  s = T.shoot(s, 'b', { target: 'a', cell: laut }); assert.equal(s.winner, 'a');
+  // penembak kedua menang → langsung selesai
+  s = setup(); s.turn = 1; const [c3] = kill(s, 'a', 1); s = T.shoot(s, 'b', { target: 'a', cell: c3 }); assert.equal(s.winner, 'b');
+});

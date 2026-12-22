@@ -4,7 +4,8 @@
 
 import { TS, MOCK } from '../js/db.js';
 import { keepDetails } from '../js/keep-open.js';
-import { getLang, setLang, L, langButton } from '../js/i18n.js';
+import { getLang, setLang, L } from '../js/i18n.js';
+import { sfx, buzz, onChange, slideFrom, barButtons } from '../js/sfx.js';
 import { makeTranslator } from '../js/tr.js';
 import { EXACT, PATTERNS } from './en.js';
 const TR = makeTranslator(EXACT, PATTERNS);
@@ -12,7 +13,7 @@ const confirmT = (m) => confirm(TR.tr(m));
 import * as K from './engine.js';
 import qrcode from '../js/qrcode.mjs';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const GAME = 'kk';
 const app = document.getElementById('app');
 const restoreDetails = keepDetails(app);
@@ -333,6 +334,18 @@ function cardHtml(c, cls = '', attrs = '') {
   const small = K.isNumber(c) ? c.v : SYM[c.v];
   return `<div class="kcard ${c.c} ${cls}" ${attrs} title="${esc(K.cardLabel(c))}"><span class="cn">${small}</span>${inner}</div>`;
 }
+// ---------- suara & gerak ----------
+function fx() {
+  const v = S.solo || (S.code && S.game) ? view() : null; const p = v?.pub; if (!p) return; const id = (S.solo ? 'solo' : S.code) + v.round; const l = p.last || {}; const txt = l.text || '';
+  onChange('kk' + id, String(p.seq), 340, (at) => {
+    const top = app.querySelector('.table-area .kcard.big'); if (!top || !l.card) return;
+    slideFrom(top, l.by === v.me ? app.querySelector('.hand') : app.querySelectorAll('.pchip')[p.players.indexOf(l.by)], 340, at);
+  }, () => {
+    if (l.card) { sfx('card'); if (!K.isNumber(l.card)) sfx('bolt', 0.7); } else if (/hukuman|menangkap|kehabisan/.test(txt)) sfx('punish'); else if (/mengambil/.test(txt)) sfx('draw'); else sfx('tap');
+    if (!S.solo && p.turn === v.me && !p.winner) { setTimeout(() => sfx('turn'), 260); buzz(40); }
+  });
+  onChange('kkw' + id, p.winner || '-', 0, null, () => p.winner && setTimeout(() => sfx(p.winner === v.me || (p.teams && p.teams[p.winner] === p.teams[v.me]) ? 'win' : 'lose'), 350));
+}
 function render() {
   const keep = document.activeElement && document.activeElement.id ? { id: document.activeElement.id, v: document.activeElement.value } : null;
   let html;
@@ -343,10 +356,11 @@ function render() {
   app.innerHTML = html; TR.apply(app); restoreDetails();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); } }
   updateTimers();
+  try { fx(); } catch (e) { console.warn('fx', e); }
 }
 function topBar() {
   return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Game</a><span class="brand">⚡ Kartu Kilat</span>
-    <span class="right">${langButton()}${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : S.solo ? '<button class="btn sm ghost" data-a="soloquit">Selesai</button>' : ''}</span></div>`;
+    <span class="right">${barButtons()}${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : S.solo ? '<button class="btn sm ghost" data-a="soloquit">Selesai</button>' : ''}</span></div>`;
 }
 function viewHome() {
   const name = LS.get('name') || ''; const grp = LS.get('uc_group'); const c = S.soloCfg; const ok = !!db;

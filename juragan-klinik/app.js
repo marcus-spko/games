@@ -4,10 +4,11 @@
 import { TS, MOCK } from '../js/db.js';
 import * as E from './engine.js';
 import qrcode from '../js/qrcode.mjs';
-import { getLang, setLang, makeT, langButton } from '../js/i18n.js';
+import { getLang, setLang, makeT } from '../js/i18n.js';
+import { sfx, buzz, onChange, animate, slideFrom, freshLog, barButtons } from '../js/sfx.js';
 import { keepDetails } from '../js/keep-open.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const GAME = 'jk';
 const app = document.getElementById('app');
 const restoreDetails = keepDetails(app);
@@ -366,6 +367,21 @@ async function send(actObj) {
 const pname = (v, p) => { const id = v.seats[p]; return (v.names[id] || id) + (id === me ? ` (${t('you2')})` : ''); };
 
 // ---------- TAMPILAN ----------
+// ---------- suara & gerak ----------
+let jkLog = null, jkPos = null, walk = [];
+const JK_SND = { buy: 'coin', build: 'build', rent: 'pay', tax: 'pay', debt: 'punish', jail: 'punish', jailpay: 'pay', free: 'coin', card: 'reveal', choice: 'reveal', seminar: 'reveal', trade: 'coin', offer: 'turn', mortgage: 'pay', unmortgage: 'coin', sell: 'pay', interest: 'pay' };
+function fx() {
+  const v = S.code && S.game ? view() : null; const s = v?.s; if (!s) return; const [news, all] = freshLog(jkLog, s.log); jkLog = all;
+  onChange('jk' + S.code, String(s.seq), 620, (at) => {
+    if (news.some(e => e.k === 'roll') || walk.roll) animate(app.querySelector('.jk-dice'), [{ transform: 'rotate(-25deg) scale(.6)' }, { transform: 'rotate(18deg) scale(1.35)', offset: 0.4 }, { transform: 'rotate(-8deg) scale(1.1)', offset: 0.7 }, { transform: 'none' }], 450, at);
+    for (const [p, from] of walk) { const cell = (i) => app.querySelector(`.jk-cell[data-v="${i}"]`); slideFrom(cell(s.pos[p])?.querySelectorAll('.tok i')[s.pos.slice(0, p).filter(x => x === s.pos[p]).length], cell(from), 600, at); }
+  }, () => {
+    walk = jkPos ? s.pos.map((x, p) => [p, jkPos[p]]).filter(([p, o]) => o !== undefined && o !== s.pos[p]) : []; walk.roll = news.some(e => e.k === 'roll'); let d = 0;
+    if (walk.roll) { sfx('dice'); d = 480; } const k = [...news].reverse().find(e => JK_SND[e.k]); if (k) setTimeout(() => sfx(JK_SND[k.k]), d);
+    if (s.turn === v.my && s.phase === 'roll') { setTimeout(() => sfx('turn', 0.8), d + 350); buzz(40); }
+  });
+  jkPos = [...s.pos]; onChange('jko' + S.code, s.phase === 'over' ? 'over' : 'main', 0, null, () => s.phase === 'over' && setTimeout(() => sfx('win'), 300));
+}
 function render() {
   const keep = document.activeElement && document.activeElement.id ? { id: document.activeElement.id, v: document.activeElement.value } : null;
   let html;
@@ -375,10 +391,11 @@ function render() {
   app.innerHTML = html; document.title = t('title') + ' · MW Games'; restoreDetails();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); } }
   updateTimer();
+  try { fx(); } catch (e) { console.warn('fx', e); }
 }
 function topBar() {
   return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">${t('back')}</a><span class="brand">${t('title')}</span>
-    <span class="right">${langButton()}${S.code ? `<button class="btn sm ghost" data-a="leave">${t('leave')}</button>` : ''}</span></div>`;
+    <span class="right">${barButtons()}${S.code ? `<button class="btn sm ghost" data-a="leave">${t('leave')}</button>` : ''}</span></div>`;
 }
 function rulesCard() { return `<details class="card"><summary><b>${t('rulesTitle')}</b></summary><div class="small" style="margin-top:8px">${t('rules').map((r, i) => `<p>${i + 1}. ${r}</p>`).join('')}</div></details>`; }
 function viewHome() {

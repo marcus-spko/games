@@ -5,9 +5,10 @@ import { TS, MOCK } from '../js/db.js';
 import { keepDetails } from '../js/keep-open.js';
 import * as E from './engine.js';
 import qrcode from '../js/qrcode.mjs';
-import { getLang, setLang, makeT, langButton } from '../js/i18n.js';
+import { getLang, setLang, makeT } from '../js/i18n.js';
+import { sfx, buzz, onChange, slideFrom, freshLog, barButtons } from '../js/sfx.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const GAME = 'cb';
 const app = document.getElementById('app');
 const restoreDetails = keepDetails(app);
@@ -333,6 +334,19 @@ function sendMove(m) {
 }
 
 // ---------- TAMPILAN ----------
+// ---------- suara & gerak ----------
+let moved = null, lastSq = '', cbLog = null;
+function fx() {
+  const v = S.solo || (S.code && S.game) ? view() : null; const s = v?.s; if (!s) return; const id = S.solo ? 'solo' : S.code;
+  const sig = s.seats.map((_, c) => `${s.lastF[c]},${s.lastT[c]}`); const [news, all] = freshLog(cbLog, s.log); cbLog = all;
+  onChange('cb' + id, `${s.moveNo}|${sig.join(';')}`, 260, (at) => { if (!moved) return; const q = (x) => app.querySelector(`.cb-cell[data-v="${x}"]`); slideFrom(q(moved[1])?.querySelector('.pc'), q(moved[0]), 260, at); }, () => {
+    const c = sig.findIndex((x, i) => x !== lastSq[i]); moved = c >= 0 && s.lastF[c] >= 0 ? [s.lastF[c], s.lastT[c]] : null; if (!moved) return;
+    sfx(news.some(e => e.k === 'cap' || e.k === 'kcap') ? 'capture' : 'move'); if (s.check.some(Boolean)) setTimeout(() => sfx('check'), 180);
+    if (!S.solo && s.turn === v.my && s.phase === 'play') { setTimeout(() => sfx('turn', 0.8), 320); buzz(40); }
+  });
+  lastSq = sig;
+  onChange('cbo' + id, s.phase, 0, null, () => s.phase === 'over' && setTimeout(() => sfx('gong'), 300));
+}
 function render() {
   const keep = document.activeElement && document.activeElement.id ? { id: document.activeElement.id, v: document.activeElement.value } : null;
   let html;
@@ -343,10 +357,11 @@ function render() {
   app.innerHTML = html; document.title = t('title') + ' · MW Games'; restoreDetails();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); } }
   updateClocks();
+  try { fx(); } catch (e) { console.warn('fx', e); }
 }
 function topBar() {
   return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">${t('back')}</a><span class="brand">${t('title')}</span>
-    <span class="right">${langButton()}${S.code ? `<button class="btn sm ghost" data-a="leave">${t('leave')}</button>` : S.solo ? `<button class="btn sm ghost" data-a="soloquit">${t('done')}</button>` : ''}</span></div>`;
+    <span class="right">${barButtons()}${S.code ? `<button class="btn sm ghost" data-a="leave">${t('leave')}</button>` : S.solo ? `<button class="btn sm ghost" data-a="soloquit">${t('done')}</button>` : ''}</span></div>`;
 }
 function rulesCard() { return `<details class="card"><summary><b>${t('rulesTitle')}</b></summary><div class="small" style="margin-top:8px">${t('rules').map((r, i) => `<p>${i + 1}. ${r}</p>`).join('')}</div></details>`; }
 function viewHome() {

@@ -4,7 +4,8 @@
 
 import { connect, TS, MOCK } from '../js/db.js';
 import { keepDetails } from '../js/keep-open.js';
-import { getLang, setLang, L, langButton } from '../js/i18n.js';
+import { getLang, setLang, L } from '../js/i18n.js';
+import { sfx, onChange, quietTaps, barButtons } from '../js/sfx.js';
 import { makeTranslator } from '../js/tr.js';
 import { EXACT, PATTERNS } from './en.js';
 const TR = makeTranslator(EXACT, PATTERNS);
@@ -16,7 +17,7 @@ const bankOf = (st) => (st?.wordLang === 'en' ? BANK_EN : BANK);
 const catLabel = (c) => (getLang() === 'en' ? CATEGORY_LABEL_EN : CATEGORY_LABEL)[c] || c;
 import qrcode from '../js/qrcode.mjs';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const app = document.getElementById('app');
 const restoreDetails = keepDetails(app);
 const PAIRS = Object.fromEntries([...BANK, ...BANK_EN].map(p => [p.id, p]));
@@ -67,7 +68,7 @@ const hostStale = () => S.meta && S.meta.hostSeen && db.now() - S.meta.hostSeen 
 async function boot() {
   render();
   try { db = await connect(); me = db.uid; }
-  catch (e) { S.error = 'Gagal tersambung ke server permainan. Periksa internet lalu muat ulang halaman. (' + (e.code || e.message) + ')'; render(); return; }
+  catch (e) { S.error = String(e.code || e.message); render(); window.addEventListener('online', () => location.reload(), { once: true }); return; }
   db.onConnection((c) => { S.connected = c; render(); });
   const params = new URLSearchParams(location.search);
   const qRoom = (params.get('room') || '').toUpperCase();
@@ -479,10 +480,13 @@ async function takeOver() {
 }
 
 // ---------- TAMPILAN ----------
+// ---------- suara: hanya saat babak berganti, bunyinya sama di semua HP ----------
+quietTaps();
+function fx() { const st = S.code && S.game?.status; if (st) onChange('uc' + S.code, st, 0, null, () => sfx({ over: 'win', tie: 'check', vote: 'check', out: 'gong', clue: 'turn', lobby: 'morning' }[st] || 'reveal')); }
 function render() {
   const keep = document.activeElement && document.activeElement.id ? { id: document.activeElement.id, v: document.activeElement.value, s: document.activeElement.selectionStart } : null;
   let html = '';
-  if (S.error) html = `<div class="wrap"><div class="banner bad">${esc(S.error)}</div><button class="btn" data-a="reload">Muat ulang</button></div>`;
+  if (S.error) html = `<div class="wrap" data-notr>${topBar()}<div class="banner bad">${L('Tidak tersambung ke server permainan. Game ini butuh internet. Akan dicoba lagi otomatis saat internet kembali.', 'Not connected to the game server. This game needs internet. It will retry by itself when you are back online.')}<br><span class="small">(${esc(S.error)})</span></div><button class="btn primary" data-a="reload">${L('Coba lagi', 'Try again')}</button><p class="small muted center" style="margin-top:12px">${L('Tanpa internet? Benteng Samurai, Warung Makan Oma, Kartu Kilat, Tembak Kapal, dan Catur Berempat tetap bisa dimainkan sendiri.', 'No internet? Samurai Fortress, Oma’s Eatery, Lightning Cards, Sink the Fleet and Four-Player Chess can still be played solo.')}</p></div>`;
   else if (!db) html = `<div class="wrap"><p class="muted center" style="margin-top:40vh">Menyambung…</p></div>`;
   else if (!S.code) html = viewHome();
   else if (!S.meta || !S.game) html = `<div class="wrap"><p class="muted center" style="margin-top:40vh">Memuat room…</p></div>`;
@@ -491,12 +495,13 @@ function render() {
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch {} } }
   if (S.holding) setHold(true);
   updateTimers();
+  try { fx(); } catch (e) { console.warn('fx', e); }
 }
 
 function topBar(title = 'Undercover Samurai') {
   return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Game</a>
     <span class="brand">${esc(title)}</span>
-    <span class="right">${langButton()}${S.code ? `<button class="btn sm ghost" data-a="leave">Keluar</button>` : ''}</span></div>`;
+    <span class="right">${barButtons()}${S.code ? `<button class="btn sm ghost" data-a="leave">Keluar</button>` : ''}</span></div>`;
 }
 
 function viewHome() {

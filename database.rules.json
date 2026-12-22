@@ -4,7 +4,7 @@
     ".write": false,
     "rooms": {
       "$code": {
-        ".write": "auth != null && $code.matches(/^[A-Z]{4}$/) && (!data.exists() || data.child('meta/createdAt').val() < now - 86400000) && newData.child('meta/host').val() === auth.uid",
+        ".write": "auth != null && $code.matches(/^[A-Z]{4}$/) && (!data.exists() || data.child('meta/createdAt').val() < now - 86400000) && newData.child('meta/host').val() === auth.uid || (auth != null && data.exists() && !newData.exists() && data.child('meta/host').val() === auth.uid && data.child('meta/createdAt').val() < now - 86400000)",
         "meta": {
           ".read": "auth != null",
           ".write": "auth != null && data.child('host').val() === auth.uid",
@@ -53,7 +53,150 @@
     "groups": {
       "$gid": {
         ".read": "auth != null",
-        ".write": "auth != null && $gid.matches(/^[A-Z]{6}$/)"
+        ".write": "auth != null && $gid.matches(/^[A-Z]{6}$/) && !data.exists() && newData.child('name').isString()",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+        },
+        "created": {
+          ".validate": "newData.isNumber()"
+        },
+        "used": {
+          ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+          "$w": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "games": {
+          ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+          "$x": {
+            ".validate": "newData.hasChildren(['at'])"
+          }
+        },
+        "ratings": {
+          "$w": {
+            ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+            "$p": {
+              ".validate": "newData.isNumber() && newData.val() >= -10 && newData.val() <= 10"
+            }
+          }
+        },
+        "players": {
+          ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+          "$p": {
+            ".validate": "newData.child('name').isString()",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "$k": {
+              ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+            }
+          }
+        },
+        "pn": {
+          "players": {
+            ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+            "$p": {
+              ".validate": "newData.child('name').isString()",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "$k": {
+                ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "kk": {
+          "players": {
+            ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+            "$p": {
+              ".validate": "newData.child('name').isString()",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "$k": {
+                ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "jk": {
+          "players": {
+            ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+            "$p": {
+              ".validate": "newData.child('name').isString()",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "$k": {
+                ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "cb": {
+          "players": {
+            ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+            "$p": {
+              ".validate": "newData.child('name').isString()",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "$k": {
+                ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "tk": {
+          "players": {
+            ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+            "$p": {
+              ".validate": "newData.child('name').isString()",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "$k": {
+                ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "bs": {
+          "players": {
+            ".write": "auth != null && newData.exists() && root.child('groups/' + $gid + '/name').exists()",
+            "$p": {
+              ".validate": "newData.child('name').isString()",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "$k": {
+                ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }

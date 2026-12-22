@@ -101,6 +101,7 @@ export function startBattle(s0, rng = Math.random) {
   for (const p of s.players) if (!s.boards[p]) { const b = randomBoard(s.opts.size, s.opts.fleet, s.opts.mines, rng); s.boards[p] = { ships: canonShips(b.ships, s.opts.fleet), mine: b.mine, decoy: null, decoyBy: [] }; }
   s.phase = 'battle'; s.seq++;
   if (s.opts.firing === 'turn' && !s.alive[s.players[s.turn]]) s.turn = 0;
+  if (s.opts.firing === 'turn') s.first = s.players[s.turn];
   return s;
 }
 
@@ -176,6 +177,11 @@ function fire(s, shooters, shot, rng, ev) {
   ev.push(e);
 }
 function finishCheck(s) {
+  // Keluarga, 2 pemain, giliran: bila penembak pertama menang lebih dulu, lawannya mendapat 1 tembakan penutup (jumlah tembakan jadi sama)
+  if (s.last) s.alive[s.last] = s.boards[s.last].ships.some(sh => !isSunk(s, s.last, sh));
+  else if (s.opts.mode === 'keluarga' && s.opts.firing === 'turn' && s.players.length === 2 && !s.teams && s.first) {
+    const other = s.players.find(p => p !== s.first); if (s.alive[s.first] && !s.alive[other]) { s.last = other; s.alive[other] = true; s.skip[other] = false; s.log.push({ closing: other }); return; }
+  }
   const alive = s.players.filter(p => s.alive[p]);
   if (s.teams) {
     const teamsAlive = [...new Set(alive.map(p => s.teams[p]))];

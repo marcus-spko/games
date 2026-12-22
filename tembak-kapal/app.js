@@ -3,7 +3,8 @@
 
 import { TS, MOCK } from '../js/db.js';
 import { keepDetails } from '../js/keep-open.js';
-import { getLang, setLang, L, langButton } from '../js/i18n.js';
+import { getLang, setLang, L } from '../js/i18n.js';
+import { sfx, buzz, onChange, animate, barButtons } from '../js/sfx.js';
 import { makeTranslator } from '../js/tr.js';
 import { EXACT, PATTERNS } from './en.js';
 const TR = makeTranslator(EXACT, PATTERNS);
@@ -11,7 +12,7 @@ const confirmT = (m) => confirm(TR.tr(m));
 import * as T from './engine.js';
 import qrcode from '../js/qrcode.mjs';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const GAME = 'tk';
 const app = document.getElementById('app');
 const restoreDetails = keepDetails(app);
@@ -290,6 +291,19 @@ async function sendPower(pw) {
 }
 
 // ---------- TAMPILAN ----------
+// ---------- suara & gerak ----------
+function fx() {
+  const v = S.solo || (S.code && S.game) ? view() : null; const p = v?.pub; if (!p || v.status === 'lobby' || v.status === 'place') return; const id = S.solo ? 'solo' : S.code; const shots = (p.log || []).filter(e => e.by && !e.power); const total = Object.values(p.shots || {}).reduce((a, m) => a + Object.keys(m || {}).length, 0);
+  onChange('tk' + id, `${total}|${(p.log || []).length}|${p.turn}|${p.round}`, 620, (at) => {
+    if (v.status !== 'battle') return; const gs = app.querySelectorAll('.bgrid');
+    for (const e of shots) { const G2 = e.target === S.target ? gs[0] : e.target === v.me && v.board ? gs[1] : null; if (!G2) continue; for (const c of e.cells || []) animate(G2.children[c], [{ transform: 'scale(.2)', filter: 'brightness(3)' }, { transform: 'scale(1.35)', filter: 'brightness(1.8)', offset: 0.45 }, { transform: 'scale(1)', filter: 'none' }], 600, at); }
+  }, () => {
+    if (!shots.length) return sfx('draw'); if (shots.every(e => e.kind === 'radar')) return sfx('radar'); sfx('launch', 0.7);
+    const hit = shots.some(e => e.hits || e.mine), sunk = shots.some(e => e.sunk?.length); setTimeout(() => { sfx(sunk ? 'sunk' : hit ? 'boom' : 'splash'); if (shots.some(e => e.target === v.me && e.hits)) buzz(90); }, 170);
+  });
+  onChange('tkw' + id, v.status, 0, null, () => { if (v.status === 'over') setTimeout(() => sfx(v.result?.draw ? 'gong' : (v.result?.winners || [v.result?.winner]).includes(v.me) ? 'win' : 'lose'), 900); });
+  if (!S.solo) onChange('tkt' + id, String(p.turn), 0, null, () => { if (p.turn === v.me && v.status === 'battle') setTimeout(() => sfx('turn'), 900); });
+}
 function render() {
   const keep = document.activeElement && document.activeElement.id ? { id: document.activeElement.id, v: document.activeElement.value } : null;
   let html;
@@ -300,21 +314,22 @@ function render() {
   app.innerHTML = html; TR.apply(app); restoreDetails();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); } }
   updateTimers();
+  try { fx(); } catch (e) { console.warn('fx', e); }
 }
 function topBar() {
   return `<div class="top"><a class="muted small back" href="../${MOCK ? '?mock=1' : ''}">← Game</a><span class="brand">🚢 Tembak Kapal</span>
-    <span class="right">${langButton()}${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : S.solo ? '<button class="btn sm ghost" data-a="soloquit">Selesai</button>' : ''}</span></div>`;
+    <span class="right">${barButtons()}${S.code ? '<button class="btn sm ghost" data-a="leave">Keluar</button>' : S.solo ? '<button class="btn sm ghost" data-a="soloquit">Selesai</button>' : ''}</span></div>`;
 }
 function rulesCard() {
   return `<details class="card"><summary><b>${L('Cara main singkat', 'Quick rules')}</b></summary><div class="small" style="margin-top:8px" data-notr>${L(`
     <p>1. Susun armadamu di papan rahasia (kapal lurus; boleh menempel kapal lain, asal tidak menumpuk).</p>
     <p>2. Tembak petak di papan lawan: · meleset, 🔥 kena, ☠️ tenggelam. Armada terakhir yang tersisa menang.</p>
-    <p>3. <b>2 pemain:</b> bergiliran. <b>3–4 pemain:</b> Serentak, semua memilih tembakan lalu dibuka bersamaan.</p>
+    <p>3. <b>2 pemain:</b> bergiliran. <b>3–4 pemain:</b> Serentak, semua memilih tembakan lalu dibuka bersamaan. Mode Keluarga 2 pemain: kalau penembak pertama menang lebih dulu, lawannya mendapat 1 tembakan penutup.</p>
     <p>4. <b>Mode Seru, jurus per kapal</b> (tiap jurus sekali per game, hilang kalau kapalnya tenggelam): Kapal Induk 📡 Radar (jumlah petak kapal di area 3×3; pemilik papan melihat area yang dipindai), Kapal Perang 💣 Bom Silang (5 petak), Kapal Selam 🚀 Torpedo (sepanjang baris sampai kapal pertama). Ketiganya menggantikan tembakan. Jurus bertahan dipakai sebelum menembak, tanpa menghabiskan giliran: Kapal Patroli 🧭 Geser (pindahkan 1 kapal yang belum kena 1 petak, atau putar), Sekoci 🎭 Umpan (1 petak kosong terbaca "kena"; radar tidak tertipu; terbongkar dan poinnya dicabut di akhir game). Plus 💥 ranjau tersembunyi: penembaknya kehilangan tembakan berikutnya dan satu petak kapalnya terbongkar.</p>
     <p>5. Poin: kena +1, tenggelam + ukuran kapal, menang +10.</p>`, `
     <p>1. Place your fleet on your secret board (ships are straight; they may touch each other but not overlap).</p>
     <p>2. Fire at squares on a rival's board: · miss, 🔥 hit, ☠️ sunk. The last fleet afloat wins.</p>
-    <p>3. <b>2 players:</b> take turns. <b>3–4 players:</b> Simultaneous: everyone picks a shot, then all shots are revealed together.</p>
+    <p>3. <b>2 players:</b> take turns. <b>3–4 players:</b> Simultaneous: everyone picks a shot, then all shots are revealed together. Family mode with 2 players: if the first shooter wins first, the rival gets 1 closing shot.</p>
     <p>4. <b>Wild mode, one power per ship</b> (each once per game, lost if that ship sinks): Carrier 📡 Radar (counts ship squares in a 3×3 area; the board owner sees which area was scanned), Battleship 💣 Cross Bomb (5 squares), Submarine 🚀 Torpedo (runs along a row until the first ship). These three replace your shot. Defensive powers are used before you fire and do not cost your turn: Patrol Boat 🧭 Shift (move one undamaged ship 1 square, or rotate it), Dinghy 🎭 Decoy (one empty square reads as "hit"; radar is not fooled; revealed and its point removed at the end). Plus a 💥 hidden mine: whoever hits it loses their next shot and one square of their own fleet is revealed.</p>
     <p>5. Points: hit +1, sink + ship size, win +10.</p>`)}</div></details>`;
 }
@@ -437,6 +452,7 @@ function placeTap(i) {
 }
 // ----- pertempuran -----
 function logText(e, nm, n = 8) {
+  if (e.closing) return L(`🎯 Tembakan penutup: ${esc(nm(e.closing))} mendapat 1 tembakan terakhir supaya jumlah tembakan sama.`, `🎯 Closing shot: ${esc(nm(e.closing))} gets 1 last shot so both sides fire equally often.`);
   if (e.skipped) return L(`⏭️ ${esc(nm(e.skipped))} kehilangan tembakan (kena ranjau).`, `⏭️ ${esc(nm(e.skipped))} loses a shot (hit a mine).`);
   if (e.power === 'geser') return L(`🧭 ${esc(nm(e.by[0]))} memakai Geser: satu kapalnya berpindah tempat.`, `🧭 ${esc(nm(e.by[0]))} used Shift: one of their ships moved.`);
   if (e.power === 'umpan') return L(`🎭 ${esc(nm(e.by[0]))} memasang Umpan di papannya.`, `🎭 ${esc(nm(e.by[0]))} set a Decoy on their board.`);

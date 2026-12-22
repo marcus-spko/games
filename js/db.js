@@ -18,10 +18,26 @@ export const MOCK = params.get('mock') === '1';
 
 let api = null;
 
+const CONNECT_MS = 15000; // sinyal menggantung: beri tahu pemain, jangan menunggu tanpa akhir
 export async function connect() {
   if (api) return api;
-  api = MOCK ? await mockApi() : await firebaseApi();
-  return api;
+  const late = new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'timeout' })), CONNECT_MS));
+  const a = await Promise.race([MOCK ? mockApi() : firebaseApi(), late]);
+  api = trackRooms(a); return api;
+}
+// Room yang dibuat HP ini dicatat, lalu dihapus sendiri setelah lewat 24 jam supaya database tidak menumpuk.
+const RK = 'mwg_myrooms'; const DAY = 86400000;
+const readRooms = () => { try { return JSON.parse(localStorage.getItem(RK)) || {}; } catch { return {}; } };
+const writeRooms = (o) => { try { localStorage.setItem(RK, JSON.stringify(o)); } catch {} };
+function trackRooms(a) {
+  const set = a.set; a.set = async (p, v) => { const r = await set(p, v); const m = /^rooms\/([A-Z]{4})$/.exec(p); if (m) writeRooms({ ...readRooms(), [m[1]]: a.now() }); return r; };
+  setTimeout(async () => {
+    const mine = readRooms();
+    for (const [c, t] of Object.entries(mine)) if (a.now() - t > DAY + 60000) {
+      try { const m = await a.get(`rooms/${c}/meta`); if (m && m.host === a.uid && a.now() - m.createdAt > DAY) await a.remove(`rooms/${c}`); delete mine[c]; writeRooms(mine); } catch { /* dicoba lagi lain kali */ }
+    }
+  }, 8000);
+  return a;
 }
 
 async function firebaseApi() {
