@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#12131a"><title>Ronda Malam · versi uji</title>
+<link rel="icon" href="../../icons/icon-192.png"><link rel="stylesheet" href="../../css/app.css">
+<style>
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#app { height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; }
+#bar b { flex: 1; font-size: 15px; } #rice { background: #f5b83d; color: #1a1205; font-weight: 800; border-radius: 10px; padding: 6px 10px; font-size: 15px; } #rice.hit { background: #e5484d; color: #fff; }
+#map { flex: 1 1 0; min-height: 0; position: relative; } canvas { width: 100%; height: 100%; display: block; }
+#msg { position: absolute; left: 10px; right: 10px; bottom: 8px; text-align: center; background: #12131ae6; border-radius: 10px; padding: 8px; font-size: 14px; font-weight: 700; pointer-events: none; }
+#msg:empty { display: none; }
+#panel { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); } .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tb { border: 2px solid #ffffff22; background: #22253a; color: var(--text); border-radius: 12px; min-height: 52px; padding: 6px; font: 700 14px system-ui, sans-serif; line-height: 1.2; } .tb small { display: block; font-weight: 500; font-size: 12px; color: #b9bdd0; margin-top: 2px; }
+.tb.on { border-color: #f5b83d; background: #3a3219; } .tb:disabled { opacity: .4; }
+.dots { font-size: 14px; font-weight: 700; margin: 6px 0; display: flex; justify-content: space-between; align-items: center; } .dots i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #f5b83d; margin-left: 4px; } .dots i.off { background: #ffffff22; }
+table.fc { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; } .fc th { color: #b9bdd0; font-weight: 600; padding: 2px; font-size: 12px; } .fc td { border: 1px solid #ffffff1f; text-align: center; height: 30px; padding: 2px; } .fc td:first-child { width: 74px; color: #b9bdd0; font-size: 12px; }
+.k { display: inline-flex; align-items: center; gap: 3px; margin: 0 3px; white-space: nowrap; } .k i { display: inline-block; border-radius: 50%; } .k .tuyul { width: 11px; height: 11px; background: #7fe0b2; } .k .celeng { width: 16px; height: 11px; border-radius: 4px; background: #b48a5f; } .k .buto { width: 17px; height: 17px; background: #e5484d; }
+.ov { position: fixed; inset: 0; background: #12131af2; overflow: auto; z-index: 5; } .ov .wrap { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px; } .ov h1 { font-size: 24px; margin: 0; }
+.who { display: grid; grid-template-columns: 22px 1fr; gap: 4px 10px; font-size: 14px; align-items: center; } .who i { width: 18px; height: 18px; border-radius: 50%; display: block; }
+</style></head>
+<body><div id="app"><div id="bar"></div><div id="map"><canvas id="cv"></canvas><div id="msg"></div></div><div id="panel"></div></div><div id="ov"></div>
+<script type="module" src="app.js"></script></body></html>
