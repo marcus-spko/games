@@ -1,0 +1,42 @@
+"""Menyusun hasil render menjadi berkas game: kabut per lapis, versi malam & subuh, lembar gerak tokoh."""
+import cv2, numpy as np, glob, os, json, sys
+I = '/home/claude/kt'; O = os.path.abspath(os.path.dirname(__file__) + '/../../../lab/kejar-tuyul/img'); os.makedirs(O, exist_ok=True); META = {}
+rd = lambda p: cv2.imread(p, cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
+def save(n, a, q=86): cv2.imwrite(f'{O}/{n}.webp', (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])
+hx = lambda c: np.array([int(c[i:i+2], 16) / 255 for i in (5, 3, 1)], np.float32)
+def fbm(w, h, s0, seed, oct=5, ax=1):
+    g = np.random.RandomState(seed); out = np.zeros((h, w), np.float32); a = 1; t = 0
+    for o in range(oct):
+        nx, ny = max(2, int(s0 * 2 ** o)), max(2, int(s0 * 2 ** o * h / w * ax)); q = g.rand(ny + 1, nx).astype(np.float32); q = np.concatenate([q, q[:, :1]], 1); out += a * cv2.resize(q, (w, h), interpolation=cv2.INTER_CUBIC); t += a; a *= .52
+    return out / t
+# tema: warna langit atas/bawah, kabut, tingkat warna benda
+T = {'malam': dict(top='#071a30', mid='#164a63', bot='#5f9fa6', haze='#5b9aa4', lit=(1, 1, 1), sat=.75, glow='#d8f4ff'), 'subuh': dict(top='#3d4f86', mid='#e08a5c', bot='#ffd58c', haze='#f3b478', lit=(.80, .98, 1.22), sat=.95, glow='#fff0c4')}
+def langit(t, name):
+    w, h = 1600, 900; y = np.linspace(0, 1, h)[:, None, None]; A, M, B = hx(t['top']), hx(t['mid']), hx(t['bot']); k = np.clip(y / .52, 0, 1) ** .9; k2 = np.clip((y - .42) / .4, 0, 1) ** .8; im = (A * (1 - k) + M * k) * (1 - k2) + B * k2; im = np.repeat(im, w, 1).astype(np.float32)
+    cx, cy = 1130, 330 if name == 'malam' else 560; X, Y = np.meshgrid(np.arange(w), np.arange(h)); d = np.hypot(X - cx, Y - cy); G = hx(t['glow']); im += G * (np.exp(-d / 95) * .55 + np.exp(-d / 330) * .34)[..., None]
+    c = fbm(w, h, 3, 4, 6, 3.4); c2 = fbm(w, h, 5, 9, 5, 4); cl = np.clip((c * .6 + c2 * .4 - .5) * 3.4, 0, 1) * np.clip(1.15 - abs(y[..., 0] - .32) * 1.7, 0, 1); near = np.exp(-d / 420); cc = (M * .8 + B * .25)[None, None] * (1 - near[..., None]) + (G * .92) * near[..., None]; im = im * (1 - cl[..., None] * .62) + cc * cl[..., None] * .62
+    if name == 'malam':
+        g = np.random.RandomState(3)
+        for _ in range(260): x, yy, b = g.randint(w), int(g.rand() ** 1.5 * 430), g.rand(); im[yy, x] += b * .8 * (1 - cl[yy, x]) * (d[yy, x] > 190)
+    r_ = 46 if name == 'malam' else 60; disk = np.clip((r_ - d) / 1.5 + .5, 0, 1); tx = 1 - .16 * np.clip((fbm(w, h, 34, 12, 4, 1) - .47) * 5, 0, 1); im = im * (1 - disk[..., None]) + (np.array([.86, .97, 1.0] if name == 'malam' else [.78, .95, 1.0]) * tx[..., None]) * disk[..., None]
+    im += (np.random.RandomState(1).rand(h, w, 1) - .5) / 170; save(f'langit_{name}', im.astype(np.float32), 90)
+def lapis(n, haze, blur, ppu_out, bright, floor):
+    a = rd(f'{I}/latar/{n}.png'); s = ppu_out / 60; h, w = a.shape[:2]; pm = a.copy(); pm[..., :3] *= pm[..., 3:]; pad = 60; pm = np.concatenate([pm[:, -pad:], pm, pm[:, :pad]], 1)
+    if blur: pm = cv2.GaussianBlur(pm, (0, 0), blur)
+    pm = pm[:, pad:-pad]; pm = cv2.resize(pm, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA); al = pm[..., 3:]; c = pm[..., :3] / np.maximum(al, 1e-4); H = al.shape[0]; yy = np.linspace(0, 1, H)[:, None, None]
+    lum = c.max(2, keepdims=True); warm = np.clip((c[..., 2:3] - c[..., :1]) * 2.2 * lum, 0, 1) * (lum > .55) # jendela menyala tetap menembus kabut
+    for k, t in T.items():
+        q = c * bright; g = q @ np.array([.11, .59, .3], np.float32); q = g[..., None] * (1 - t['sat']) + q * t['sat']; q = q * np.array(t['lit'][::1], np.float32); hz = np.clip(haze + (1 - haze) * floor * yy ** 2.2, 0, 1); hz = hz * (1 - .62 * warm); im = q * (1 - hz) + hx(t['haze']) * hz; save(f'{n}_{k}', np.concatenate([im, al], 2), 84)
+    META[n] = dict(w=al.shape[1], h=H)
+def lembar(n, pola, ppu):
+    F = [f for p in pola for f in sorted(glob.glob(f'{I}/{n}/{p}*.png'))]; ims = [rd(f) for f in F]; s = ppu / 170; h, w = ims[0].shape[:2]; W_, H_ = round(w * s), round(h * s); cols = 8; rows = -(-len(F) // cols); S_ = np.zeros((rows * H_, cols * W_, 4), np.float32)
+    for i, a in enumerate(ims): a = a.copy(); a[..., :3] *= a[..., 3:]; a = cv2.resize(a, (W_, H_), interpolation=cv2.INTER_AREA); a[..., :3] /= np.maximum(a[..., 3:], 1e-4); S_[i // cols * H_:(i // cols + 1) * H_, i % cols * W_:(i % cols + 1) * W_] = a
+    save(n, S_, 90); idx = {}; [idx.setdefault(''.join(c for c in os.path.basename(f)[:-4] if not c.isdigit()), []).append(i) for i, f in enumerate(F)]; META[n] = dict(fw=W_, fh=H_, cols=cols, idx={k: [v[0], len(v)] for k, v in idx.items()})
+for k, t in T.items(): langit(t, k)
+lapis('a', .60, 1.2, 44, 1.0, .9); lapis('b', .52, 1.4, 52, 1.0, .75); lapis('c', .34, 1.1, 60, 1.05, .55); lapis('d', .16, .8, 60, .62, .30)
+if len(glob.glob(f'{I}/celeng/*.png')) == 10: lembar('sari', ['lari', 'diam', 'lompat', 'jatuh', 'menang'], 170); lembar('tuyul', ['lari', 'ejek'], 170); lembar('celeng', ['lari'], 150)
+for f in glob.glob(f'{I}/benda/*.png') + glob.glob(f'{I}/tanah/*.png'):
+    n = os.path.basename(f)[:-4]
+    if n == 'kerbau': continue
+    a = rd(f); save(n, a, 88); META[n] = dict(w=a.shape[1], h=a.shape[0])
+json.dump(META, open(O + '/meta.json', 'w')); print('total', sum(os.path.getsize(f) for f in glob.glob(O + '/*')) // 1024, 'KB', {os.path.basename(f): os.path.getsize(f) // 1024 for f in glob.glob(O + '/*.webp')})
