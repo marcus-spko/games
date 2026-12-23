@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#070b1c"><title>Ronda Malam · uji gambar 3D</title>
+<link rel="icon" href="../../icons/icon-192.png">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #070b1c; color: #fff; font-family: system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#vig { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 48%, transparent 52%, #02041499 100%); }
+#fps { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font: 700 13px system-ui; background: #000a; padding: 4px 10px; border-radius: 10px; white-space: nowrap; }
+#bar { position: fixed; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#bar button, #bar a { min-height: 48px; border: 0; border-radius: 12px; font: 700 14px system-ui; color: #fff; background: #1b2550e6; display: flex; align-items: center; justify-content: center; text-decoration: none; } #bar button.on { background: #f0a733; color: #1d1204; }
+#cap { position: fixed; left: 20px; right: 20px; bottom: 96px; text-align: center; font-size: 18px; line-height: 1.35; text-shadow: 0 2px 8px #000, 0 0 2px #000; opacity: 0; transition: opacity .5s; }
+#ttl { position: fixed; left: 0; right: 0; top: 13%; text-align: center; font: 900 46px/1 Georgia, serif; color: #ffd88a; text-shadow: 0 3px 0 #5a2a0a, 0 0 26px #ff9a2e; opacity: 0; transition: opacity .9s; } #ttl small { display: block; font: 600 16px system-ui; color: #fff; text-shadow: 0 2px 6px #000; margin-top: 10px; }
+.bx { position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height .6s; pointer-events: none; } #b1 { top: 0; } #b2 { bottom: 0; } body.film .bx { height: 7%; } body.film #bar, body.film #fps { opacity: 0; pointer-events: none; }
+#load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #070b1c; font-weight: 700; text-align: center; padding: 20px; }
+</style><script type="importmap">{ "imports": { "three": "../diorama-3d/vendor/three.module.min.js" } }</script></head>
+<body><canvas id="c"></canvas><div id="vig"></div><div class="bx" id="b1"></div><div class="bx" id="b2"></div><div id="ttl">Ronda Malam<small>Jaga lumbung sampai fajar</small></div><div id="cap"></div><div id="fps"></div>
+<div id="bar"><button data-m="main" class="on">Kamera main</button><button data-m="dekat">Lebih dekat</button><button data-m="film">▶ Pembuka</button></div><div id="load">Memuat desa…</div>
+<script type="module" src="app.js"></script></body></html>

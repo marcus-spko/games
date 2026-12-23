@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12131a">
+<title>Benteng Samurai · MW Games</title>
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../../icons/icon-192.png">
+<link rel="stylesheet" href="../../css/app.css">
+<style>
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; background: #12131a; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .hud { position: fixed; left: 0; right: 0; z-index: 2; pointer-events: none; }
+  .hud > * { pointer-events: auto; }
+  #top { top: 0; padding: calc(6px + env(safe-area-inset-top)) 8px 6px; background: rgba(18, 19, 26, .97); } /* sedikit tembus: latar buram penuh di atas kanvas WebGL bisa memicu salah potong tampilan di Chrome */
+  .tbar { display: flex; align-items: center; gap: 8px; height: 44px; }
+  .tbar button { color: var(--text); background: #ffffff14; border: 1px solid #ffffff22; border-radius: 10px; font: 700 15px system-ui, sans-serif; min-width: 44px; height: 44px; padding: 0 10px; }
+  #clock { flex: 1; text-align: center; font: 800 18px ui-monospace, monospace; letter-spacing: .5px; }
+  #clock.sd { color: var(--red); }
+  #clock small { display: block; font: 600 10px system-ui, sans-serif; color: var(--muted); letter-spacing: 0; margin-top: -2px; }
+  #foeTag { position: fixed; z-index: 2; left: 8px; font: 800 11px system-ui, sans-serif; color: #fff; background: #c2303a; border-radius: 8px; padding: 3px 8px; pointer-events: none; letter-spacing: .5px; }
+  #meTag { position: fixed; z-index: 2; left: 8px; font: 800 11px system-ui, sans-serif; color: #0b2a17; background: #3fd68a; border-radius: 8px; padding: 3px 8px; pointer-events: none; letter-spacing: .5px; }
+  #split { position: fixed; left: 0; right: 0; height: 3px; z-index: 2; background: linear-gradient(90deg, #c2303a, #f5b83d, #c2303a); pointer-events: none; }
+  #sendBanner { position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); font: 800 14px system-ui, sans-serif; color: #1a1205; background: var(--gold); border-radius: 12px; padding: 6px 12px; display: none; pointer-events: none; white-space: nowrap; }
+  #cancelSend { position: fixed; z-index: 3; right: 8px; display: none; background: #000a; color: #fff; border: 1px solid #ffffff44; border-radius: 10px; padding: 5px 10px; font: 700 13px system-ui, sans-serif; }
+  .lnum { position: fixed; z-index: 2; transform: translate(-50%, -50%); pointer-events: none; text-align: center; font: 900 22px system-ui, sans-serif; color: #fff; text-shadow: 0 2px 4px #000, 0 0 2px #000; display: none; }
+  .lnum em { display: block; font: 800 10px system-ui, sans-serif; color: var(--gold); font-style: normal; }
+  #bottom { bottom: 0; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(18, 19, 26, .97); }
+  .brow { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  #rice { font: 800 18px ui-monospace, monospace; background: #00000080; border-radius: 10px; padding: 4px 10px; border: 1px solid #ffffff1c; }
+  #rice small { font: 600 11px system-ui, sans-serif; color: var(--muted); }
+  #rainBtn { margin-left: auto; border-radius: 12px; border: 1px solid #5aa9ff88; background: #1b2c46; color: #dbe9ff; font: 700 13px system-ui, sans-serif; padding: 6px 12px; min-height: 40px; }
+  #rainBtn:disabled { opacity: .4; }
+  #rainBtn.sel { background: #5aa9ff; color: #071426; }
+  #cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .cardb { position: relative; border-radius: 12px; border: 2px solid #ffffff1f; background: #22253a; padding: 2px 0 3px; color: var(--text); font: 700 10px system-ui, sans-serif; text-align: center; overflow: hidden; }
+  .cardb.atk { background: #3a2226; border-color: #e5484d55; }
+  .cardb img { display: block; width: 100%; height: 44px; object-fit: contain; pointer-events: none; }
+  .cardb .nm { display: block; font-size: 12px; letter-spacing: -.55px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .cardb .cost { display: block; color: var(--gold); font-size: 12px; }
+  .cardb .cdv { position: absolute; inset: 0; background: #000000a0; pointer-events: none; }
+  .cardb.poor { filter: grayscale(.85) brightness(.7); }
+  .cardb.sel { border-color: var(--gold); box-shadow: 0 0 0 2px #f5b83d66; transform: translateY(-3px); }
+  .cardb.lock .cost::after { content: ' 🔒'; }
+  #hint { position: fixed; left: 10px; right: 10px; z-index: 3; text-align: center; font: 650 13px system-ui, sans-serif; background: #1f2a3dee; border: 1px solid #5aa9ff66; color: #e6f0ff; border-radius: 12px; padding: 8px 10px; display: none; pointer-events: none; }
+  #net { position: fixed; left: 50%; top: calc(54px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 4; background: #b8641bee; color: #fff; border-radius: 12px; padding: 6px 14px; font: 700 13px system-ui, sans-serif; display: none; pointer-events: none; white-space: nowrap; }
+  #toast { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 4; background: #000000c8; border-radius: 12px; padding: 8px 14px; font: 700 14px system-ui, sans-serif; display: none; pointer-events: none; text-align: center; max-width: 80%; }
+  .pagrow { position: relative; height: 21px; pointer-events: none; }
+  #pagFoe { margin-top: 3px; } #pagMe { margin-bottom: 4px; }
+  .hp { position: absolute; top: 0; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 1px; pointer-events: none; font: 700 10px ui-monospace, monospace; white-space: nowrap; color: #e9f7ee; }
+  .hp i { display: block; width: 38px; height: 6px; background: #000a; border-radius: 3px; overflow: hidden; border: 1px solid #ffffff22; }
+  .hp i b { display: block; height: 100%; background: #3fd68a; transition: width .25s, background .25s; }
+  .hp.foe { color: #ffd0d0; } .hp.foe i { border-color: #e5484d66; } .hp.down { opacity: .5; }
+  .float { position: fixed; z-index: 1; pointer-events: none; font: 800 14px system-ui, sans-serif; color: #ffe27a; text-shadow: 0 1px 3px #000; transform: translate(-50%, -50%); }
+  .ov { position: fixed; inset: 0; z-index: 10; background: #12131af4; overflow-y: auto; display: none; }
+  .ov.show { display: block; }
+  .ov .wrap { padding-bottom: 40px; }
+  .ov h1 { font-size: 28px; margin: 14px 0 2px; }
+  .modes { display: grid; gap: 10px; margin: 16px 0; }
+  .modes .btn small { display: block; font-weight: 500; font-size: 12px; opacity: .85; margin-top: 2px; }
+  .seg { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  .seg span { font-size: 13px; color: var(--muted); min-width: 92px; }
+  .seg button { border-radius: 10px; border: 1px solid #ffffff2a; background: #ffffff10; color: var(--text); font: 700 13px system-ui, sans-serif; padding: 6px 12px; min-height: 40px; }
+  .seg button.on { background: var(--gold); color: #1a1205; border-color: var(--gold); }
+  details.card { margin-top: 12px; } details.card summary { font-weight: 700; cursor: pointer; }
+  details.card li { margin: 4px 0; font-size: 14px; }
+  .stats { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; font-size: 14px; margin: 12px 0; }
+  .stats b { text-align: right; }
+  #err { position: fixed; inset: 30% 16px auto; z-index: 20; background: #3e2b2b; border: 1px solid #7a4646; padding: 14px; border-radius: 12px; display: none; }
+  #fps { position: fixed; right: 8px; bottom: 150px; z-index: 2; font: 700 11px ui-monospace, monospace; background: #000a; padding: 2px 6px; border-radius: 6px; display: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "../diorama-3d/vendor/three.module.min.js" } }</script>
+<style>#fps{position:fixed;left:50%;transform:translateX(-50%);bottom:2px;z-index:50;font:700 12px system-ui,sans-serif;color:#fff;background:#000a;padding:2px 8px;border-radius:8px;pointer-events:none;white-space:nowrap}</style></head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="top"><div class="tbar"><button id="pauseBtn" aria-label="Pause">II</button><div id="clock">6:00</div><button id="helpBtn">?</button></div><div class="pagrow" id="pagFoe"></div></div>
+<div id="foeTag">LAWAN</div><div id="meTag">ANDA</div><div id="split"></div>
+<div id="sendBanner"></div><button id="cancelSend">✕</button><div id="lnums"></div>
+<div class="hud" id="bottom">
+  <div class="pagrow" id="pagMe"></div>
+  <div class="brow"><div id="rice"></div><button id="rainBtn"></button></div>
+  <div id="cards"></div>
+</div>
+<div id="hint"></div><div id="net"></div><div id="toast"></div><div id="hps"></div><div id="floats"></div><div id="fps"></div>
+
+<div class="ov show" id="start"><div class="wrap">
+  <p class="small"><a href="../../" id="backLink">← MW Games</a> · <a href="./">Gambar BARU</a> · <a href="./?lama=1">Gambar LAMA</a></p>
+  <h1 id="title">Benteng Samurai</h1>
+  <p class="muted small" id="subtitle"></p>
+  <div class="card small" id="intro"></div>
+  <div class="modes">
+    <button class="btn gold" data-mode="mudah"></button>
+    <button class="btn primary" data-mode="sulit"></button>
+    <button class="btn" id="pvpBtn"></button>
+  </div>
+  <div class="seg" id="langSeg"><span></span><button data-lang="id">Indonesia</button><button data-lang="en">English</button></div>
+  <div class="seg" id="sndSeg"><span></span><button data-snd="sfx"></button><button data-snd="music"></button></div>
+  <div class="seg" id="qualSeg"><span></span><button data-q="hemat"></button><button data-q="tinggi"></button><button data-q="maks"></button></div>
+  <p class="muted small center" id="loadMsg"></p>
+  <details class="card" open><summary id="howTitle"></summary><ul id="howList"></ul></details>
+</div></div>
+
+<div class="ov" id="pause"><div class="wrap">
+  <h1 id="pauseTitle"></h1>
+  <div class="modes">
+    <button class="btn gold" id="resumeBtn"></button>
+    <button class="btn" id="quitBtn"></button>
+  </div>
+  <div class="seg" id="sndSeg2"><span></span><button data-snd="sfx"></button><button data-snd="music"></button></div>
+  <div class="seg" id="qualSeg2"><span></span><button data-q="hemat"></button><button data-q="tinggi"></button><button data-q="maks"></button></div>
+  <div id="pauseInfo" class="muted small"></div>
+</div></div>
+
+<div class="ov" id="end"><div class="wrap">
+  <h1 id="endTitle"></h1>
+  <p id="endReason" class="muted"></p>
+  <div class="card"><div class="stats" id="endStats"></div></div>
+  <p id="endWait" class="muted center" style="display:none"></p>
+  <div class="modes">
+    <button class="btn gold" id="againBtn"></button>
+    <button class="btn" id="menuBtn"></button>
+  </div>
+</div></div>
+<div class="ov" id="pvp"><div class="wrap" id="pvpBody"></div></div>
+<div id="err">Perangkat ini tidak bisa menampilkan 3D (WebGL). / This device cannot show 3D (WebGL).</div>
+<script type="module" src="app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});</script>
+</body>
+</html>
