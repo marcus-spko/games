@@ -1,5 +1,5 @@
 // Empat dokter: membaca bentuk dari tokoh.bin, wajah digambar di kanvas (6 ekspresi), gerakan memanjang-memendek seperti kartun.
-import { T, bahan } from './gaya.js?v=2';
+import { T, bahan } from './gaya.js?v=3';
 export const URUT = ['bima', 'ayu', 'broto', 'sekar'];
 const EK = ['biasa', 'kedip', 'senang', 'kaget', 'sedih', 'tekad'], SEL = 256;
 function lukisWajah(nm) { const c = document.createElement('canvas'); c.width = SEL * 3; c.height = SEL * 2; const x = c.getContext('2d'); const tua = nm === 'broto', cewek = nm === 'ayu' || nm === 'sekar', gl = '#2a1830', al = { bima: '#2a1c2c', ayu: '#5a2c1c', broto: null, sekar: '#4a2a3a' }[nm];

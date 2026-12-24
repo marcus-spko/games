@@ -1,11 +1,11 @@
 // Juragan Klinik 3D — mesin aturan murni (tanpa tampilan). Turunan juragan-klinik/engine.js untuk papan 10×6, 2–4 pemain,
-// ditambah tiga pembeda: ambulans keliling, musim penyakit, dan keahlian dokter. s.ev = daftar kejadian satu aksi, untuk ditampilkan.
+// ditambah tiga pembeda: pasien darurat (ambulans), musim penyakit, dan keahlian acak. s.ev = daftar kejadian satu aksi, untuk ditampilkan.
 // Perbaikan atas monopoli asli: batas putaran, tidak ada yang tersingkir (kekurangan kas → utang bank),
 // pilih 1 atau 2 dadu, kartu berpilihan, jual-beli lahan sederhana. Pemenang: nilai usaha tertinggi.
 
 export const START_CASH = 1500, PASS_START = 200, JAIL_FEE = 50, TAX = 100, SEMINAR_FEE = 50, SEMINAR_BONUS = 0.25, DEBT_INTEREST = 0.10;
 export const JAIL = 9, GO_JAIL = 23;
-export let SEAT_BONUS = 70; // kompensasi giliran belakangan (hasil simulasi: pemain pertama diuntungkan)
+export let SEAT_BONUS = 110; // kompensasi giliran belakangan (hasil simulasi: pemain pertama diuntungkan)
 export function setSeatBonus(v) { SEAT_BONUS = v; }
 const G = (k) => k; // penanda kawasan
 // t: start | lot | card | util | jail | free | gojail | tax | seminar
@@ -44,11 +44,13 @@ export const N_SQ = BOARD.length;
 export const GROUPS = {}; BOARD.forEach((s, i) => { if (s.t === 'lot') (GROUPS[s.g] = GROUPS[s.g] || []).push(i); });
 export const UTILS = BOARD.map((s, i) => (s.t === 'util' ? i : -1)).filter(i => i >= 0);
 // ---------- pembeda ----------
-export const AHLI = { bima: { jeda: 3 }, ayu: { jeda: 3 }, broto: { jeda: 4 }, sekar: { jeda: 4 } }; // jeda = putaran sampai bisa dipakai lagi
-export const kuliah = (s) => 10 + 5 * Math.floor(s.round / 3), MUSIM_KALI = 1.5, AMB_DASAR = 50, AMB_TINGKAT = 50;
+export const AHLI = { lari: { jeda: 4 }, permen: { jeda: 4 }, kuliah: { jeda: 4 }, operasi: { jeda: 4 }, grosir: { jeda: 3 }, viral: { jeda: 3 } }; // dibagi acak di awal; jeda = putaran sampai bisa dipakai lagi
+export function bagiAhli(n, rng = Math.random) { return shuffle(Object.keys(AHLI), rng).slice(0, n); }
+export const kuliah = (s) => 5 + 5 * Math.floor(s.round / 3), MUSIM_KALI = 1.5, GROSIR = 0.6, VIRAL = 2, nilaiAmbulans = (r) => 80 + 10 * r;
 export const musimAktif = (s) => s.musim && s.round >= s.musim.dari && s.round <= s.musim.sampai ? s.musim.g : null;
-export const upahAmbulans = (s, i) => { const o = s.owner[i]; return o < 0 || s.mort[i] ? 0 : AMB_DASAR + AMB_TINGKAT * (BOARD[i].t === 'lot' ? s.level[i] : 1); };
-export const ahliSiap = (s, p) => !!s.tokoh[p] && s.round >= s.siap[p];
+export const hargaBeli = (s, p, i) => s.diskon[p] ? Math.round(BOARD[i].p * GROSIR / 10) * 10 : BOARD[i].p;
+export const hargaBangun = (s, p, i) => s.diskon[p] ? Math.round(BOARD[i].b * GROSIR / 10) * 10 : BOARD[i].b; // Harga Grosir: berlaku untuk satu pembelian lahan atau satu pembangunan berikutnya
+export const ahliSiap = (s, p) => !!s.ahli[p] && s.round >= s.siap[p];
 export const buyable = (i) => BOARD[i].t === 'lot' || BOARD[i].t === 'util';
 
 // Kartu. Rujukan: langsung terjadi. Pasien: sebagian berisi 2 pilihan.
@@ -68,7 +70,7 @@ export function newGame(n, opts = {}, rng = Math.random, now = 0) {
     n, round: 1, maxRounds: opts.rounds || 15, turnSec: opts.turnSec || 60, turn: 0, phase: 'roll', seq: 0, turnStart: now,
     pos: Array(n).fill(0), cash: Array.from({ length: n }, (_, p) => START_CASH + SEAT_BONUS * p), debt: Array(n).fill(0), jail: Array(n).fill(-1), skip: Array(n).fill(false), seminar: Array(n).fill(false),
     owner: BOARD.map((s, i) => (buyable(i) ? -1 : -2)), level: Array(N_SQ).fill(0), mort: Array(N_SQ).fill(false),
-    tokoh: opts.tokoh || Array(n).fill(''), siap: Array(n).fill(2), kebal: Array(n).fill(false), amb: 14, sopir: null, musim: { g: g0, dari: 2, sampai: 3 }, ev: [],
+    ahli: opts.ahli || bagiAhli(n, rng), diskon: Array(n).fill(false), viral: Array(n).fill(false), siap: Array(n).fill(2), kebal: Array(n).fill(false), amb: -1, ambv: 0, ambr: 1, musim: { g: g0, dari: 2, sampai: 3 }, ev: [],
     dice: [], doubles: 0, again: false, card: null, offer: null, log: [], result: null,
     decks: { rujukan: shuffle(RUJUKAN, rng), pasien: shuffle(PASIEN, rng), ri: 0, pi: 0 },
   };
@@ -80,7 +82,7 @@ export function normalizeState(s) {
   s.owner = arr(s.owner, N_SQ, -2).map((v, i) => (buyable(i) ? v : -2)); s.level = arr(s.level, N_SQ, 0); s.mort = arr(s.mort, N_SQ, false);
   s.dice = Array.isArray(s.dice) ? s.dice : s.dice ? Object.values(s.dice) : [];
   s.log = Array.isArray(s.log) ? s.log : s.log ? Object.values(s.log) : [];
-  s.card = s.card || null; s.offer = s.offer || null; s.result = s.result || null; s.tokoh = arr(s.tokoh, n, ''); s.siap = arr(s.siap, n, 2); s.kebal = arr(s.kebal, n, false); s.sopir = s.sopir || null; s.musim = s.musim || null; s.ev = Array.isArray(s.ev) ? s.ev : [];
+  s.card = s.card || null; s.offer = s.offer || null; s.result = s.result || null; s.ahli = arr(s.ahli, n, ''); s.diskon = arr(s.diskon, n, false); s.viral = arr(s.viral, n, false); s.amb = s.amb ?? -1; s.ambv = s.ambv || 0; s.ambr = s.ambr || 1; s.siap = arr(s.siap, n, 2); s.kebal = arr(s.kebal, n, false); s.musim = s.musim || null; s.ev = Array.isArray(s.ev) ? s.ev : s.ev ? Object.values(s.ev) : [];
   if (s.result) s.result = { ...s.result, worth: arr(s.result.worth, n, 0), winners: Array.isArray(s.result.winners) ? s.result.winners : Object.values(s.result.winners || {}) };
   s.decks = { ...s.decks, rujukan: arr(s.decks?.rujukan, RUJUKAN.length, RUJUKAN[0]), pasien: arr(s.decks?.pasien, PASIEN.length, PASIEN[0]) };
   return s;
@@ -102,6 +104,7 @@ export function rentOf(s, i, diceSum = 7) {
   if (sq.t === 'util') { const both = UTILS.every(u => s.owner[u] === o); r = diceSum * (both ? 10 : 4); }
   else { r = s.level[i] > 0 ? sq.r[s.level[i]] : sq.r[0] * (groupOwner(s, sq.g) === o ? 2 : 1); }
   if (sq.g && musimAktif(s) === sq.g) r = Math.round(r * MUSIM_KALI);
+  if (s.viral[o]) r = Math.round(r * VIRAL);
   if (s.seminar[o]) r = Math.round(r * (1 + SEMINAR_BONUS));
   return r;
 }
@@ -113,7 +116,8 @@ export function worthOf(s, p) {
 
 // ---------- gerak dan petak ----------
 function moveTo(s, p, dest, passStart = true) {
-  s.ev.push({ k: 'jalan', p, dari: s.pos[p], ke: dest, n: (dest - s.pos[p] + N_SQ) % N_SQ });
+  const n = (dest - s.pos[p] + N_SQ) % N_SQ, j = s.amb >= 0 ? (s.amb - s.pos[p] + N_SQ) % N_SQ : 0, dapat = j > 0 && j <= n; s.ev.push({ k: 'jalan', p, dari: s.pos[p], ke: dest, n });
+  if (dapat) { addLog(s, { k: 'jemput', p, sq: s.amb, v: s.ambv }); receive(s, p, s.ambv); s.amb = -1; }
   if (passStart && dest < s.pos[p]) passGo(s, p);
   s.pos[p] = dest;
 }
@@ -179,19 +183,19 @@ function applyCard(s, p, id, opt, rng) {
 export const cur = (s) => s.turn;
 // musim: diramalkan satu putaran sebelumnya, berlaku 2 putaran, lalu 1 putaran tenang yang memuat ramalan berikutnya
 function gantiMusim(s, rng) { if (s.musim && s.round === s.musim.dari) s.ev.push({ k: 'musim', g: s.musim.g }); if (!s.musim || s.round > s.musim.sampai) { const l = Object.keys(GROUPS).filter((g) => g !== s.musim?.g), g = l[Math.floor(rng() * l.length)]; s.musim = { g, dari: s.round + 1, sampai: s.round + 2 }; if (s.round < s.maxRounds) s.ev.push({ k: 'ramalan', g }); } }
-// ambulans: tiap putaran baru, pemain dengan nilai usaha terendah menjadi sopir dan memilih salah satu dadu atau jumlahnya
+// ambulans: sekali tiap putaran, tepat saat giliran pemain yang paling tertinggal, parkir 3–8 petak di depannya; siapa pun yang lebih dulu melewatinya atau berhenti di situ dibayar bank
 export function terendah(s) { let m = 0; for (let p = 1; p < s.n; p++) if (worthOf(s, p) <= worthOf(s, m)) m = p; return m; }
-function panggilAmbulans(s, rng) { const d = [die(rng), die(rng)]; s.sopir = { p: terendah(s), d }; s.phase = 'ambulans'; s.ev.push({ k: 'sopir', p: s.sopir.p, d }); }
-export const pilihanAmbulans = (s) => [...new Set([s.sopir.d[0], s.sopir.d[1], s.sopir.d[0] + s.sopir.d[1]])];
-function nextTurn(s, now, rng, lewat = false) {
+function panggilAmbulans(s, rng) { s.ambr = s.round; let i = (s.pos[s.turn] + 3 + Math.floor(rng() * 6)) % N_SQ; while (s.pos.includes(i)) i = (i + 1) % N_SQ; s.amb = i; s.ambv = nilaiAmbulans(s.round); s.ev.push({ k: 'sirene', p: s.turn, ke: i, v: s.ambv }); }
+function nextTurn(s, now, rng) {
   s.offer = null; s.card = null; s.dice = []; s.doubles = 0; s.again = false; s.offered = false;
   for (let guard = 0; guard < s.n * 2 + 2; guard++) {
     s.turn = (s.turn + 1) % s.n;
-    if (s.turn === 0) { s.round++; if (s.round > s.maxRounds) return finish(s); s.ev.push({ k: 'putaran', v: s.round }); gantiMusim(s, rng); if (!lewat) { panggilAmbulans(s, rng); s.turnStart = now; return; } }
-    s.seminar[s.turn] = false; // bonus seminar berakhir saat giliran pemiliknya tiba lagi
+    if (s.turn === 0) { s.round++; if (s.round > s.maxRounds) return finish(s); s.ev.push({ k: 'putaran', v: s.round }); gantiMusim(s, rng); }
+    s.seminar[s.turn] = false; s.viral[s.turn] = false; // bonus seminar berakhir saat giliran pemiliknya tiba lagi
     if (s.skip[s.turn]) { s.skip[s.turn] = false; addLog(s, { k: 'skipped', p: s.turn }); continue; }
     break;
   }
+  if (s.ambr < s.round && s.turn === terendah(s)) panggilAmbulans(s, rng);
   s.phase = 'roll'; s.turnStart = now;
 }
 function finish(s) {
@@ -201,9 +205,9 @@ function finish(s) {
 export function canBuild(s, p, i) {
   const sq = BOARD[i]; if (sq.t !== 'lot' || s.owner[i] !== p || s.level[i] >= 4 || s.debt[p] > 0) return false;
   if (groupOwner(s, sq.g) !== p || GROUPS[sq.g].some(j => s.mort[j])) return false;
-  return s.cash[p] >= sq.b;
+  return s.cash[p] >= hargaBangun(s, p, i);
 }
-// dr. Sekar: satu tingkat, setengah harga, kawasan tidak harus lengkap
+// Operasi Kilat: satu tingkat, setengah harga, kawasan tidak harus lengkap
 export const bisaOperasi = (s, p) => BOARD.map((_, i) => i).filter((i) => BOARD[i].t === 'lot' && s.owner[i] === p && !s.mort[i] && s.level[i] < 4 && s.debt[p] === 0 && s.cash[p] >= BOARD[i].b / 2);
 export const canSell = (s, p, i) => BOARD[i].t === 'lot' && s.owner[i] === p && s.level[i] > 0;
 export const canMortgage = (s, p, i) => s.owner[i] === p && !s.mort[i] && (BOARD[i].t !== 'lot' || GROUPS[BOARD[i].g].every(j => s.level[j] === 0));
@@ -216,12 +220,6 @@ export function act(s0, p, a, rng = Math.random, now = 0) {
   if (s0.phase === 'over') throw new Error('Game sudah selesai.');
   const s = clone(s0); s.cardRoll = undefined; s.cardCost = undefined; s.ev = [];
   const mine = p === s.turn;
-  if (s.phase === 'ambulans') {
-    if (a.t !== 'sopir' || p !== s.sopir.p) throw new Error('Tunggu ambulans dulu.');
-    if (!pilihanAmbulans(s).includes(a.n)) throw new Error('Langkah ambulans tidak sah.');
-    const dari = s.amb; s.amb = (s.amb + a.n) % N_SQ; s.ev.push({ k: 'ambulans', p, dari, n: a.n, ke: s.amb }); const v = upahAmbulans(s, s.amb), o = s.owner[s.amb]; if (v) { addLog(s, { k: 'darurat', p: o, sq: s.amb, v }); receive(s, o, v); } else s.ev.push({ k: 'kosong', sq: s.amb });
-    s.sopir = null; s.turn = s.n - 1; s.phase = 'manage'; s.round--; lanjutPutaran(s, now, rng); s.seq++; return s;
-  }
   if (a.t === 'answer') { // jawaban tawaran oleh pemain yang ditawari
     if (!s.offer || s.offer.to !== p) throw new Error('Tidak ada tawaran untukmu.');
     const o = s.offer; s.offer = null;
@@ -260,10 +258,10 @@ export function act(s0, p, a, rng = Math.random, now = 0) {
     }
     case 'buy': {
       if (s.phase !== 'buy') throw new Error('Tidak ada lahan untuk dibeli.');
-      const i = s.pos[p]; const price = BOARD[i].p;
+      const i = s.pos[p]; const price = hargaBeli(s, p, i);
       if (s.debt[p] > 0) throw new Error('Lunasi utang dulu.');
       if (s.cash[p] < price) throw new Error('Kas tidak cukup.');
-      s.owner[i] = p; addLog(s, { k: 'buy', p, sq: i, v: price }); s.cash[p] -= price; uang(s, p, -price); s.phase = 'manage'; break;
+      s.owner[i] = p; s.diskon[p] = false; addLog(s, { k: 'buy', p, sq: i, v: price }); s.cash[p] -= price; uang(s, p, -price); s.phase = 'manage'; break;
     }
     case 'skip': if (s.phase !== 'buy') throw new Error('Tidak ada yang dilewati.'); s.phase = 'manage'; break;
     case 'choose': {
@@ -274,7 +272,7 @@ export function act(s0, p, a, rng = Math.random, now = 0) {
     case 'build': {
       if (s.phase !== 'manage' && s.phase !== 'roll') throw new Error('Selesaikan langkahmu dulu.');
       if (!canBuild(s, p, a.sq)) throw new Error('Tidak bisa membangun di sini.');
-      s.level[a.sq]++; addLog(s, { k: 'build', p, sq: a.sq, l: s.level[a.sq] }); s.cash[p] -= BOARD[a.sq].b; uang(s, p, -BOARD[a.sq].b); break;
+      const c = hargaBangun(s, p, a.sq); s.level[a.sq]++; s.diskon[p] = false; addLog(s, { k: 'build', p, sq: a.sq, l: s.level[a.sq] }); s.cash[p] -= c; uang(s, p, -c); break;
     }
     case 'sell': {
       if (!canSell(s, p, a.sq)) throw new Error('Tidak ada bangunan untuk dijual.');
@@ -312,15 +310,17 @@ export function act(s0, p, a, rng = Math.random, now = 0) {
     }
     case 'ahli': { // keahlian dokter: dipakai sebelum mengocok dadu
       if (s.phase !== 'roll') throw new Error('Keahlian dipakai sebelum mengocok dadu.');
-      if (!ahliSiap(s, p) || (s.tokoh[p] === 'ayu' && s.kebal[p])) throw new Error('Keahlian belum siap.');
-      const w = s.tokoh[p]; if (w === 'bima' && s.jail[p] >= 0) throw new Error('Tidak bisa lari saat ditahan Sidak.');
-      if (w === 'bima' && !(a.n >= 1 && a.n <= 6 && a.n % 1 === 0)) throw new Error('Pilih 1 sampai 6 langkah.');
-      if (w === 'sekar' && !bisaOperasi(s, p).includes(a.sq)) throw new Error('Tidak bisa membangun di sini.');
+      if (!ahliSiap(s, p) || (s.ahli[p] === 'permen' && s.kebal[p]) || (s.ahli[p] === 'grosir' && s.diskon[p])) throw new Error('Keahlian belum siap.');
+      const w = s.ahli[p]; if (w === 'lari' && s.jail[p] >= 0) throw new Error('Tidak bisa lari saat ditahan Sidak.');
+      if (w === 'lari' && !(a.n >= 1 && a.n <= 6 && a.n % 1 === 0)) throw new Error('Pilih 1 sampai 6 langkah.');
+      if (w === 'operasi' && !bisaOperasi(s, p).includes(a.sq)) throw new Error('Tidak bisa membangun di sini.');
       s.siap[p] = s.round + AHLI[w].jeda; addLog(s, { k: 'ahli', p, w, n: a.n, sq: a.sq });
-      if (w === 'bima') { s.dice = [a.n]; s.again = false; moveTo(s, p, (s.pos[p] + a.n) % N_SQ); resolve(s, p, rng); }
-      if (w === 'ayu') s.kebal[p] = true;
-      if (w === 'broto') for (const q of others(s, p)) pay(s, q, kuliah(s), p);
-      if (w === 'sekar') { s.level[a.sq]++; addLog(s, { k: 'build', p, sq: a.sq, l: s.level[a.sq] }); const c = BOARD[a.sq].b / 2; s.cash[p] -= c; uang(s, p, -c); }
+      if (w === 'lari') { s.dice = [a.n]; s.again = false; moveTo(s, p, (s.pos[p] + a.n) % N_SQ); resolve(s, p, rng); }
+      if (w === 'permen') s.kebal[p] = true;
+      if (w === 'grosir') s.diskon[p] = true;
+      if (w === 'viral') s.viral[p] = true;
+      if (w === 'kuliah') for (const q of others(s, p)) pay(s, q, kuliah(s), p);
+      if (w === 'operasi') { s.level[a.sq]++; addLog(s, { k: 'build', p, sq: a.sq, l: s.level[a.sq] }); const c = BOARD[a.sq].b / 2; s.cash[p] -= c; uang(s, p, -c); }
       break;
     }
     default: throw new Error('Aksi tidak dikenal.');
@@ -328,14 +328,10 @@ export function act(s0, p, a, rng = Math.random, now = 0) {
   s.seq++;
   return s;
 }
-// setelah ambulans: giliran pertama putaran ini dimulai tanpa memanggil ambulans lagi
-function lanjutPutaran(s, now, rng) { s.round++; s.turn = -1; nextTurnBiasa(s, now, rng); }
-function nextTurnBiasa(s, now, rng) { s.offer = null; s.card = null; s.dice = []; s.doubles = 0; s.again = false; s.offered = false; s.phase = 'roll'; s.turnStart = now; for (let g = 0; g < s.n + 1; g++) { s.turn++; if (s.turn >= s.n) { s.turn = s.n - 1; return nextTurn(s, now, rng); } s.seminar[s.turn] = false; if (s.skip[s.turn]) { s.skip[s.turn] = false; addLog(s, { k: 'skipped', p: s.turn }); continue; } return; } }
 // Waktu giliran habis: jalankan pilihan aman otomatis.
 export function timeout(s, rng = Math.random, now = 0) {
   if (s.phase === 'over') return s;
   let t = s;
-  if (t.phase === 'ambulans') return act(t, t.sopir.p, { t: 'sopir', n: botSopir(t) }, rng, now);
   if (t.offer) t = act(t, t.offer.to, { t: 'answer', accept: false }, rng, now);
   const p = t.turn;
   for (let guard = 0; guard < 6 && t.phase !== 'over' && t.turn === p; guard++) {
@@ -348,18 +344,19 @@ export function timeout(s, rng = Math.random, now = 0) {
 }
 
 // ---------- bot ----------
-export function botSopir(s) { const p = s.sopir.p; let b = null, m = -1e9; for (const n of pilihanAmbulans(s)) { const i = (s.amb + n) % N_SQ, v = upahAmbulans(s, i) * (s.owner[i] === p ? 1 : -0.4); if (v > m) { m = v; b = n; } } return b; }
-function botAhli(s, p) { if (!ahliSiap(s, p)) return null; const w = s.tokoh[p]; if (w === 'broto') return { t: 'ahli' };
-  if (w === 'ayu') { const e = TWO.reduce((a, [k, q]) => { const i = (s.pos[p] + k) % N_SQ, o = s.owner[i]; return a + (buyable(i) && o >= 0 && o !== p ? rentOf(s, i, k) * q : 0); }, 0); return s.jail[p] < 0 && !s.kebal[p] && e > 5 + 2 * s.round ? { t: 'ahli' } : null; }
-  if (w === 'bima' && s.jail[p] < 0) { let b = 0, m = -1e9; for (let k = 1; k <= 6; k++) { const i = (s.pos[p] + k) % N_SQ; let v = -expectedCost(s, p, s.pos[p], [[k, 1]]); if (buyable(i) && s.owner[i] === -1 && s.cash[p] >= BOARD[i].p + 60 && !s.debt[p]) v += completes(s, p, i) ? 220 : BOARD[i].p * 0.25; if (v > m) { m = v; b = k; } } return m > 45 ? { t: 'ahli', n: b } : null; }
-  if (w === 'sekar') { const l = bisaOperasi(s, p).filter((i) => s.cash[p] - BOARD[i].b / 2 >= reserve(s) * 0.6); if (!l.length) return null; const u = (i) => BOARD[i].r[s.level[i] + 1] - rentOf(s, i); l.sort((a, b) => u(b) - u(a)); return u(l[0]) >= 30 ? { t: 'ahli', sq: l[0] } : null; } return null; }
+function botAhli(s, p) { if (!ahliSiap(s, p)) return null; const w = s.ahli[p]; if (w === 'kuliah') return { t: 'ahli' };
+  if (w === 'viral') return s.owner.filter((o) => o === p).length >= 2 + Math.floor(s.round / 4) ? { t: 'ahli' } : null;
+  if (w === 'grosir') { const q = TWO.reduce((a, [k, q]) => { const i = (s.pos[p] + k) % N_SQ; return a + (buyable(i) && s.owner[i] === -1 && BOARD[i].p >= 100 ? q : 0); }, 0); return s.jail[p] < 0 && !s.diskon[p] && !s.debt[p] && s.cash[p] >= 150 && (q > 0.35 || BOARD.some((b, i) => canBuild(s, p, i) && b.b >= 100)) ? { t: 'ahli' } : null; }
+  if (w === 'permen') { const e = TWO.reduce((a, [k, q]) => { const i = (s.pos[p] + k) % N_SQ, o = s.owner[i]; return a + (buyable(i) && o >= 0 && o !== p ? rentOf(s, i, k) * q : 0); }, 0); return s.jail[p] < 0 && !s.kebal[p] && e > 5 + 2 * s.round ? { t: 'ahli' } : null; }
+  if (w === 'lari' && s.jail[p] < 0) { let b = 0, m = -1e9; for (let k = 1; k <= 6; k++) { const i = (s.pos[p] + k) % N_SQ; let v = -expectedCost(s, p, s.pos[p], [[k, 1]]); if (buyable(i) && s.owner[i] === -1 && s.cash[p] >= BOARD[i].p + 60 && !s.debt[p]) v += completes(s, p, i) ? 220 : BOARD[i].p * 0.25; if (v > m) { m = v; b = k; } } return m > 45 ? { t: 'ahli', n: b } : null; }
+  if (w === 'operasi') { const l = bisaOperasi(s, p).filter((i) => s.cash[p] - BOARD[i].b / 2 >= reserve(s) * 0.6); if (!l.length) return null; const u = (i) => BOARD[i].r[s.level[i] + 1] - rentOf(s, i); l.sort((a, b) => u(b) - u(a)); return u(l[0]) >= 30 ? { t: 'ahli', sq: l[0] } : null; } return null; }
 function expectedCost(s, p, from, outcomes) { // outcomes: [[langkah, peluang]]
   let e = 0;
   for (const [k, pr] of outcomes) {
     const i = (from + k) % N_SQ; const sq = BOARD[i]; let c = 0;
     if (buyable(i)) { const o = s.owner[i]; if (o >= 0 && o !== p) c = rentOf(s, i, k); else if (o === -1 && s.cash[p] >= sq.p) c = -sq.p * 0.15; }
     else if (sq.t === 'tax') c = TAX; else if (sq.t === 'gojail') c = 60;
-    if (from + k >= N_SQ) c -= PASS_START;
+    if (from + k >= N_SQ) c -= PASS_START; const ja = s.amb >= 0 ? (s.amb - from + N_SQ) % N_SQ : 0; if (ja > 0 && ja <= k) c -= s.ambv;
     e += c * pr;
   }
   return e;
@@ -379,14 +376,13 @@ export function botAnswer(s, p) { // keputusan bot atas tawaran untuknya
 }
 // Satu aksi bot untuk giliran saat ini (dipanggil berulang sampai giliran berganti).
 export function botAction(s, p, rng = Math.random) {
-  if (s.phase === 'ambulans') return { t: 'sopir', n: botSopir(s) };
   if (s.phase === 'roll') {
     const h = botAhli(s, p); if (h) return h;
     if (s.jail[p] >= 0) return s.cash[p] > 400 && s.round > 3 ? { t: 'jailPay' } : { t: 'roll', dice: 2 };
     const e1 = expectedCost(s, p, s.pos[p], ONE), e2 = expectedCost(s, p, s.pos[p], TWO);
     return { t: 'roll', dice: e1 + 5 < e2 ? 1 : 2 };
   }
-  if (s.phase === 'buy') { const i = s.pos[p]; const price = BOARD[i].p; const ok = s.debt[p] === 0 && s.cash[p] >= price && (s.cash[p] - price >= reserve(s) || completes(s, p, i)); return { t: ok ? 'buy' : 'skip' }; }
+  if (s.phase === 'buy') { const i = s.pos[p]; const price = hargaBeli(s, p, i); const ok = s.debt[p] === 0 && s.cash[p] >= price && (s.cash[p] - price >= reserve(s) || completes(s, p, i)); return { t: ok ? 'buy' : 'skip' }; }
   if (s.phase === 'card') {
     const id = s.card?.id; const opt = { vip: s.cash[p] < 300 ? 0 : 1, baksos: s.n >= 4 ? 0 : 1, insurance: 0, trial: 0, complaint: 0, guest: s.n >= 3 ? 0 : 1 }[id] ?? 1;
     return { t: 'choose', opt };
@@ -397,7 +393,7 @@ export function botAction(s, p, rng = Math.random) {
     // tebus gadai bila kas longgar
     for (let i = 0; i < N_SQ; i++) if (canUnmortgage(s, p, i) && s.cash[p] - unmortgageCost(i) > reserve(s) + 150) return { t: 'unmortgage', sq: i };
     // bangun di lahan kawasan termahal lebih dulu
-    const cand = []; for (let i = 0; i < N_SQ; i++) if (canBuild(s, p, i) && s.cash[p] - BOARD[i].b >= reserve(s) * 0.6) cand.push(i);
+    const cand = []; for (let i = 0; i < N_SQ; i++) if (canBuild(s, p, i) && s.cash[p] - hargaBangun(s, p, i) >= reserve(s) * 0.6) cand.push(i);
     if (cand.length) { cand.sort((a, b) => s.level[a] - s.level[b] || BOARD[b].p - BOARD[a].p); return { t: 'build', sq: cand[0] }; }
     // sesekali menawar lahan terakhir untuk melengkapi kawasan
     if (!s.offer && !s.offered && s.debt[p] === 0 && (s.round + p) % 3 === 0) {
