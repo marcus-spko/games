@@ -1,0 +1,3 @@
+- Huruf Lilita One (Juan Montoreano) dan Nunito (Vernon Adams dkk.): SIL Open Font License 1.1, dari paket @fontsource.
+- three.js: MIT (berkas dipakai bersama dari `lab/diorama-3d/vendor`).
+- Tokoh, bangunan, papan, gambar petak, dan suara dibuat dari kode di repositori ini (`tools/blender/juragan/tokoh.py`, `lab/juragan-3d/`).
