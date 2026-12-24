@@ -38,7 +38,7 @@ class Rig:
         if not me.materials: me.materials.append(m)
         o = bpy.data.objects.new('t', me); S.collection.objects.link(o); o.matrix_world = s.m @ (M or Matrix()); s.o.append(o); return o
     def clear(s):
-        for o in s.o: me = o.data; bpy.data.objects.remove(o); me.users == 0 and bpy.data.meshes.remove(me)
+        for o in s.o: me = o.data; bpy.data.objects.remove(o); me.users == 0 and (bpy.data.curves if isinstance(me, bpy.types.Curve) else bpy.data.meshes).remove(me)
 CAM = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(CAM); S.camera = CAM; CAM.data.type = 'ORTHO'; CAM.data.clip_end = 400
 def shoot(name, x0, x1, z0, z1, ppu, spp=40, pitch=7, solid=False, fmt='PNG'):
     w, h = x1 - x0, z1 - z0; S.render.resolution_x, S.render.resolution_y = round(w * ppu), round(h * ppu); CAM.data.ortho_scale = max(w, h); p = math.radians(pitch); c = Vector(((x0 + x1) / 2, 0, (z0 + z1) / 2)); CAM.rotation_euler = (math.pi / 2 - p, 0, 0); CAM.location = c + Vector((0, -math.cos(p), math.sin(p))) * 120

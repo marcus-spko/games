@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#071a30"><title>Kejar Tuyul · potongan uji</title>
+<meta name="theme-color" content="#071a30"><title>Jamu Run · uji</title>
 <link rel="icon" href="../../icons/icon-192.png">
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #071a30; color: #fff; font-family: system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; }
 #st { position: fixed; left: 0; top: 0; width: 100vw; height: 100dvh; overflow: hidden; } #st.rot { width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.btn { position: absolute; width: 78px; height: 78px; border-radius: 50%; border: 2px solid #ffffff66; background: #0b1c2c66; color: #fff; font: 700 30px system-ui; display: flex; align-items: center; justify-content: center; touch-action: none; } .btn.on { background: #ffffff55; }
-#bl { left: max(18px, env(safe-area-inset-left)); bottom: 18px; } #br { left: calc(max(18px, env(safe-area-inset-left)) + 94px); bottom: 18px; } #bj { right: max(20px, env(safe-area-inset-right)); bottom: 20px; width: 92px; height: 92px; font-size: 36px; }
+.btn { pointer-events: auto; position: absolute; width: 78px; height: 78px; border-radius: 50%; border: 2px solid #ffffff66; background: #0b1c2c66; color: #fff; font: 700 30px system-ui; display: flex; align-items: center; justify-content: center; touch-action: none; } .btn.on { background: #ffffff55; }
+#bl { left: max(26px, env(safe-area-inset-left)); bottom: 18px; } #br { left: calc(max(26px, env(safe-area-inset-left)) + 94px); bottom: 18px; } #bj { right: max(20px, env(safe-area-inset-right)); bottom: 20px; width: 92px; height: 92px; font-size: 36px; }
 #bd { right: calc(max(20px, env(safe-area-inset-right)) + 104px); bottom: 16px; width: 78px; height: 78px; font-size: 15px; border: 0; background: radial-gradient(closest-side, #0b1c2cd0 82%, #0000 83%), conic-gradient(#ffb03a calc(var(--p, 0) * 1%), #ffffff3a 0); } #bd b { position: absolute; top: -4px; right: -2px; min-width: 26px; height: 26px; line-height: 26px; border-radius: 13px; background: #33485a; font-size: 14px; text-align: center; } #bd.siap { box-shadow: 0 0 18px #ff9a2eaa; } #bd.siap span { color: #ffd98a; } #bd.siap b { background: #ffb03a; color: #2a1604; } #bd.kosong { transform: translateX(-3px); filter: grayscale(1); } #bd.on { filter: brightness(1.6); }
 #hud { position: absolute; top: 10px; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 12px; pointer-events: none; font-weight: 800; font-size: 17px; text-shadow: 0 1px 4px #000a; }
 #hud img { height: 28px; } #rc { min-width: 62px; } #bar { flex: 1; max-width: 340px; margin: 0 auto; height: 10px; border-radius: 6px; background: #ffffff2e; position: relative; } #bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: linear-gradient(90deg, #8fd3ff, #ffb35c); } #bar b { position: absolute; top: -9px; margin-left: -13px; font-size: 20px; } #bar em { position: absolute; right: -2px; top: 13px; font: 600 12px system-ui; }

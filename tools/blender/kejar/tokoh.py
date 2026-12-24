@@ -1,7 +1,8 @@
 """Tokoh: Bu Sari, Tuyul, Celeng. python3 tokoh.py [sari|tuyul|celeng|uji]"""
 from dasar import *
 import sys
-SKIN = mat('k1', '#a86a42', '#c68a5c', scale=9, rough=.5, bump=.03); KEB = mat('keb', '#a81f45', '#d1386a', scale=16, rough=.6, bump=.12); BATIK = mat('bat', '#4a2a16', '#94653a', scale=44, kind='weave', bump=.03); HAIR = mat('ram', '#0d0908', '#2c201a', scale=9, kind='wave', rough=.4, bump=.15); RED = mat('ikat', '#d8342c', rough=.6); SEL = mat('sel', '#e0a030', '#f3c968', scale=70, kind='weave', bump=.1); BAK = mat('bak', '#6e4520', '#bb8748', scale=85, kind='weave', bump=.8); JAMU = mat('jamu', '#ff7a08', emit=.55, rough=.2); KACA = mat('kaca', '#e8a020', emit=.35, rough=.2); SHOE = mat('sep', '#ece7da', rough=.5); EYE = mat('mt', '#f7f3ea', rough=.25); PUP = mat('pp', '#0a0706', rough=.12); LIP = mat('bb', '#7c2f2c', rough=.5); GAB = mat('gab', '#6b3a1c', rough=.7)
+import wajah as WJ
+SKIN = mat('k1', '#a86a42', '#c68a5c', scale=9, rough=.5, bump=.03); KEB = WJ.kain('keb', (.46, .035, .10), (.62, .10, .19), (.85, .50, .18), 'brokat', 24); EMAS = mat('emas', '#c98a2a', '#e8b659', scale=60, rough=.4); BATIK = WJ.kain('bat', (.045, .020, .010), (.30, .155, .060), (.62, .42, .20), 'kawung', 44); HAIR = mat('ram', '#0d0908', '#2c201a', scale=9, kind='wave', rough=.4, bump=.15); RED = mat('ikat', '#d8342c', rough=.6); SEL = mat('sel', '#cf8d24', '#e2aa42', scale=90, kind='weave', bump=.1); BAK = mat('bak', '#6e4520', '#bb8748', scale=85, kind='weave', bump=.8); JAMU = mat('jamu', '#d06a08', emit=.16, rough=.15); KACA = mat('kaca', '#c98c10', emit=.12, rough=.15); SHOE = mat('sep', '#ece7da', rough=.5); EYE = mat('mt', '#f7f3ea', rough=.25); PUP = mat('pp', '#0a0706', rough=.12); LIP = mat('bb', '#7c2f2c', rough=.5); GAB = mat('gab', '#6b3a1c', rough=.7)
 TSK = mat('tk', '#93b7a4', '#b9d3bf', scale=7, rough=.45, bump=.05); TCL = mat('tcl', '#d9d4c4', '#f2eee0', scale=14, bump=.15); GONI = mat('gon', '#8a6a3c', '#c8a468', scale=80, kind='weave', bump=.8); TEY = mat('tey', '#ffd84a', emit=2.2); BRIST = mat('br', '#3a2a1e', '#8a6648', scale=14, bump=1.0, rough=.75); SNT = mat('snt', '#7a5145', rough=.6); TUSK = mat('tus', '#e9dfc4', rough=.35); HOOF = mat('hf', '#15100d')
 d2 = math.radians
 from scipy.interpolate import CubicSpline
@@ -22,40 +23,36 @@ JK = {}
 def sari(pose, jangkar=None):
     r = Rig(-.5); g = lambda k, d=0: pose.get(k, d); ln = g('lean'); hip = pose['hip'] if 'hip' in pose else -tapak(pose) + g('naik'); H = np.array([0, 0, hip]); u = np.array([math.sin(ln), 0, math.cos(ln)]); f = np.array([math.cos(ln), 0, -math.sin(ln)]); l2 = ln + g('bungkuk'); u2 = np.array([math.sin(l2), 0, math.cos(l2)]); f2 = np.array([math.cos(l2), 0, -math.sin(l2)]); C = H + u * .28; N = C + u2 * .16; Y = np.array([0, 1., 0])
     yp, ys = g('pinggul'), g('bahu'); Yp = Y * math.cos(yp) + f * math.sin(yp) + u * g('miring'); Ys = Y * math.cos(ys) + f2 * math.sin(ys) - u2 * g('miring') * .8 # panggul & bahu memutar berlawanan
-    legs, feet, arms, sl, hands = [ell(H + u * .02, (.125, .135, .11))], [], [], [], []
+    TL = []; legs, feet, arms, sl, tgn = [ell(H + u * .02, (.125, .135, .11))], [], [], [], []
     for sd, (th, kn, ft) in ((1, pose['L']), (-1, pose['R'])):
         h = H + Yp * sd * .07 + u * -.01; k = fk(h, th, .33); an = fk(k, th - kn, .31); toe = an + np.array([math.cos(ft) * .13, 0, math.sin(ft) * .13 - .03]); heel = an + np.array([-math.cos(ft) * .03, 0, -math.sin(ft) * .03 - .03])
-        legs += [cap(h, k, .1, .078), cap(k, k + (an - k) * .62, .078, .07)]; feet += [(heel, toe)]; arms.append(cap(k + (an - k) * .55, an, .045, .036))
+        TL += [(h, k, .09, 0, sd * .3), (k, k + (an - k) * .62, .075, .33, sd * .3)]; legs += [cap(h, k, .1, .078), cap(k, k + (an - k) * .62, .078, .07)]; feet += [(heel, toe)]; arms.append(cap(k + (an - k) * .55, an, .045, .036))
     for sd, (sh, el) in ((1, pose['AL']), (-1, pose['AR'])):
-        s0 = C + u2 * .12 + Ys * sd * .145; e = fk(s0, sh, .2, sd * g('buka', .03)); w = fk(e, sh + el, .19, -sd * .03); sl += [cap(C + u2 * .11 + Ys * sd * .08, s0, .07, .066), cap(s0, e, .064, .055), cap(e, e + (w - e) * .35, .055, .056)]; arms += [cap(e + (w - e) * .3, w, .04, .033)]; hands.append(w); arms += [ell(w + (w - e) * .16, (.045, .035, .045))]
-    r(sdf(legs, .035), BATIK); r(sdf([cap(H + u * .05, C, .13, .118), ell(H + u * .32 + f * .035, (.115, .135, .1)), cap(H - u * .05, H + u * .06, .155, .128), cap(C, N - u2 * .03, .1, .055)] + sl, .03), KEB)
+        s0 = C + u2 * .12 + Ys * sd * .145; e = fk(s0, sh, .2, sd * g('buka', .03)); w = fk(e, sh + el, .19, -sd * .03); sl += [cap(C + u2 * .11 + Ys * sd * .08, s0, .07, .066), cap(s0, e, .064, .055), cap(e, e + (w - e) * .35, .055, .056)]; arms += [cap(e + (w - e) * .3, w, .038, .026)]; tgn.append(('L' if sd > 0 else 'R', w, e, g('kepal', .72)))
+    ml = sdf(legs, .035); r(WJ.pasang(ml, WJ.uv_tulang(WJ.titik(ml), TL)), BATIK); mk = sdf([cap(H + u * .05, C, .13, .118), ell(H + u * .32 + f * .035, (.115, .135, .1)), cap(H - u * .05, H + u * .06, .155, .128), cap(C, N - u2 * .03, .1, .055)] + sl, .03); Pm = WJ.titik(mk) - H; r(WJ.pasang(mk, np.c_[Pm @ f, Pm @ Y, Pm @ u]), KEB)
+    leh = [N - u2 * .012 + f2 * (.064 * math.cos(t) + .012) + Y * .068 * math.sin(t) + u2 * (.020 - .045 * max(0, math.cos(t)) ** 2) for t in np.linspace(0, 6.2832, 25)]; r(sdf([cap(a, b, .012) for a, b in zip(leh, leh[1:])], .008, .008), EMAS)
     na = g('nod', .1); hf = np.array([math.cos(na), 0, -math.sin(na)]) if g('kepala_lurus', 1) else f; hu = np.array([math.sin(na), 0, math.cos(na)]); hd = N + u2 * .12 + hu * .08 + hf * .03; ry = g('toleh'); Yh = Y * math.cos(ry) - hf * math.sin(ry); hf = hf * math.cos(ry) + Y * math.sin(ry)
-    mu = g('mulut'); face = [cap(N - u2 * .03, N + u2 * .09, .05, .048), ell(hd, (.142, .13, .158)), ell(hd + hf * .045 - hu * (.075 + mu * .012), (.095, .088, .085)), cap(hd + hf * .135 - hu * .0, hd + hf * .165 - hu * .035, .016, .022)] + [ell(hd + Yh * s_ * .13 - hu * .01 - hf * .01, (.026, .02, .036)) for s_ in (-1, 1)]
-    r(sdf(face, .022, .010), SKIN); r(sdf(arms, .02, .011), SKIN)
-    r(sdf([ell(hd - hf * .03 + hu * .035, (.158, .146, .155)), ell(hd - hf * .1 - hu * .02, (.1, .125, .12))], .03, .011), HAIR); bun = hd - hf * .17 + hu * (.06 + g('konde')); r(sdf([ell(bun, (.075, .07, .072))], .02, .011), HAIR)
-    ring = [hd + hf * .152 * math.cos(t) + Yh * .141 * math.sin(t) + hu * (.072 + .012 * math.cos(t)) for t in np.linspace(0, 6.2832, 27)]; r(sdf([cap(a, b, .019) for a, b in zip(ring, ring[1:])], .008, .009), RED); r(sdf([ell(bun + hf * .03 - hu * .02 - Yh * .02, (.034, .034, .03))], .01, .008), RED)
-    kd = g('kedip'); al = g('alis')
-    for s_ in (-1, 1): # mata, kelopak, alis
-        e = hd + hf * .125 + Yh * s_ * .058 + hu * .008
-        if kd < .7: r(sdf([ell(e, (.02, .026, .031 * (1 - kd * .7)))], .01, .005), EYE); r(sdf([ell(e + hf * .013 + Yh * (s_ * -.002 + g('lirik')), (.012, .015, .021 * (1 - kd * .7)))], .01, .004), PUP); r(sdf([ell(e + hf * .0235 + Yh * (.004 + g('lirik')) + hu * .008, (.004, .004, .005))], .01, .003), EYE)
-        else: r(sdf([cap(e + hf * .018 - Yh * .024 - hu * .004, e + hf * .018 + Yh * .024 - hu * .004, .006)], .01, .004), HAIR)
-        r(sdf([cap(e + hu * (.044 + al * .012) + hf * .008 - Yh * s_ * .024 + hu * -.014 * max(0, -al), e + hu * (.046 + al * .006) + hf * .008 + Yh * s_ * .024, .0065)], .01, .004), HAIR)
-    m0 = hd + hf * .135 - hu * .083
-    if mu > .05: r(sdf([ell(m0 + hf * .004, (.012, .024, .008 + .022 * mu))], .01, .004), LIP)
-    else: sm = g('senyum'); pts = [m0 + Yh * t * .026 + hu * sm * .012 * t * t for t in (-1, -.5, 0, .5, 1)]; r(sdf([cap(a, b, .007) for a, b in zip(pts, pts[1:])], .01, .004), LIP)
+    KK = WJ.SK / .1335; dekat = HALUS[0] < .8; hu = np.cross(hf, Yh); hu /= np.linalg.norm(hu); MK = Matrix([[hf[0], Yh[0], hu[0], hd[0]], [hf[1], Yh[1], hu[1], hd[1]], [hf[2], Yh[2], hu[2], hd[2]], [0, 0, 0, 1]]) # wajah anatomis (wajah.py)
+    al = g('alis'); E = dict(kedip=min(1, g('kedip')), buka=.65 * g('mulut'), senyum=.75 * g('senyum'), turun=max(0, -al) * .8, naik=max(0, al) * .7, sedih=max(0, al) * .4, lebar=.25 + .5 * max(0, al) + (.15 if al < 0 else 0)); E = {k: v for k, v in E.items() if v > .02 and not (k == 'lebar' and g('kedip') > .3)}
+    for me, m in WJ.kepala(E, 2 if dekat else 1, 60 if dekat else 34, g('lirik') * 8)[0]: r(me, m, MK)
+    for me, m in WJ.rambut(1000 if dekat else 300, .0016 if dekat else .0030, g('konde'), 0): r(me, m, MK)
+    bun = np.array(MK @ Vector(WJ.KONDE + np.array([0, 0, g('konde')]))); r(WJ.ikat(), RED, MK); simpul = np.array(MK @ Vector((-.118 * KK, 0, .050))); r(sdf([ell(simpul, (.022, .026, .020))], .01, .008), RED)
+    kulit = lambda me: (WJ.beri(me), r(me, WJ.KULIT)); lh = np.array(MK @ Vector(WJ.LHR)); lt = np.array(MK @ Vector(WJ.LHR2)); kulit(sdf([cap(N - u2 * .06 + f2 * .01, lh, .052, .049), cap(lh, lt, .049, .044)], .02, .010)); kulit(sdf(arms, .02, .011))
+    for s_, w, e, k_ in tgn:
+        a_ = w - e; a_ /= np.linalg.norm(a_); s0 = f2 + u2 * .35; s0 = s0 - a_ * (s0 @ a_); s0 /= np.linalg.norm(s0); n_ = np.cross(a_, s0); c_ = w - a_ * .012; r(WJ.telapak(s_, k_, 1), WJ.KULIT, Matrix([[a_[0], s0[0], n_[0], c_[0]], [a_[1], s0[1], n_[1], c_[1]], [a_[2], s0[2], n_[2], c_[2]], [0, 0, 0, 1]]))
     for h_, t_ in feet: r(sdf([cap(h_, t_, .044, .036), ell((h_ + t_) / 2 + np.array([0, 0, .015]), (.06, .042, .035))], .02, .011), SHOE); r(sdf([cap(h_ + [0, 0, -.036], t_ + [0, 0, -.03], .02, .018)], .01, .01), RED)
     # bakul jamu: memantul terlambat terhadap badan
     ub = u2 * math.cos(g('goyang')) + f2 * math.sin(g('goyang')); B = C - u2 * .04 - f2 * .235 + u2 * g('pantul') - Ys * .0; q = Vector(ub).to_track_quat('Z', 'Y').to_matrix().to_4x4(); n = 18; pr = [(.085, 0), (.125, .06), (.14, .16), (.13, .165), (.11, .06)]; vv = [(math.cos(i / n * 6.2832) * R_, math.sin(i / n * 6.2832) * R_, z) for R_, z in pr for i in range(n)]; me = mesh('l', vv, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(4) for i in range(n)] + [tuple(range(n))[::-1]]); me.shade_smooth(); r(me, BAK, Matrix.Translation(Vector(B - ub * .06)) @ q)
     for x, y, h in ((-.05, .05, .0), (.05, .045, .015), (-.045, -.05, .01), (.05, -.05, 0)): b0 = B + f2 * x + Y * y + ub * (.02 + h + g('pantul') * .5); r(sdf([cap(b0, b0 + ub * .12, .035, .034), cap(b0 + ub * .13, b0 + ub * .19, .02, .014)], .02, .009), JAMU if y < 0 else KACA); r(sdf([cap(b0 + ub * .2, b0 + ub * .215, .017)], .01, .008), GAB)
     r(sdf([cap(N - u2 * .03 - f2 * .06 + Ys * .06, C + f * .1 - Y * .02, .024), cap(C + f * .1 - Y * .02, H + u * .1 - Y * .13 + f * .02, .024), cap(H + u * .1 - Y * .13 + f * .02, H + u * .16 - f * .2, .022)], .02, .01), SEL)
-    bs = [bun - hu * .03 - Yh * .02, H + u * .12 - f * .1 - Y * .15]
+    bs = [simpul - hf * .015, H + u * .12 - f * .1 - Y * .15]
     if jangkar is not None: jangkar.append([layar(r.m @ Vector(b_), SB, 5) for b_ in bs]) # pita digambar hidup di game
     else:
         for k0, (b_, m, wd, L) in enumerate(((bs[0], RED, .026, .42), (bs[1], SEL, .05, .5))):
             P = []; g_ = pose['wind']
             for i in range(13): s_ = i / 12; w_ = math.sin(pose['ph'] * 12.566 - i * .62 + k0 * 1.7) * .05 * s_ ** .7; P.append(b_ + np.array([-L * s_ * g_, -.02 * s_ + w_ * .6, -L * s_ * (1 - g_) * .95 + w_ + .02 * s_]))
             r(strip(P, [wd * (1 - .35 * i / 12) for i in range(13)], (0, .5, .86)), m)
-    l = light('POINT', r.m @ Vector(B + u2 * .1 - Y * .32), (1, .55, .18), 2.0, .08); r.__dict__.setdefault('L', []).append(l); return r
+    l = light('POINT', r.m @ Vector(B + u2 * .1 - Y * .32), (1, .55, .18), .9, .08); r.__dict__.setdefault('L', []).append(l); r.L.append(light('POINT', r.m @ Vector(hd) + Vector((.45, -1.1, .12)), (1, .86, .70), 5.5, .35)); return r
 SB = (-.9, .9, -.12, 1.68)
 def kaki(p): return (d2(TH(p)), d2(KN(p)), d2(FT(p)))
 def run(p):
