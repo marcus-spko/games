@@ -1,0 +1,60 @@
+"""Akting adegan cerita: 9 penampilan, 12 gambar per detik. python3 akting.py [nama ...] | cek (1 gambar per detik)"""
+import sys; ARG = sys.argv[1:]; sys.argv = ['x']
+from muka import *
+import jaga_aset_lib as JL
+FPS = 10; sn = math.sin
+def main(K, dur, proc=None):
+    """pose kunci (detik, dict) → fungsi waktu; nilai yang tidak disebut mengikuti pose sebelumnya"""
+    from scipy.interpolate import PchipInterpolator
+    full, cur = [], {}
+    names = {k for _, d in K for k in d}
+    for t, d in K: cur = {**{k: (tuple([0.] * len(d[k])) if k in d and isinstance(d[k], tuple) else 0.) for k in names if k in d and k not in cur}, **cur, **d}; full.append((t, dict(cur)))
+    first = {}
+    for t, d in full:
+        for k, v in d.items(): first.setdefault(k, v)
+    full = [(t, {**{k: first[k] for k in names}, **d}) for t, d in full]; xs = [t for t, _ in full]; F = {k: PchipInterpolator(xs, np.array([d[k] for _, d in full], float), axis=0) for k in names}
+    def pada(t):
+        t0 = min(max(t, xs[0]), xs[-1]); d = {k: (tuple(map(float, f(t0))) if np.ndim(f(t0)) else float(f(t0))) for k, f in F.items()}; proc and proc(t, d); return d
+    return [pada(i / FPS) for i in range(round(dur * FPS))]
+def kedip(t, d, *kapan, k='mata'):
+    for a in kapan: q = max(0, 1 - abs(t - a) / .10); d[k] = d.get(k, 1. if k == 'mata' else 0) * (1 - q) + (0 if k == 'mata' else q)
+TELG = dict(tk=(.05, .30, .20), tn=(.05, -.30, .20), lipatK=0., lipatN=0.); BATANG = dict(tk=(.215, .215, -.02), tn=(.215, -.21, -.05), lipatK=.9, lipatN=.9)
+def p_ejek(t, d):
+    d['napas'] = sn(t * 6); d['kuncir'] = sn(t * 9) * .3; w = min(1, max(0, (t - 1.9) * 3)); d['miring'] = d.get('miring', 0) + w * .16 * sn(t * 11); d['telinga'] += w * .25 * sn(t * 22)
+    if w: k = .05 * w; d['tk'] = tuple(np.array(d['tk']) + [k * sn(t * 24), 0, k * .6 * sn(t * 24 + 1)]); d['tn'] = tuple(np.array(d['tn']) + [k * sn(t * 24 + 2), 0, k * .6 * sn(t * 24 + 3)])
+def p_tawa(t, d):
+    w = min(1, max(0, (t - .35) * 4)) * (1 - min(1, max(0, (t - 2.5) * 3))); a = abs(sn(t * 10.5)); d['naik'] = .022 * a * w; d['buka'] += w * (.22 * a - .1); d['angguk'] += w * .10 * sn(t * 21); d['kuncir'] = w * sn(t * 21 + 1); d['napas'] = a; d['telinga'] += .2 * w * sn(t * 21)
+def p_takut(t, d): j = .006 * sn(t * 71) * min(1, t); d['miring'] = d.get('miring', 0) + j * 2; d['naik'] = j * .5; d['napas'] = sn(t * 15) * .8; d['telinga'] += .05 * sn(t * 40); d['kuncir'] = .2 * sn(t * 30); kedip(t, d, 2.2, 2.45)
+def p_raja(t, d): w = max(0, min(1, (t - 2.65) * 6)) * (1 - max(0, min(1, (t - 3.7) * 4))); d['miring'] = w * .05 * sn(t * 52); d['buka'] += w * .10 * sn(t * 60); d['napas'] = sn(t * 3.5) * .7 + w * .5; d['telinga'] += w * .15 * sn(t * 47); d['naik'] = d.get('naik', 0) + w * .006 * sn(t * 60)
+def p_harap(t, d): d['napas'] = sn(t * 4) * .7; d['kuncir'] = .3 * sn(t * 4); kedip(t, d, .7, 1.95, 3.1); d['naik'] = .010 * abs(sn(t * 6)) * (1.9 < t < 2.9)
+def p_sedih(t, d): d['napas'] = sn(t * 5) * .6 + (.5 if 2.9 < t < 3.2 else 0); d['senyum'] += .10 * sn(t * 23) * (t < 1.8); kedip(t, d, 1.3, 3.0, 4.2); b = 1.8 < t < 3.0; d['buka'] = d.get('buka', 0) + b * (.16 + .15 * sn(t * 19) * sn(t * 7)); d['lebar'] = d.get('lebar', 1) + b * .1 * sn(t * 11)
+def tuy(K, dur, p, **k): return lambda: [('t', d, k) for d in main(K, dur, p)]
+SKL = ('lean', 'bungkuk', 'nod', 'toleh', 'pinggul', 'bahu'); EE = ('kedip', 'buka', 'senyum', 'turun', 'naik', 'sedih', 'lebar', 'tekan', 'monyong', 'bicara', 'cibir', 'gigi', 'tarik', 'hidung', 'leher', 'alisL', 'alisR', 'sipit', 'lx', 'lz')
+def sar(K, dur, p=None):
+    def f():
+        o = []
+        for i, d in enumerate(main(K, dur, p)):
+            E = {k: max(0, v) if k not in ('lx', 'lz') else v for k, v in d.items() if k in EE and k != 'buka'}; E['buka'] = max(0, d.get('mulutE', 0)); t = i / FPS; pose = {k: d2(v) for k, v in d.items() if k in SKL}; pose.update({k: tuple(d2(x) for x in d[k]) for k in ('AL', 'AR')}); pose.update(ph=(t * .42) % 1, wind=.35 + .1 * sn(t * 2), L=(d2(12), d2(15), 0), R=(d2(-9), d2(9), 0), buka=.05, kepal=d.get('kepal', .6), pantul=.004 * sn(t * 4), E=E); pose['bungkuk'] = pose.get('bungkuk', 0) + d2(.8 * sn(t * 3.4)); o.append(('s', pose, {}))
+        return o
+    return f
+AD = {
+ 'ejek': (tuy([(0, dict(condong=.16, angguk=.14, lx=-.45, lz=.0, mata=.75, alisz=.1, alis=-.2, senyum=.3, telinga=.1, buka=0., lidah=0., lebar=1., mataL=1., tk=(.12, .13, -.12), tn=(.12, -.13, -.12), lipatK=.5, lipatN=.5, toleh=.25, pupil=.4, miring=0., kerut=0.)), (.5, dict(lx=-.5)), (.75, dict(lx=.45, toleh=-.2, telinga=.5)), (1.15, dict(lx=.45)), (1.4, dict(lx=0., toleh=0., mata=1.35, alisz=1., alis=.2, buka=.22, senyum=0., telinga=.8, pupil=.2, angguk=-.05, condong=.0)), (1.7, dict(mata=.85, alis=-.8, alisz=.2, senyum=1., buka=.12, lebar=1.3, pupil=.5, kerut=.6)), (2.0, dict(buka=.55, lidah=1., mataL=.30, senyum=.9, **TELG)), (3.6, dict(mataL=.35, condong=.12))], 3.6, p_ejek), 't'),
+ 'tawa': (tuy([(0, dict(mata=.9, alis=-.5, alisz=.1, senyum=.8, buka=.1, lebar=1.2, angguk=.05, telinga=.3, tk=(.13, .06, -.17), tn=(.13, -.06, -.19), lipatK=.3, lipatN=.3, lidah=0., merah=0., mataL=1., lx=0., condong=.02)), (.3, dict(angguk=.12, mata=.5)), (.55, dict(mata=.08, buka=.95, senyum=1., alisz=.8, alis=.1, angguk=-.28, telinga=.7, merah=.6, condong=-.10)), (2.4, dict(mata=.08, buka=.9, angguk=-.12, condong=.08)), (2.75, dict(mata=.8, mataL=.9, alis=-.7, buka=.35, angguk=.06, lebar=1.3, tn=(.235, -.06, .05), lipatN=.55)), (3.6, dict(buka=.2, lidah=.0, mataL=.35, condong=.12))], 3.6, p_tawa, yaw=-1.2), 't'),
+ 'takut': (tuy([(0, dict(mata=.05, mataL=1., alis=1., alisz=-.2, senyum=-.8, buka=0., telinga=-1., angguk=.30, bahu=1., ciut=1., pupil=.3, lx=0., lz=-.1, lebar=.9, tk=(.14, .07, .03), tn=(.14, -.07, .02), lipatK=.7, lipatN=.7, airmata=0., toleh=0.)), (.5, dict(mata=.1)), (.7, dict(mata=.45, mataL=1.6, mataR=.2, angguk=.16)), (1.05, dict(mata=1.4, mataL=1., mataR=1., pupil=.02, buka=.6, alisz=1., angguk=-.02, telinga=-.6, lebar=1.05)), (1.5, dict(lx=-.4, toleh=.22)), (1.9, dict(lx=-.4)), (2.1, dict(lx=.4, toleh=-.25)), (2.6, dict(lx=.4, buka=.5)), (2.8, dict(lx=0., toleh=0., buka=0., angguk=.12, mata=1.1)), (3.2, dict(senyum=.75, buka=.16, lebar=1.35, alis=1., mata=1.05, angguk=.02, miring=.12, tn=(.16, -.17, .12), lipatN=.05, pupil=.35)), (4.4, dict(senyum=.6, miring=.16))], 4.4, p_takut), 't'),
+ 'raja': (tuy([(0, dict(mata=.05, alis=-.8, alisz=-.3, senyum=-.4, buka=0., taring=.9, telinga=-.1, angguk=.30, kerut=.3, sipit=0., lebar=1.1, condong=0., lz=0., pupil=.15, tk=(.10, .16, -.20), tn=(.10, -.16, -.20), lipatK=.9, lipatN=.9, naik=0., bahu=0., lidah=0.)), (.7, dict(mata=.08)), (1.1, dict(mata=.65, lz=.22)), (1.7, dict(angguk=.08, lz=.05, kerut=1., senyum=-.8, alis=-1., telinga=.3)), (2.35, dict(naik=.02, buka=.12, mata=1., angguk=-.06, bahu=1., condong=-.08)), (2.7, dict(buka=1.05, lebar=1.4, senyum=-.35, mata=.8, sipit=.5, angguk=-.16, telinga=.9, condong=.14, tk=(.17, .20, .13), tn=(.17, -.20, .13), lipatK=.25, lipatN=.25)), (3.7, dict(buka=.95)), (4.05, dict(buka=0., lebar=1.1, senyum=-.7, angguk=.12, condong=.16, mata=.7, naik=0., tk=(.14, .12, -.08), tn=(.14, -.12, -.08), lipatK=1., lipatN=1., bahu=.2, telinga=.2)), (4.8, dict(condong=.2, mata=.6))], 4.8, p_raja, ras=RAJA, yaw=-1.2, karung=False, hias=JL.mahkota), 't'),
+ 'harap': (tuy([(0, dict(mata=1.1, alis=.6, alisz=.5, senyum=.2, buka=0., telinga=.5, lx=-.45, lz=.05, toleh=.35, pupil=.6, angguk=0., lebar=1., miring=0., airmata=0., merah=.2, **BATANG)), (.9, dict(lx=-.45)), (1.2, dict(lx=.45, toleh=-.40, telinga=.7)), (1.8, dict(lx=.45)), (2.1, dict(lx=0., toleh=0., senyum=.9, buka=.2, mata=1.25, alisz=.9, telinga=.9, pupil=.9)), (2.8, dict(senyum=.8)), (3.3, dict(senyum=-.1, buka=0., telinga=.0, alis=.9, mata=1., pupil=.5)), (4.0, dict(senyum=-.6, telinga=-.7, angguk=.14, lz=-.15, mata=.8))], 4.0, p_harap, karung=False, jeruji=True), 't'),
+ 'sedih': (tuy([(0, dict(mata=.55, alis=1., alisz=.2, senyum=-1., buka=0., telinga=-1., angguk=.26, lz=-.35, lx=.1, airmata=.05, merah=.7, pupil=.7, lebar=.95, toleh=.12, miring=.08, kerut=0., **BATANG)), (1.2, dict(airmata=.55, mata=.5)), (1.9, dict(angguk=.10, lz=.0, mata=.85)), (2.5, dict(airmata=1., lx=0., toleh=0.)), (3.0, dict(airmata=1.25, senyum=-.7)), (3.3, dict(mata=.35, tn=(.17, -.03, .16), lipatN=.6, angguk=.08)), (3.8, dict(airmata=.0, mata=.9, tn=(.215, -.21, -.05), lipatN=.9, alis=.2, telinga=-.2)), (4.2, dict(alis=-.55, alisz=.1, senyum=.15, telinga=.5, angguk=-.04, miring=0., merah=.35)), (4.6, dict(angguk=.10, senyum=.35)), (4.9, dict(angguk=-.02)), (5.2, dict(senyum=.45))], 5.2, p_sedih, karung=False, jeruji=True), 't'),
+ 'siap': (sar([(0, dict(kedip=1., nod=24, toleh=-6, lean=4, bungkuk=8, AL=(14, 56), AR=(-6, 50), turun=.0, tekan=0., senyum=0., sipit=0., lz=0., lx=0., naik=0., alisL=0., alisR=0., hidung=0., lebar=0., mulutE=0., kepal=.4)), (.9, dict(kedip=1.)), (1.25, dict(kedip=.35, nod=14, sedih=.2)), (1.7, dict(kedip=0., nod=4, toleh=-24, turun=.7, lz=.0, lebar=.3)), (2.3, dict(turun=1.25, tekan=.8, sipit=.25, hidung=.4, nod=5, toleh=-32, lean=7, AL=(24, 98), AR=(6, 94), kepal=.85)), (3.1, dict(turun=1.1)), (3.5, dict(senyum=1., tekan=.1, turun=.6, alisR=.9, sipit=.35, nod=0, toleh=-34, hidung=.0)), (4.2, dict(senyum=1.1, lean=9))], 4.2, lambda t, d: kedip(t, d, 2.85, k='kedip')), 's'),
+ 'batu': (sar([(0, dict(senyum=1.2, sipit=.5, naik=.3, kedip=0., nod=2, toleh=-32, lean=2, bungkuk=2, AL=(24, 88), AR=(8, 84), turun=0., alisL=0., alisR=0., monyong=0., mulutE=.12, lebar=0., sedih=0., cibir=0., gigi=0., hidung=0., lx=0., lz=0., tekan=0., leher=0., kepal=.6)), (.7, dict(senyum=1.2)), (1.0, dict(lx=.5, lz=-.3, senyum=.5, toleh=-14, nod=10)), (1.5, dict(senyum=0., sipit=.4, alisR=1.2, turun=.4, monyong=.7, mulutE=0., nod=15, lean=8)), (2.0, dict(monyong=.6)), (2.25, dict(lebar=1.7, naik=1.4, alisR=0., turun=0., monyong=0., sipit=0., mulutE=1.15, lean=-5, bungkuk=-2, nod=0, AL=(50, 118), AR=(30, 116), kepal=.1, lx=.4, lz=-.15)), (3.1, dict(mulutE=1., lebar=1.5)), (3.4, dict(toleh=-32, lx=0., lz=0., sedih=1.3, naik=.5, mulutE=.6, cibir=.6, leher=.5)), (3.9, dict(kedip=0.)), (4.25, dict(turun=1.5, sedih=0., naik=0., lebar=.2, mulutE=.22, gigi=1., hidung=1.1, cibir=.2, sipit=.3, nod=8, lean=4, AL=(26, 104), AR=(10, 100), kepal=.9)), (4.8, dict(turun=1.6))], 4.8, lambda t, d: kedip(t, d, .45, 1.75, 4.05, k='kedip')), 's'),
+ 'kosong': (sar([(0, dict(kedip=.2, senyum=.7, naik=.5, sedih=.3, nod=6, toleh=-34, lean=3, bungkuk=6, AL=(16, 70), AR=(0, 60), mulutE=.15, lebar=0., turun=0., cibir=0., gigi=0., hidung=0., tekan=0., lx=0., lz=0., sipit=0., leher=0., kepal=.3)), (.35, dict(kedip=1., mulutE=.3, nod=10)), (.8, dict(kedip=1., mulutE=.05)), (1.0, dict(kedip=0., senyum=.9)), (1.3, dict(lx=.5, senyum=.4)), (1.6, dict(toleh=-4, lx=.25, senyum=0., nod=2)), (1.95, dict(lebar=1.7, naik=1.4, mulutE=.9, sedih=.6, lean=-3, AL=(46, 112), AR=(26, 108), kepal=.1)), (2.6, dict(mulutE=.8)), (2.9, dict(toleh=-28, lx=0., cibir=1., mulutE=.35, sedih=1.5, lebar=.6, nod=10)), (3.25, dict(kedip=1., nod=16, mulutE=0., tekan=.6)), (3.5, dict(kedip=1.)), (3.75, dict(kedip=0., turun=1.6, sedih=0., naik=0., cibir=0., tekan=.9, hidung=.9, sipit=.3, nod=4, toleh=-34, lean=7, AL=(26, 106), AR=(10, 102), kepal=.95)), (4.4, dict(turun=1.7))], 4.4, None), 's'),
+}
+if __name__ == '__main__':
+    cek = 'cek' in ARG; pil = [a for a in ARG if a in AD] or list(AD); HALUS[0] = .62; S.cycles.max_bounces = 3; S.cycles.adaptive_threshold = .06
+    for nm in pil:
+        L = AD[nm][0](); t0 = time.time()
+        for i, (j, d, k) in enumerate(L):
+            if cek and i % 7: continue
+            ff = f'{OUT}/film/{nm}/{i:03d}.png'
+            if not cek and os.path.exists(ff): continue
+            r = tuyul_akting(d, **k) if j == 't' else sari(d); shoot(f'cek/{nm}{i:03d}' if cek else f'film/{nm}/{i:03d}', *((-.50, .50, .30, 1.10) if nm == 'raja' else (-.50, .50, .20, 1.0) if j == 't' else (-.34, .62, .88, 1.62)), 230 if cek else 520 if j == 't' else 550, 8, 5); [bpy.data.objects.remove(l) for l in r.L]; r.clear()
+        print(nm, len(L), round(time.time() - t0), 'dtk', flush=True)

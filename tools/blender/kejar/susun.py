@@ -39,7 +39,7 @@ def dekat(n, cols):
     ims = [rd(f) for f in sorted(glob.glob(f'{I}/adegan/{n}*.png'))]; h, w = ims[0].shape[:2]; rows = -(-len(ims) // cols); S_ = np.zeros((rows * h, cols * w, 4), np.float32)
     for i, a in enumerate(ims): S_[i // cols * h:(i // cols + 1) * h, i % cols * w:(i % cols + 1) * w] = a
     save('dekat_' + n, S_, 82); META['dekat_' + n] = dict(fw=w, fh=h, cols=cols, n=len(ims))
-if os.path.isdir(f'{I}/adegan'): [dekat(n, 4) for n in ('tuyul', 'sari', 'kaget', 'ucil', 'raja') if glob.glob(f'{I}/adegan/{n}*.png')]
+if False: [dekat(n, 4) for n in ('tuyul', 'sari', 'kaget', 'ucil', 'raja') if glob.glob(f'{I}/adegan/{n}*.png')]
 if os.path.isdir(f'{I}/jaga/sari'):
     for n, pola, ppu, asal in (('sari', ['lari', 'diam', 'kilat', 'jatuh', 'menang'], 110, 120), ('tuyul', ['lari', 'ejek', 'takut'], 100, 120), ('buto', ['lari'], 170, 200), ('celeng', ['lari'], 100, 120), ('kelelawar', ['terbang'], 100, 120)): lembar(n + '_j', pola, ppu, 'jaga/' + n, asal)
     a = cv2.imread(f'{I}/jaga/arena.png')[..., :3]; cv2.imwrite(f'{O}/arena.webp', a, [cv2.IMWRITE_WEBP_QUALITY, 80])

@@ -1,0 +1,9 @@
+// Pemutar akting untuk adegan cerita. Tiap penampilan = 1 berkas berisi gambar WebP berurutan; dibuka sedikit demi sedikit supaya hemat memori.
+const P = {}; let daftar = null;
+export async function siapkan(nama) { daftar ??= fetch('img/film/film.json').then((r) => r.json()); const D = await daftar; await Promise.all(nama.map(async (n) => { if (P[n]?.blob) return; P[n] ??= { b: new Map(), minta: new Set(), ...D[n] }; P[n].blob = await fetch(`img/film/${n}.bin`).then((r) => { if (!r.ok) throw new Error(n); return r.blob(); }); await ambil(P[n], 0); ambil(P[n], 1); })); }
+export const ada = (n) => !!P[n]?.b.size;
+async function ambil(p, i) { if (i < 0 || i >= p.n || p.b.has(i) || p.minta.has(i)) return; p.minta.add(i); try { p.b.set(i, await createImageBitmap(p.blob.slice(p.off[i], p.off[i + 1], 'image/webp'))); } catch { /* gambar berikutnya menyusul */ } p.minta.delete(i); }
+// gambar pada detik t; dua gambar berurutan dipadukan supaya gerak lebih halus
+export function main(X, n, t, cx, by, h) { const p = P[n]; if (!p?.blob) return; const f = Math.max(0, Math.min(p.n - 1, t * p.fps)), i = Math.floor(f), w = h * p.w / p.h, x = cx - w / 2, y = by - h; for (let k = i; k <= i + 10; k++) ambil(p, k); for (const [k, b] of p.b) if (k < i - 2 || k > i + 14) { if (k !== 0) { b.close?.(); p.b.delete(k); } } let a = p.b.get(i); if (!a) { const q = [...p.b.keys()].filter((k) => k <= i).sort((m, o) => o - m)[0]; a = p.b.get(q ?? 0); } if (!a) return; X.drawImage(a, x, y, w, h); const b = p.b.get(i + 1), q = f - i; if (b && q > 0.08) { X.globalAlpha = q; X.drawImage(b, x, y, w, h); X.globalAlpha = 1; } }
+export const lepas = () => { for (const p of Object.values(P)) for (const [k, b] of p.b) if (k > 1) { b.close?.(); p.b.delete(k); } };
+export const siap = (n, a, b) => { const p = P[n]; let q = true; for (let i = a; i <= b; i++) if (i < p.n && !p.b.has(i)) { ambil(p, i); q = false; } return q; };

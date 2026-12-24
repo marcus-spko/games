@@ -1,12 +1,12 @@
 // Jamu Run, level Jaga — aturan murni. Satuan meter; x kanan, y menjauh dari kamera. Pusat (0,0) = kurungan Ucil.
 export const J = { lama: 210, bilah: 20, sesak: 60, lari: 4.7, dash: 0.3, dashV: 15, botol: 12, maks: 2, ax: 15.2, ay: 11.2, magnet: 1.3, kena: 3, duduk: 3, kr: 1.0 };
 export const KARTU = {
-  kunyit: { n: 'Kunyit Asam', i: '🏺', t: ['Lempar botol ke musuh terdekat', 'Lebih kuat dan lebih cepat', 'Melempar 2 botol sekaligus'], k: 'Botol Jamu terisi dengan 9 padi, bukan 12' },
-  kencur: { n: 'Beras Kencur', i: '👟', t: ['Lari lebih cepat, padi tertarik dari lebih jauh', 'Lebih cepat dan lebih jauh lagi', 'Secepat dulu di lintasan lari'], k: 'Melesat lebih jauh' },
-  temulawak: { n: 'Temulawak', i: '♨️', t: ['Uap hangat melambatkan musuh di dekatmu', 'Uap lebih luas', 'Uap juga melukai musuh'], k: 'Batas waktu bertambah 20 detik' },
-  kentongan: { n: 'Kentongan', i: '🔔', t: ['Bunyi yang mendorong musuh menjauh', 'Lebih luas dan lebih kuat', 'Lebih sering berbunyi'], k: 'Menyalakan obor mengusir celeng di dekatnya' },
-  selendang: { n: 'Selendang', i: '🎗️', t: ['Sabetan ke arah depan', 'Sabetan ke depan dan belakang', 'Sabetan lebih lebar dan lebih kuat'], k: 'Padi di dekatmu tertarik sendiri' },
-  obor: { n: 'Obor Keliling', i: '🔥', t: ['2 api mengitarimu', '3 api mengitarimu', '4 api mengitarimu'], k: 'Menyalakan obor memberi 1 botol Jamu' },
+  kunyit: { n: 'Kunyit Asam', i: '🏺', t: ['Lempar botol ke musuh terdekat', 'Lebih kuat dan lebih cepat', 'Melempar 2 botol sekaligus'], k: 'Botol Jamu terisi dengan 9 padi, bukan 12', p: ['Botol penuh dengan', '9 padi, bukan 12'] },
+  kencur: { n: 'Beras Kencur', i: '👟', t: ['Lari lebih cepat, padi tertarik dari lebih jauh', 'Lebih cepat dan lebih jauh lagi', 'Secepat dulu di lintasan lari'], k: 'Melesat lebih jauh', p: ['Melesat lebih jauh'] },
+  temulawak: { n: 'Temulawak', i: '♨️', t: ['Uap hangat melambatkan musuh di dekatmu', 'Uap lebih luas', 'Uap juga melukai musuh'], k: 'Batas waktu bertambah 20 detik', p: ['Batas waktu', '+20 detik'] },
+  kentongan: { n: 'Kentongan', i: '🔔', t: ['Bunyi yang mendorong musuh menjauh', 'Lebih luas dan lebih kuat', 'Lebih sering berbunyi'], k: 'Menyalakan obor mengusir celeng di dekatnya', p: ['Obor menyala:', 'celeng kabur'] },
+  selendang: { n: 'Selendang', i: '🎗️', t: ['Sabetan ke arah depan', 'Sabetan ke depan dan belakang', 'Sabetan lebih lebar dan lebih kuat'], k: 'Padi di dekatmu tertarik sendiri', p: ['Padi di dekatmu', 'tertarik sendiri'] },
+  obor: { n: 'Obor Keliling', i: '🔥', t: ['2 api mengitarimu', '3 api mengitarimu', '4 api mengitarimu'], k: 'Menyalakan obor memberi 1 botol Jamu', p: ['Obor menyala:', '+1 botol Jamu'] },
 };
 export const GABUNG = [{ a: 'kunyit', b: 'kentongan', n: 'Hujan Jamu', t: 'Setiap kentongan berbunyi, botol berjatuhan dari langit' }, { a: 'selendang', b: 'obor', n: 'Tarian Api', t: 'Sabetan selendang ikut membakar' }];
 export const MUSUH = { tuyul: { hp: 3, v: 1.75, r: 0.38, xp: 1, ambil: 1 }, celeng: { hp: 11, v: 1.7, r: 0.6, xp: 3, ambil: 0 }, kelelawar: { hp: 1.5, v: 2.6, r: 0.3, xp: 1, ambil: 0 }, buto: { hp: 62, v: 0.85, r: 0.85, xp: 12, ambil: 4 } };

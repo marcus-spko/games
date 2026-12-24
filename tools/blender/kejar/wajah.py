@@ -21,7 +21,7 @@ DASAR = V + .72 * tgt('macrodetails/asian-female-young') + .28 * tgt('macrodetai
 for w, n in ((.45, 'head/head-oval'), (.35, 'nose/nose-width3-incr'), (.30, 'mouth/mouth-lowerlip-volume-incr'), (.30, 'mouth/mouth-upperlip-volume-incr'), (.35, 'chin/chin-width-decr'), (.25, 'mouth/mouth-angles-up')): DASAR = DASAR + w * tgt(n)
 for w, n in ((1.35, 'eyes/*-eye-scale-incr'), (.35, 'eyes/*-eye-height2-incr'), (.35, 'cheek/*-cheek-bones-incr'), (.25, 'cheek/*-cheek-volume-incr'), (.3, 'eyes/*-eye-corner2-up')): DASAR = DASAR + w * LR(n)
 X = 'expression/units/asian/'
-EKS = {k: sum(tgt(X + n) for n in v) for k, v in dict(kedip=['eye-left-closure', 'eye-right-closure'], lebar=['eye-left-opened-up', 'eye-right-opened-up'], turun=['eyebrows-left-down', 'eyebrows-right-down'], naik=['eyebrows-left-up', 'eyebrows-right-up'], sedih=['eyebrows-left-inner-up', 'eyebrows-right-inner-up'], senyum=['mouth-corner-puller'], buka=['mouth-open'], tekan=['mouth-compression'], sipit=['eye-left-slit', 'eye-right-slit']).items()}
+EKS = {k: sum(tgt(X + n) for n in v) for k, v in dict(kedip=['eye-left-closure', 'eye-right-closure'], lebar=['eye-left-opened-up', 'eye-right-opened-up'], turun=['eyebrows-left-down', 'eyebrows-right-down'], naik=['eyebrows-left-up', 'eyebrows-right-up'], sedih=['eyebrows-left-inner-up', 'eyebrows-right-inner-up'], senyum=['mouth-corner-puller'], buka=['mouth-open'], tekan=['mouth-compression'], monyong=['mouth-pursing'], bicara=['mouth-parling'], cibir=['mouth-depression'], gigi=['mouth-upward-retraction'], tarik=['mouth-retraction'], hidung=['nose-compression'], leher=['neck-platysma'], alisL=['eyebrows-left-up', 'eyebrows-left-extern-up'], alisR=['eyebrows-right-up', 'eyebrows-right-extern-up'], sipit=['eye-left-slit', 'eye-right-slit']).items()}
 J = lambda n: DASAR[sorted({i for f in G['joint-' + n] for i in f})].mean(0)
 MATA = {s: J(f'{s}-eye') for s in 'lr'}
 ROLL = np.array([[0, 0, 1.], [1, 0, 0], [0, 1, 0]]) # (x kiri, y atas, z depan) → (depan, kiri, atas)
@@ -69,15 +69,15 @@ def helai(garis, tebal, mat, res=2):
     c.materials.append(mat); return c
 def kepala(E, sub=1, helai_alis=46, lirik=0.):
     """E: kekuatan ekspresi 0..1 → daftar (jala, bahan) dalam koordinat kepala (depan x, kiri y, atas z)"""
-    P = DASAR + sum(E.get(k, 0) * D for k, D in EKS.items() if E.get(k, 0)); L_ = lok(P); out = []
-    kul = np.tile(DASARW, (len(IDX), 1)); kul += (PIPI[:, None] * .5) * lin(.10, -.012, -.004) + (HIDUNG[:, None] * .4) * lin(.06, -.01, -.004); kul *= 1 - KELOPAK[:, None] * .16; bb = np.clip(BIBIR * 1.5 - .35, 0, 1)[:, None]; kul = kul * (1 - bb) + bb * lin(.40, .075, .065)
+    P = DASAR + sum(E.get(k, 0) * D for k, D in EKS.items() if E.get(k, 0)); L_ = lok(P); out = []; pp = max(E.get('senyum', 0), 0)
+    kul = np.tile(DASARW, (len(IDX), 1)); kul += (PIPI[:, None] * .5) * lin(.10, -.012, -.004) + (HIDUNG[:, None] * .4) * lin(.06, -.01, -.004); kul += PIPI[:, None] * pp * lin(.05, -.01, 0); kul *= 1 - KELOPAK[:, None] * .16; bb = np.clip(BIBIR * 1.5 - .35, 0, 1)[:, None]; kul = kul * (1 - bb) + bb * lin(.40, .075, .065)
     me = halus(jala(L_[IDX], KEPF, kul), sub); me.materials.append(KULIT); out.append((me, KULIT)); bv = BVHTree.FromPolygons([Vector(v) for v in L_[IDX]], KEPF)
     for s in 'lr':
-        ids = sorted({i for f in G[f'helper-{s}-eye'] for i in f}); q = L_[ids]; c = (q.max(0) + q.min(0)) / 2; r = (q[:, 2].max() - q[:, 2].min()) / 2; out.append((bola(c, r, np.array([1, lirik + (.03 if s == 'l' else -.03) * -1, -.02])), BOLA))
+        ids = sorted({i for f in G[f'helper-{s}-eye'] for i in f}); q = L_[ids]; c = (q.max(0) + q.min(0)) / 2; r = (q[:, 2].max() - q[:, 2].min()) / 2; out.append((bola(c, r, np.array([1, lirik + E.get('lx', 0) + (.03 if s == 'l' else -.03) * -1, -.02 + E.get('lz', 0)])), BOLA))
         for k in (1, 2):
             F = G[f'helper-{s}-eyelashes-{k}']; I_ = sorted({i for f in F for i in f}); M_ = {o: n for n, o in enumerate(I_)}; out.append((jala(L_[I_], [[M_[i] for i in f] for f in F]), BULU))
         # alis: helai pendek menempel di kulit
-        sg = 1 if s == 'l' else -1; g_ = []; rng = np.random.RandomState(5 if s == 'l' else 6); tr = E.get('turun', 0); nk = E.get('naik', 0) + E.get('sedih', 0) * .6
+        sg = 1 if s == 'l' else -1; g_ = []; rng = np.random.RandomState(5 if s == 'l' else 6); tr = E.get('turun', 0); nk = E.get('naik', 0) + E.get('sedih', 0) * .6 + E.get('alisL' if s == 'l' else 'alisR', 0)
         for i in range(helai_alis):
             t = i / (helai_alis - 1); y0 = (.12 + .375 * t) * SK; z0 = (.225 + .075 * math.sin(min(1, t * 1.2) * 1.7) - .06 * t * t) * SK + (nk * .07 - tr * .07 * (1 - t * 1.1) + E.get('sedih', 0) * .06 * (1 - t)) * SK; lb = (.034 * math.sin((.2 + .8 * t) * 2.7) + .004) * SK
             for u in range(3):
