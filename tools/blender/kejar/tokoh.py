@@ -52,7 +52,7 @@ def sari(pose, jangkar=None):
             P = []; g_ = pose['wind']
             for i in range(13): s_ = i / 12; w_ = math.sin(pose['ph'] * 12.566 - i * .62 + k0 * 1.7) * .05 * s_ ** .7; P.append(b_ + np.array([-L * s_ * g_, -.02 * s_ + w_ * .6, -L * s_ * (1 - g_) * .95 + w_ + .02 * s_]))
             r(strip(P, [wd * (1 - .35 * i / 12) for i in range(13)], (0, .5, .86)), m)
-    l = light('POINT', r.m @ Vector(B + u2 * .1 - Y * .32), (1, .55, .18), .9, .08); r.__dict__.setdefault('L', []).append(l); r.L.append(light('POINT', r.m @ Vector(hd) + Vector((.45, -1.1, .12)), (1, .86, .70), 5.5, .35)); return r
+    l = light('POINT', r.m @ Vector(B + u2 * .1 - Y * .32), (1, .55, .18), .9, .08); r.__dict__.setdefault('L', []).append(l); hw = r.m @ Vector(hd); r.L += [light('POINT', hw + Vector((.62, -1.0, .26)), (1, .80, .60), 6.0, .16), light('POINT', hw + Vector((-.45, .62, .40)), (.62, .88, 1), 13., .10), light('POINT', hw + Vector((.75, .50, .05)), (1, .55, .22), 7., .10)] if dekat else [light('POINT', hw + Vector((.45, -1.1, .12)), (1, .86, .70), 5.5, .35)]; return r
 SB = (-.9, .9, -.12, 1.68)
 def kaki(p): return (d2(TH(p)), d2(KN(p)), d2(FT(p)))
 def run(p):
@@ -79,11 +79,13 @@ KILAT = campur([(0, D(ph=0, wind=.95, hip=.52, lean=40, bungkuk=12, nod=-6, L=(7
 JATUH = TUKAR(campur([(0, D(ph=0, wind=.2, hip=.58, lean=-14, bungkuk=-6, nod=-14, L=(62, 30, 20), R=(36, 56, 10), AL=(70, 40), AR=(110, 20), buka=.14, mulut=1, alis=1, pantul=.05)), (.5, D(ph=.3, wind=.2, hip=.54, lean=-30, bungkuk=4, nod=8, L=(82, 40, 24), R=(56, 74, 12), AL=(96, 20), AR=(134, 6), buka=.18, mulut=.9, alis=1, kedip=1, pantul=.06, goyang=-14)), (1, D(ph=.6, wind=.2, hip=.52, lean=-20, bungkuk=10, nod=12, L=(70, 60, 10), R=(40, 84, 0), AL=(60, 44), AR=(90, 40), buka=.12, mulut=.6, alis=.8, kedip=.5))], 5))
 def menang(p): b = max(0, wave(p)); s = wave(p, 2); return D(ph=p, wind=.3, lean=-4 + 5 * s, bungkuk=-3 * s, nod=-6 - 6 * b, pinggul=8 * wave(p), bahu=-10 * wave(p), L=(14 + 46 * b, 20 + 62 * b, -24 * b), R=(-6 - 12 * b, 12 + 48 * b, -34 * b), AL=(158 + 14 * s, 18), AR=(208 - 12 * s, -14), buka=.08, mulut=.7, senyum=1, alis=.8, naik=.16 * b, pantul=.03 * wave(p, 1, -.12), goyang=6 * wave(p, 1, -.1))
 HIAS = [] # tambahan untuk Buto dan Raja Tuyul
+KARUNG = [True]
 def tuyul(p, mode='lari'):
-    ej, tk, lp = mode == 'ejek', mode in ('takut', 'marah'), mode == 'lompat'; mr = mode == 'marah'; r = Rig(-1.0 if ej or tk else -.45); run_ = mode == 'lari'; gerak = run_ or lp; Y = np.array([0, 1., 0]); s1_, s2_ = wave(p), wave(p, 2)
-    ln = d2(17 + 4 * wave(p, 2, .1)) if run_ else d2(24 - 34 * p) if lp else d2(-4 + 5 * s2_) if ej else d2(9 + 2 * wave(p, 5)); u = np.array([math.sin(ln), 0, math.cos(ln)]); f = np.array([math.cos(ln), 0, -math.sin(ln)])
+    pg, bd, tb = mode == 'panggil', mode == 'bidik', mode == 'tembak'; kt = bd or tb; tarik = p if bd else max(0, 1 - p * 5) if tb else 0
+    ej, tk, lp = mode == 'ejek', mode in ('takut', 'marah'), mode == 'lompat'; mr = mode == 'marah'; r = Rig(-1.0 if ej or tk else -.75 if pg else -.45); run_ = mode == 'lari'; gerak = run_ or lp; Y = np.array([0, 1., 0]); s1_, s2_ = wave(p), wave(p, 2)
+    ln = d2(17 + 4 * wave(p, 2, .1)) if run_ else d2(24 - 34 * p) if lp else d2(-4 + 5 * s2_) if ej else d2(-3 + 4 * s2_) if pg else d2(6 - 12 * tarik) if kt else d2(9 + 2 * wave(p, 5)); u = np.array([math.sin(ln), 0, math.cos(ln)]); f = np.array([math.cos(ln), 0, -math.sin(ln)])
     q = (p % .5) / .5; ly = 0 if q < .66 else math.sin((q - .66) / .34 * math.pi); gy = .045 * s1_ if ej else 0
-    H = np.array([0, gy, .255 + .035 * ly + .012 * wave(p, 2, -.2) if run_ else .30 if lp else .25 + .055 * abs(s1_) if ej else .225 + .008 * wave(p, 7)]); legs = []; feet = []
+    H = np.array([0, gy, .255 + .035 * ly + .012 * wave(p, 2, -.2) if run_ else .30 if lp else .25 + .055 * abs(s1_) if ej else .25 + .05 * abs(s1_) if pg else .225 + .008 * wave(p, 7)]); legs = []; feet = []
     if ej: u = u + np.array([0, -.16 * s1_, 0]); u /= np.linalg.norm(u)
     for sd, o in ((1, 0), (-1, .5)):
         if run_: th, kn, ft = d2(TH(p + o) * 1.05), d2(KN(p + o) * .85), d2(FT(p + o))
@@ -92,20 +94,29 @@ def tuyul(p, mode='lari'):
         else: th, kn, ft = d2(26 + sd * 4), d2(48 + 4 * wave(p, 7)), 0
         h = H + Y * sd * .06; k = fk(h, th, .125, sd * (.03 if ej else -.02 if tk else 0)); an = fk(k, th - kn, .12, 0 if not tk else sd * .02); legs += [cap(h, k, .056, .048), cap(k, an, .046, .034)]; legs.append(cap(an, an + np.array([math.cos(ft) * .075, 0, math.sin(ft) * .075 - .012]), .032, .027))
     T = H + u * .19; lag = .02 * wave(p, 2, -.3) if run_ else .012 * s2_ if ej else 0; hd = T + u * (.27 + lag) + f * .03; hf = f if gerak else np.array([1., 0, .1]); hu = np.cross(Y, hf) * -1; hu = hu if hu[2] > 0 else -hu
+    if pg: hd = hd + Y * .03 * s1_
     if ej: hd = hd + Y * -.05 * s1_
     if tk: hd = hd + (u * .008 * wave(p, 2) if mr else np.array([.0, .012 * wave(p, 6), 0]) - u * .03)
     if run_: hd = hd - f * .015
     arms = []
-    A = ((SHD(p), ELB(p)), None) if run_ else ((-70 + 190 * p, 50 - 20 * p), None) if lp else ((152 + 24 * s2_, 30 + 22 * wave(p, 2, .15)), None) if ej else ((60 + 4 * wave(p, 2), 96) if mr else (120 + 6 * wave(p, 6), 70), None)
+    A = ((SHD(p), ELB(p)), None) if run_ else ((-70 + 190 * p, 50 - 20 * p), None) if lp else ((152 + 24 * s2_, 30 + 22 * wave(p, 2, .15)), None) if ej else ((60 + 4 * wave(p, 2), 96) if mr else (30, 60) if pg else (72, 10) if kt else (120 + 6 * wave(p, 6), 70), None)
     s0 = T + Y * .1 + u * .03; e = fk(s0, d2(A[0][0]), .11); w = fk(e, d2(A[0][0] + A[0][1]), .1); arms += [cap(s0, e, .036, .031), cap(e, w, .03, .026), ell(w, (.036, .03, .036))]
-    s1 = T - Y * .1 + u * .03; e1 = s1 + f * -.02 - Y * .03 - u * .07; w1 = T - f * .1 + u * .1 - Y * .07; arms += [cap(s1, e1, .036, .031), cap(e1, w1, .03, .026), ell(w1, (.036, .03, .036))]
+    s1 = T - Y * .1 + u * .03; e1 = s1 + f * -.02 - Y * .03 - u * .07; w1 = T - f * .1 + u * .1 - Y * .07
+    if pg: e1 = s1 - Y * .10 + u * .05 + f * .02; w1 = e1 - Y * .05 + u * .10 + f * (.05 + .07 * wave(p, 2))
+    if kt: w1 = w * (.72 - .62 * tarik) + (hd - hf * .02 - Y * .21 - hu * .12) * (.28 + .62 * tarik); e1 = (s1 + w1) / 2 - Y * (.05 + .05 * tarik) - u * .05
+    arms += [cap(s1, e1, .036, .031), cap(e1, w1, .03, .026), ell(w1, (.036, .03, .036))]
     r(sdf([cap(H, T, .092, .082), ell(H + f * .035 + u * .05, (.09, .095, .085)), cap(T, T + u * .1, .045, .045), ell(hd, (.195, .185, .185)), ell(hd + hf * .06 - hu * .09, (.13, .13, .09)), cap(hd + hf * .185 - hu * .02, hd + hf * .215 - hu * .035, .02, .026)] + [cap(hd + Y * s_ * .16, hd + Y * s_ * .3 + hu * .07 - hf * .04, .058, .012) for s_ in (-1, 1)] + legs + arms, .022, .011), TSK)
     r(sdf([cap(H - u * .03, H + u * .045, .108, .102)], .02, .01), TCL)
-    for s_ in (-1, 1): e = hd + hf * .158 + Y * s_ * .078 + hu * .02; ez = .058 if tk and not mr else .034 if ej and s2_ > .2 else .052; r(sdf([ell(e, (.032, .046, ez))], .01, .006), TEY); r(sdf([ell(e + hf * .026 + hu * -.004, (.012, .011, .013) if tk and not mr else (.012, .018, ez * .52))], .01, .004), PUP); da, db = (.082, .05) if tk and not mr else (.038, .078); r(sdf([cap(e + hf * .02 + hu * (da if not tk else .092) - Y * s_ * .045, e + hf * .008 + hu * (db if not tk else .066) + Y * s_ * .045, .011)], .01, .005), HAIR)
+    for s_ in (-1, 1): e = hd + hf * .158 + Y * s_ * .078 + hu * .02; ez = .058 if tk and not mr else .034 if ej and s2_ > .2 else .052; r(sdf([ell(e, (.032, .046, ez))], .01, .006), TEY); r(sdf([ell(e + hf * .026 + hu * -.004, (.012, .011, .013) if tk and not mr else (.012, .018, ez * .52))], .01, .004), PUP); da, db = (.082, .05) if tk and not mr or not KARUNG[0] and not kt else (.038, .078); r(sdf([cap(e + hf * .02 + hu * (da if not tk else .092) - Y * s_ * .045, e + hf * .008 + hu * (db if not tk else .066) + Y * s_ * .045, .011)], .01, .005), HAIR)
     mo = hd + hf * .172 - hu * .1
+    if pg: r(sdf([ell(mo, (.03, .06, .034 + .012 * s2_))], .01, .005), LIP)
     if tk and not mr or lp: r(sdf([ell(mo, (.03, .055, .042 if tk and not mr else .026))], .01, .005), LIP)
     if ej: r(sdf([cap(mo + hf * .01, mo + hf * .06 - hu * (.05 + .02 * s2_), .024, .02)], .01, .005), RED)
     mt = [hd + hf * (.183 - .05 * abs(t) ** 2) + Y * t * .085 + hu * (-.088 + .03 * t * t) for t in np.linspace(-1, 1, 9)]; r(sdf([cap(a, b, .011) for a, b in zip(mt, mt[1:])], .008, .005), LIP); tt = hd + hf * .19 - hu * .083 + Y * .025; r(sdf([cap(tt, tt - hu * .016, .011)], .01, .004), EYE); r(sdf([cap(hd + hu * .17, hd + hu * .27 - hf * .05, .014, .005)], .01, .006), HAIR)
+    if kt: # ketapel kayu bercabang, karet, dan batu
+        w = w + hf * .02; g0 = w - hu * .05; g1 = w + hu * .10; KA = mat('ktp', '#4a2a14', '#8a5a30', scale=9, kind='wood', bump=.4); tp = [g1 + Y * s_ * .13 + hu * .13 + hf * .02 for s_ in (-1, 1)]; r(sdf([cap(g0 - hu * .06, g1, .027), cap(g1, tp[0], .025, .021), cap(g1, tp[1], .025, .021)], .012, .007), KA); r(sdf([cap(q, w1 + hu * .01, .012) for q in tp], .003, .006), RED)
+        if bd: r(sdf([ell(w1 + hf * .03 + hu * .01, (.048, .048, .048))], .01, .009), mat('btk', '#5a5752', '#a8a29a', scale=12, bump=.4))
+    if not KARUNG[0]: r.L = []; HIAS and HIAS[-1](r, hd, hf, hu, Y, p); return r
     sk = T - f * .19 + u * (.02 + .028 * wave(p, 2, -.3) if not lp else .05 - .07 * p); r(sdf([ell(sk, (.17, .16, .19)), ell(sk - u * .07 - f * .02, (.18, .17, .14)), cap(sk + u * .17, sk + u * .25 + f * .04, .035, .06)], .05, .012), GONI); r(sdf([cap(sk + u * .185 - Y * .03, sk + u * .185 + Y * .03, .042)], .02, .009), RED); r.L = []; HIAS and HIAS[-1](r, hd, hf, hu, Y, p); return r
 TB = (-.6, .6, -.08, 1.12)
 def celeng(p):

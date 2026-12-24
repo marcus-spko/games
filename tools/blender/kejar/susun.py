@@ -35,6 +35,7 @@ def lembar(n, pola, ppu, dari=None, asal=170):
 for k, t in T.items(): langit(t, k)
 lapis('a', .60, 1.2, 44, 1.0, .9); lapis('b', .52, 1.4, 52, 1.0, .75); lapis('c', .34, 1.1, 60, 1.05, .55); lapis('d', .16, .8, 60, .62, .30)
 if len(glob.glob(f'{I}/celeng/*.png')) == 16: lembar('sari', ['lari', 'diam', 'lompat', 'darat', 'rem', 'kilat', 'jatuh', 'menang'], 170); META['sari']['jk'] = json.load(open(f'{I}/sari/jangkar.json')); lembar('tuyul', ['lari', 'lompat', 'ejek', 'takut'], 170); lembar('celeng', ['lari'], 150)
+for n_, pl_ in (('ucil', ['lari', 'lompat', 'panggil']), ('ketapel', ['bidik', 'tembak']), ('raja', ['lari'])): glob.glob(f'{I}/{n_}/*.png') and lembar(n_, pl_, 210 if n_ == 'raja' else 170, None, 210 if n_ == 'raja' else 170)
 def dekat(n, cols):
     ims = [rd(f) for f in sorted(glob.glob(f'{I}/adegan/{n}*.png'))]; h, w = ims[0].shape[:2]; rows = -(-len(ims) // cols); S_ = np.zeros((rows * h, cols * w, 4), np.float32)
     for i, a in enumerate(ims): S_[i // cols * h:(i // cols + 1) * h, i % cols * w:(i % cols + 1) * w] = a
@@ -43,6 +44,10 @@ if False: [dekat(n, 4) for n in ('tuyul', 'sari', 'kaget', 'ucil', 'raja') if gl
 if os.path.isdir(f'{I}/jaga/sari'):
     for n, pola, ppu, asal in (('sari', ['lari', 'diam', 'kilat', 'jatuh', 'menang'], 110, 120), ('tuyul', ['lari', 'ejek', 'takut'], 100, 120), ('buto', ['lari'], 170, 200), ('celeng', ['lari'], 100, 120), ('kelelawar', ['terbang'], 100, 120)): lembar(n + '_j', pola, ppu, 'jaga/' + n, asal)
     a = cv2.imread(f'{I}/jaga/arena.png')[..., :3]; cv2.imwrite(f'{O}/arena.webp', a, [cv2.IMWRITE_WEBP_QUALITY, 80])
+if os.path.exists(f'{I}/latar/p.png'): lapis('p', .16, .7, 60, 1.0, .5); os.path.exists(O + '/p_subuh.webp') and os.remove(O + '/p_subuh.webp') # pasar hanya malam
+def latar_film(n, langit_, atas, bawah, tambah): # gabungkan render dengan langit, lalu warna film: bayangan kebiruan, cahaya hangat, mekar cahaya
+    a = rd(f'{I}/film_latar/{n}.png'); h, w = a.shape[:2]; L = cv2.imread(f'{O}/{langit_}.webp').astype(np.float32) / 255; L = L[90:90 + 720]; L = cv2.GaussianBlur(cv2.resize(L, (w, h)), (0, 0), 5); al = a[..., 3:]; im = a[..., :3] * al + L * (1 - al); y = np.linspace(0, 1, h)[:, None, None]; hz = hx(tambah); im = im + (hz - im) * (.10 + .22 * np.exp(-((y - .62) / .2) ** 2)); q = cv2.resize(np.clip(im - .55, 0, 1), (w // 4, h // 4), interpolation=cv2.INTER_AREA); q = cv2.resize(cv2.GaussianBlur(q, (0, 0), 14), (w, h)); im = 1 - (1 - np.clip(im, 0, 1)) * (1 - np.clip(q * 1.5, 0, 1)); g = im @ np.array([.11, .59, .3], np.float32); g = g[..., None]; im = im + (1 - g) ** 2 * (hx(bawah) - .10) * .22 + g ** 2 * (hx(atas) - .8) * .10; im = cv2.GaussianBlur(np.clip(im, 0, 1), (0, 0), 2.2) * (.66 if n == 'lf_bambu' else 1); im += (np.random.RandomState(2).rand(h, w, 1) - .5) / 110; cv2.imwrite(f'{O}/film/{n}.webp', (np.clip(im, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 86])
+for q in (('lf_desa', 'langit_malam', '#ffd9a0', '#123a5a', '#3f7f8e'), ('lf_bambu', 'langit_malam', '#cfeeff', '#0e3a52', '#4a8c98'), ('lf_fajar', 'langit_subuh', '#ffe0a8', '#4a3a6a', '#f0b080'), ('lf_pasar', 'langit_malam', '#ffd9a0', '#1a2a5e', '#4a6a90')): os.path.exists(f'{I}/film_latar/{q[0]}.png') and latar_film(*q)
 for f in glob.glob(f'{I}/benda/*.png') + glob.glob(f'{I}/tanah/*.png'):
     n = os.path.basename(f)[:-4]
     if n == 'kerbau': continue

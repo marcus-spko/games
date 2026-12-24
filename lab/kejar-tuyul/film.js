@@ -1,6 +1,6 @@
 // Pemutar akting untuk adegan cerita. Tiap penampilan = 1 berkas berisi gambar WebP berurutan; dibuka sedikit demi sedikit supaya hemat memori.
 const P = {}; let daftar = null;
-export async function siapkan(nama) { daftar ??= fetch('img/film/film.json').then((r) => r.json()); const D = await daftar; await Promise.all(nama.map(async (n) => { if (P[n]?.blob) return; P[n] ??= { b: new Map(), minta: new Set(), ...D[n] }; P[n].blob = await fetch(`img/film/${n}.bin`).then((r) => { if (!r.ok) throw new Error(n); return r.blob(); }); await ambil(P[n], 0); ambil(P[n], 1); })); }
+export async function siapkan(nama) { daftar ??= fetch('img/film/film.json?v=6').then((r) => r.json()); const D = await daftar; await Promise.all(nama.map(async (n) => { if (P[n]?.blob) return; P[n] ??= { b: new Map(), minta: new Set(), ...D[n] }; P[n].blob = await fetch(`img/film/${n}.bin?v=6`).then((r) => { if (!r.ok) throw new Error(n); return r.blob(); }); await ambil(P[n], 0); ambil(P[n], 1); })); }
 export const ada = (n) => !!P[n]?.b.size;
 async function ambil(p, i) { if (i < 0 || i >= p.n || p.b.has(i) || p.minta.has(i)) return; p.minta.add(i); try { p.b.set(i, await createImageBitmap(p.blob.slice(p.off[i], p.off[i + 1], 'image/webp'))); } catch { /* gambar berikutnya menyusul */ } p.minta.delete(i); }
 // gambar pada detik t; dua gambar berurutan dipadukan supaya gerak lebih halus

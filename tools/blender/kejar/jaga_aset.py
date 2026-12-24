@@ -24,6 +24,11 @@ if Q == 'tokoh':
     if ya('tuyul'): [go(f'jaga/tuyul/{m}{i:02d}', tuyul(i / n, m), TB, 120) for m, n in (('lari', 12), ('ejek', 8), ('takut', 8)) for i in range(n)]
     if ya('buto'): kulit('#7a3226', '#b05a3c', '#ffe08a'); HIAS.append(tanduk); [go(f'jaga/buto/{m}{i:02d}', tuyul(i / n, m), TB, 200) for m, n in (('lari', 14),) for i in range(n)]; HIAS.pop()
     if ya('celeng'): [go(f'jaga/celeng/{m}{i:02d}', celeng(i / 10), (-1, 1.1, -.1, 1.1), 120) for m in ('lari',) for i in range(10)]
+    if 'ucil' in PILIH: T.KARUNG[0] = False; [go(f'ucil/{m}{i:02d}', tuyul(i / (n - (m == 'lompat')), m), TB, 170, 7) for m, n in (('lari', 18), ('lompat', 8), ('panggil', 16)) for i in range(n)]
+    if 'raja' in PILIH: T.KARUNG[0] = False; kulit('#3c2a52', '#6a4a86', '#ff5a3a'); HIAS.append(mahkota); [go(f'raja/{m}{i:02d}', tuyul(i / n, m), (-.6, .6, -.08, 1.40), 210, 7) for m, n in (('lari', 18),) for i in range(n)]; HIAS.pop()
+    if 'ketapel' in PILIH:
+        def ikat(r, hd, hf, hu, Y, p): pr = [hd + hf * .186 * math.cos(t) + Y * .180 * math.sin(t) + hu * (.075 + .01 * math.cos(t)) for t in np.linspace(0, 6.2832, 30)]; r(sdf([cap(a, b, .017) for a, b in zip(pr, pr[1:])], .008, .008), RED); k = hd - hf * .19 + hu * .07; r(strip([k, k - hf * .08 - hu * .03, k - hf * .15 - hu * (.08 + .02 * wave(p))], [.02, .03, .035], Y), RED)
+        T.KARUNG[0] = False; kulit('#4f7a3c', '#8fb862', '#ffd84a'); HIAS.append(ikat); [go(f'ketapel/{m}{i:02d}', tuyul(i / (n - 1), m), TB, 170, 7) for m, n in (('bidik', 9), ('tembak', 6)) for i in range(n)]; HIAS.pop()
     if ya('kelelawar'): [go(f'jaga/kelelawar/terbang{i:02d}', kelelawar(i / 8), (-.5, .5, -.05, .85), 120) for i in range(8)]
 if Q == 'dekat':
     HALUS[0] = .55
