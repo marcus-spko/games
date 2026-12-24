@@ -1,6 +1,6 @@
 """Mengemas gambar akting menjadi img/film/<nama>.bin + film.json"""
 import cv2, glob, os, json, numpy as np
-I, O = '/home/claude/kt/film', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../lab/kejar-tuyul/img/film'); os.makedirs(O, exist_ok=True); M = {}
+I, O = '/home/claude/kt/film', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../lab/kejar-tuyul/img/cerita'); os.makedirs(O, exist_ok=True); M = {}
 for d in sorted(glob.glob(I + '/*')):
     n = os.path.basename(d); off = [0]; data = b''
     for f in sorted(glob.glob(d + '/*.png')):
