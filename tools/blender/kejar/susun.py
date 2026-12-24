@@ -34,7 +34,12 @@ def lembar(n, pola, ppu):
     save(n, S_, 90); idx = {}; [idx.setdefault(''.join(c for c in os.path.basename(f)[:-4] if not c.isdigit()), []).append(i) for i, f in enumerate(F)]; META[n] = dict(fw=W_, fh=H_, cols=cols, idx={k: [v[0], len(v)] for k, v in idx.items()})
 for k, t in T.items(): langit(t, k)
 lapis('a', .60, 1.2, 44, 1.0, .9); lapis('b', .52, 1.4, 52, 1.0, .75); lapis('c', .34, 1.1, 60, 1.05, .55); lapis('d', .16, .8, 60, .62, .30)
-if len(glob.glob(f'{I}/celeng/*.png')) == 10: lembar('sari', ['lari', 'diam', 'lompat', 'jatuh', 'menang'], 170); lembar('tuyul', ['lari', 'ejek'], 170); lembar('celeng', ['lari'], 150)
+if len(glob.glob(f'{I}/celeng/*.png')) == 16: lembar('sari', ['lari', 'diam', 'lompat', 'darat', 'rem', 'kilat', 'jatuh', 'menang'], 170); META['sari']['jk'] = json.load(open(f'{I}/sari/jangkar.json')); lembar('tuyul', ['lari', 'lompat', 'ejek', 'takut'], 170); lembar('celeng', ['lari'], 150)
+def dekat(n, cols):
+    ims = [rd(f) for f in sorted(glob.glob(f'{I}/adegan/{n}*.png'))]; h, w = ims[0].shape[:2]; rows = -(-len(ims) // cols); S_ = np.zeros((rows * h, cols * w, 4), np.float32)
+    for i, a in enumerate(ims): S_[i // cols * h:(i // cols + 1) * h, i % cols * w:(i % cols + 1) * w] = a
+    save('dekat_' + n, S_, 82); META['dekat_' + n] = dict(fw=w, fh=h, cols=cols, n=len(ims))
+if os.path.isdir(f'{I}/adegan'): dekat('tuyul', 4); dekat('sari', 4)
 for f in glob.glob(f'{I}/benda/*.png') + glob.glob(f'{I}/tanah/*.png'):
     n = os.path.basename(f)[:-4]
     if n == 'kerbau': continue
