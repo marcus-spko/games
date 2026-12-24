@@ -1,11 +1,21 @@
 // Kejar Tuyul — aturan murni (tanpa tampilan) supaya bisa diuji bot. Satuan: 1 = ±1 meter; y ke atas.
-export const C = { g: 27, jump: 10.6, run: 6.3, acc: 44, air: 30, coyote: 0.13, buffer: 0.17, minLompat: 0.1, rakit: 1.75, laju: 3.1, panjat: 0.5, dash: 0.32, dashV: 15.5, botol: 12, maks: 2, cut: 0.42, water: -3.1, dawn: 125, w: 0.2, h: 1.35 };
+export const C = { g: 27, jump: 10.6, run: 6.3, acc: 44, air: 30, coyote: 0.13, buffer: 0.17, minLompat: 0.1, rakit: 1.42, bilah: 0.5, pulih: 2.8, panjat: 0.5, dash: 0.32, dashV: 15.5, botol: 12, maks: 2, cut: 0.42, water: -3.1, dawn: 125, w: 0.2, h: 1.35 };
 export const PIECES = [2.4, 4, 7, 12];
-export function buildLevel() {
-  const L = { plats: [], fences: [], rice: [], torches: [], boars: [], rafts: [], pots: [], deco: [], signs: [] }; let x = -8, y = 0;
+export function buildLevel(no = 1) {
+  const L = { plats: [], fences: [], rice: [], torches: [], boars: [], rafts: [], pots: [], deco: [], signs: [], bilah: [], jem: [], tiang: [], no, batas: C.dawn }; let x = -8, y = 0;
   const P = (pieces, dy = 0, fn) => { y = Math.round((y + dy) * 100) / 100; const x0 = x; let q = x; const pl = { x: x0, y, parts: [] }; for (const i of pieces) { pl.parts.push([i, q]); q += PIECES[i] - 0.15; } pl.w = q + 0.15 - x0; L.plats.push(pl); x = x0 + pl.w; fn?.({ x0, y, w: pl.w, fence: (d) => L.fences.push({ x: x0 + d, y, w: 0.46, h: 0.74 }), rice: (d, h = 0.5, n = 1, gap = 0.9) => { for (let i = 0; i < n; i++) L.rice.push({ x: x0 + d + i * gap, y: y + h }); }, torch: (d) => L.torches.push({ x: x0 + d, y, on: false }), boar: (a, b) => L.boars.push({ x: x0 + b, y, y0: y, vy: 0, a: x0 + a, b: x0 + b, dir: -1, gone: 0 }), pot: (d) => L.pots.push({ x: x0 + d, y, hit: 0 }), deco: (k, d, s = 1, back = true) => L.deco.push({ k, x: x0 + d, y, s, back }), sign: (d, t) => L.signs.push({ x: x0 + d, y, t }) }); return pl; };
   const G = (w, arc = true) => { if (arc) for (let i = 0; i < 3; i++) L.rice.push({ x: x + w * (0.2 + 0.3 * i), y: y + 1.5 + (i === 1 ? 0.45 : 0) }); x += w; };
   const RAFT = (w, period = 5.2) => { L.rafts.push({ x0: x + 1.5, x1: x + w - 1.5, y: y - 0.55, period, x: x + 1.5, dx: 0 }); x += w; };
+  // jembatan bambu: '1' = bilah, '.' = bolong; bilah runtuh sesaat setelah diinjak
+  const JB = (pola, dy = 0, lama = C.bilah) => { y = Math.round((y + dy) * 100) / 100; const x0 = x; [...pola].forEach((c, i) => { if (c === '1') L.bilah.push({ x: x0 + i + 0.5, y, lama, t: -1, jatuh: 0, dy: 0 }); else if (i % 2 === 0) L.rice.push({ x: x0 + i + 0.6, y: y + 1.5 }); if (i % 4 === 0) L.tiang.push({ x: x0 + i, y }); }); L.tiang.push({ x: x0 + pola.length, y }); L.jem.push({ x0, x1: x0 + pola.length, y }); x = x0 + pola.length; };
+  if (no === 2) { L.hujan = true; L.batas = 135; L.start = 3.5;
+    P([3, 2], 0, (q) => { q.torch(11.4); q.deco('palem', 2.6, 1); q.deco('semak', 13.4); q.rice(13.6, 0.5, 4); q.sign(15.4, 'bilah'); q.deco('pisang', 6, 1); });
+    JB('111111'); P([1], 0.2, (q) => q.rice(1.2, 0.5, 2)); JB('11111.1111'); P([3], 0.4, (q) => { q.torch(1.2); q.fence(4.2); q.rice(4.2, 1.8); }); G(2.8); P([0], 0.8); G(2.8);
+    P([3], -0.6, (q) => { q.boar(4, 9); q.rice(5, 2.1, 3, 1); q.pot(10.8); q.deco('gubuk', 6, 1); }); JB('1111..1111', 0.1, 0.42); JB('111.111', 0.4, 0.42);
+    P([1, 0], 0.2, (q) => { q.torch(1.2); q.rice(2.4, 0.5, 3); }); RAFT(11, 4.4); P([1], 0.4, (q) => { q.rice(1.4, 0.5, 2); q.pot(3); }); JB('111..111', 0.2, 0.4);
+    P([3, 1], -0.4, (q) => { q.torch(1.3); q.fence(4.4); q.fence(7.6); q.boar(9.2, 12.4); q.rice(4.4, 1.8); q.rice(7.6, 1.8); q.deco('palem', 5.6, 1.05); q.deco('semak', 12); }); G(3); P([0], 0.9); JB('1111', 0.4, 0.36); G(2.2); JB('1111', 0.4, 0.36); G(2.2); P([0], 0.5, (q) => q.rice(0.8, 0.5, 2)); G(3.2);
+    P([2, 1], -2.2, (q) => { q.torch(1.2); q.rice(3, 0.5, 4); q.deco('pisang', 8, 1.1); }); RAFT(11.5, 4.6); JB('1111..11111', 0.4, 0.4); P([1], 0.2, (q) => { q.torch(1.4); q.pot(3); }); JB('1111111..1111111', 0.3, 0.34);
+    P([3, 2], 0.2, (q) => { q.fence(3.6); q.boar(5.6, 10); q.rice(6.4, 2.1, 3, 1); q.deco('gubuk', 14.4, 1.05); L.end = q.x0 + 13.4; }); L.len = x; return L; }
   // 1. belajar: lari, lompat, gawang
   P([3, 3, 1], 0, (q) => { q.deco('gubuk', 8.6); q.deco('palem', 3.2, 1); q.deco('semak', 13.6); q.deco('pisang', 24.6, 1); q.torch(11.6); q.rice(14, 0.5, 4); q.fence(20.4); q.rice(19.7, 1.75, 2, 1.2); q.sign(14.5, 'lari'); q.sign(19.2, 'lompat'); });
   G(2.4); P([2], 0.5, (q) => { q.rice(2, 0.5, 3); q.deco('semak', 5.4, 0.9); q.pot(5.6); }); G(2.7); P([1], 0.6, (q) => q.rice(1.4, 0.5, 2)); G(2.8);
@@ -25,29 +35,31 @@ export function buildLevel() {
   P([3, 3], -0.7, (q) => { q.torch(1.3); q.deco('palem', 3.4, 1); q.fence(5.4); q.boar(8, 13.4); q.fence(15.6); q.fence(19.8); q.rice(9.5, 2.1, 3, 1); q.rice(16.6, 0.5, 3); q.deco('semak', 18, 1); });
   G(3.2); P([3], 0.3, (q) => { q.deco('pisang', 2.2, 1); q.deco('gubuk', 9.4, 1.05); L.end = q.x0 + 8.2; }); L.len = x; L.start = 3.5; return L;
 }
-export function newGame(L = buildLevel()) {
-  const s = { L, t: 0, phase: 'intro', it: 0, rice: 0, falls: 0, tempat: [], jamu: C.botol, ev: [], p: { x: L.start, y: 0, vx: 0, vy: 0, dir: 1, ground: true, coy: 0, buf: 0, hurt: 0, inv: 0, kilat: 0, rem: 0, darat: 9, raft: -1, dist: 0, air: 0 }, cp: { x: L.start, y: 0 }, tu: { x: L.start + 4.2, y: 0, vx: 0, taunt: true, air: false, d: 0 } };
-  s.L.rice.forEach((r) => { r.got = false; }); s.L.torches.forEach((r) => { r.on = false; }); s.L.boars.forEach((b) => { b.x = b.b; b.y = b.y0; b.vy = 0; b.dir = -1; b.gone = 0; }); s.L.pots.forEach((q) => { q.hit = 0; }); s.L.rafts.forEach((r) => { r.x = r.x0; r.v = r.dx = 0; }); s.L.fences.forEach((q) => { q.hit = 0; }); return s;
+// mod: kartu dari level Jaga yang terbawa ke level lari
+export function newGame(L = buildLevel(), mod = {}) {
+  const s = { L, t: 0, phase: 'intro', it: 0, rice: 0, falls: 0, tempat: [], jamu: mod.kunyit ? 9 : C.botol, bt: mod.kunyit ? 9 : C.botol, mod, batas: L.batas + (mod.temulawak ? 20 : 0), ev: [], p: { x: L.start, y: 0, vx: 0, vy: 0, dir: 1, ground: true, coy: 0, buf: 0, hurt: 0, inv: 0, kilat: 0, rem: 0, darat: 9, raft: -1, dist: 0, air: 0 }, cp: { x: L.start, y: 0 }, tu: { x: L.start + 4.2, y: 0, vx: 0, taunt: true, air: false, d: 0 } };
+  s.L.rice.forEach((r) => { r.got = false; }); s.L.torches.forEach((r) => { r.on = false; }); s.L.boars.forEach((b) => { b.x = b.b; b.y = b.y0; b.vy = 0; b.dir = -1; b.gone = 0; }); s.L.pots.forEach((q) => { q.hit = 0; }); s.L.rafts.forEach((r) => { r.x = r.x0; r.dx = 0; }); s.L.fences.forEach((q) => { q.hit = 0; }); s.L.bilah.forEach((q) => { q.t = -1; q.jatuh = 0; q.dy = 0; }); return s;
 }
 export const platAt = (L, x, pad = 0) => L.plats.find((p) => x >= p.x - pad && x <= p.x + p.w + pad);
+const raftX = (r, t) => r.x0 + (r.x1 - r.x0) * (0.5 - 0.5 * Math.cos((t / r.period) * Math.PI)); // rakit selalu bergerak
 // jalur tuyul: menempel tanah, melompati celah dan gawang
 export function tuyulPath(L, x) {
   const p = platAt(L, x); if (p) { for (const f of L.fences) { const u = (x - f.x) / 1.25; if (Math.abs(u) < 1) return { y: p.y + 1.25 * (1 - u * u), air: true }; } return { y: p.y, air: false }; }
-  let a = null, b = null; for (const q of L.plats) { if (q.x + q.w <= x) a = q; if (!b && q.x >= x) b = q; } if (!a || !b) return { y: 0, air: false };
+  const jb = L.jem.find((q) => x >= q.x0 && x <= q.x1); if (jb) return { y: jb.y, air: false };
+  let a = null, b = null; for (const q of [...L.plats, ...L.jem.map((q) => ({ x: q.x0, w: q.x1 - q.x0, y: q.y }))].sort((m, n) => m.x - n.x)) { if (q.x + q.w <= x) a = q; if (!b && q.x >= x) b = q; } if (!a || !b) return { y: 0, air: false };
   const x0 = a.x + a.w, w = b.x - x0, k = (x - x0) / w; return { y: a.y + (b.y - a.y) * k + (0.9 + w * 0.14) * 4 * k * (1 - k), air: true };
 }
 export function step(s, inp, dt) {
   const { L, p, tu } = s; s.ev.length = 0;
   if (s.phase === 'intro') { s.it += dt; if (s.it > 1.7) { tu.taunt = false; tu.x += 7.5 * dt; tu.d += 7.5 * dt; Object.assign(tu, tuyulPath(L, tu.x)); } if (s.it > 2.9) { s.phase = 'play'; s.ev.push({ k: 'go' }); } return; }
   if (s.phase !== 'play') { s.it += dt; return; }
-  s.t += dt; if (s.t >= C.dawn) { s.phase = 'lost'; s.it = 0; s.ev.push({ k: 'lost' }); return; }
-  // rakit menunggu di tepi dekat; berangkat saat diinjak, kembali saat ditinggal
-  L.rafts.forEach((r, i) => { const naik = p.raft === i, tuju = naik ? r.x1 : r.x0, sisa = tuju - r.x, v = Math.min(naik ? C.laju : 4.2, 0.5 + Math.abs(sisa) * 2.2); r.v = (r.v || 0) + ((Math.sign(sisa) * v) - (r.v || 0)) * Math.min(1, dt * 5); r.dx = Math.abs(sisa) < 0.02 ? 0 : Math.sign(sisa) * Math.min(Math.abs(r.v * dt), Math.abs(sisa)); r.x += r.dx; });
+  s.t += dt; if (s.t >= s.batas) { s.phase = 'lost'; s.it = 0; s.ev.push({ k: 'lost' }); return; }
+  for (const r of L.rafts) { const n = raftX(r, s.t); r.dx = n - r.x; r.x = n; }
   p.hurt = Math.max(0, p.hurt - dt); p.inv = Math.max(0, p.inv - dt);
   p.darat += dt; p.kebal = Math.max(0, (p.kebal || 0) - dt); p.kilat = Math.max(0, p.kilat - dt); // tekanan dihitung dari penghitung ketukan (tj/td), bukan dari keadaan tombol, supaya ketukan secepat apa pun tidak hilang
   const ketuk = (n, h) => { const v = inp['t' + n]; if (v === undefined) return inp[h] && !p['h' + n]; const y = p['t' + n] !== undefined && v !== p['t' + n]; p['t' + n] = v; return y; }; const tj = ketuk('j', 'jump'), td = ketuk('d', 'dash'); p.hj = inp.jump; p.hd = inp.dash;
   p.dbuf = td ? C.buffer : p.hurt > 0 ? p.dbuf || 0 : Math.max(0, (p.dbuf || 0) - dt); const mulai = p.dbuf > 0 && p.kilat <= 0 && p.hurt <= 0; if (mulai) p.dbuf = 0;
-  if (mulai) { if (s.jamu >= C.botol) { s.jamu -= C.botol; p.kilat = C.dash; p.kebal = C.dash + 0.25; p.jumping = false; p.raft = -1; s.ev.push({ k: 'kilat' }); } else s.ev.push({ k: 'kosong' }); }
+  if (mulai) { if (s.jamu >= s.bt) { s.jamu -= s.bt; p.kilat = C.dash * (s.mod.kencur ? 1.4 : 1); p.kebal = p.kilat + 0.25; p.jumping = false; p.raft = -1; s.ev.push({ k: 'kilat' }); } else s.ev.push({ k: 'kosong' }); }
   const ax = p.hurt > 0 ? 0 : (inp.right ? 1 : 0) - (inp.left ? 1 : 0); const A = p.ground ? C.acc : C.air;
   p.rem = p.ground && Math.abs(p.vx) > 1.5 && Math.sign(p.vx) !== ax ? p.rem + dt : 0;
   if (p.kilat > 0) p.vx = p.dir * C.dashV; else if (Math.abs(p.vx) > C.run + 0.1) p.vx -= Math.sign(p.vx) * Math.min(40 * dt, Math.abs(p.vx) - C.run);
@@ -62,15 +74,18 @@ export function step(s, inp, dt) {
   for (const [a, b, top, bot] of solid) if (bot < -9 && p.vy < 4 && p.y < top - 0.12 && p.y > top - C.panjat && (p.vx > 0 ? p.x < a && nx + C.w > a : p.vx < 0 && p.x > b && nx - C.w < b)) { p.y = top; p.vy = 0; s.ev.push({ k: 'panjat' }); } // tertolong di bibir tebing
   for (const [a, b, top, bot] of solid) if (p.y < top - 0.12 && p.y + C.h > bot && nx + C.w > a && nx - C.w < b) { if (p.x + C.w <= a + 0.02) { nx = a - C.w; if (p.vx > 3 && bot > -9) s.ev.push({ k: 'bump' }); p.vx = 0; } else if (p.x - C.w >= b - 0.02) { nx = b + C.w; p.vx = 0; } }
   if (nx < L.start - 3) { nx = L.start - 3; p.vx = 0; } p.dist += Math.abs(nx - p.x); p.x = nx;
+  for (const q of L.jem) if (p.vx > 0 && p.vy < 4 && p.y < q.y && p.y > q.y - C.panjat && p.x > q.x0 - 0.25 && p.x < q.x0 + 0.35 && L.bilah.some((b) => b.jatuh <= 0 && Math.abs(b.x - q.x0 - 0.5) < 0.1)) { p.y = q.y; p.vy = 0; } // naik ke jembatan
   // gerak tegak
   const was = p.ground, oy = p.y; p.y += p.vy * dt; p.ground = false; p.raft = -1;
   if (p.vy <= 0) { for (const [a, b, top] of solid) if (p.x + C.w * 0.8 > a && p.x - C.w * 0.8 < b && oy >= top - 0.13 && p.y <= top) { p.y = top; p.ground = true; }
-    L.rafts.forEach((r, i) => { if (Math.abs(p.x - r.x) < C.rakit && oy >= r.y - 0.42 && p.y <= r.y) { p.y = r.y; p.ground = true; p.raft = i; } }); if (p.ground) { if (!was && p.vy < -5) { s.ev.push({ k: 'land', v: -p.vy }); p.darat = 0; } p.vy = 0; p.jumping = false; } }
+    for (const b of L.bilah) if (b.jatuh <= 0 && Math.abs(p.x - b.x) < 0.5 + C.w * 0.6 && oy >= b.y - 0.16 && p.y <= b.y) { p.y = b.y; p.ground = true; if (b.t < 0 && Math.abs(p.x - b.x) < 0.55) { b.t = 0; s.ev.push({ k: 'retak', x: b.x, y: b.y }); } }
+    L.rafts.forEach((r, i) => { if (Math.abs(p.x - r.x) < C.rakit && oy >= r.y - 0.16 && p.y <= r.y) { p.y = r.y; p.ground = true; p.raft = i; } }); if (p.ground) { if (!was && p.vy < -5) { s.ev.push({ k: 'land', v: -p.vy }); p.darat = 0; } p.vy = 0; p.jumping = false; } }
+  for (const b of L.bilah) { if (b.jatuh > 0) { b.jatuh -= dt; b.vy = (b.vy || 0) - 20 * dt; b.dy += b.vy * dt; if (b.jatuh <= 0) { b.t = -1; b.dy = 0; } continue; } if (b.t >= 0 && (b.t += dt) > b.lama) { b.jatuh = C.pulih; b.vy = 0; if (Math.abs(b.x - p.x) < 14) s.ev.push({ k: 'runtuh', x: b.x, y: b.y }); if (p.ground && Math.abs(b.x - p.x) < 0.5) p.pijak = false; } }
   p.air = p.ground ? 0 : p.air + dt;
   if (p.y < C.water) { s.falls++; s.tempat.push(Math.round(p.x)); s.ev.push({ k: 'splash', x: p.x }); Object.assign(p, { x: s.cp.x, y: s.cp.y, vx: 0, vy: 0, ground: true, hurt: 0.45, inv: 1.2, raft: -1, dir: 1, kilat: 0, jumping: false }); s.rice = Math.max(0, s.rice - 2); }
-  for (const r of L.rice) if (!r.got && Math.abs(r.x - p.x) < 0.55 && r.y > p.y - 0.4 && r.y < p.y + C.h + 0.3) { r.got = true; s.rice++; s.jamu = Math.min(C.botol * C.maks, s.jamu + 1); s.ev.push({ k: 'rice', x: r.x, y: r.y }); }
-  for (const o of L.torches) if (!o.on && Math.abs(o.x - p.x) < 0.7 && Math.abs(p.y - o.y) < 2) { o.on = true; s.cp = { x: o.x, y: o.y }; s.ev.push({ k: 'torch', x: o.x, y: o.y }); }
-  for (const q of L.pots) if (!q.hit && Math.abs(q.x - p.x) < 0.45 && Math.abs(p.y - q.y) < 0.6) { q.hit = s.t; s.rice += 3; s.jamu = Math.min(C.botol * C.maks, s.jamu + 3); s.ev.push({ k: 'pot', x: q.x, y: q.y }); }
+  for (const r of L.rice) if (!r.got && Math.abs(r.x - p.x) < (s.mod.selendang ? 1.7 : 0.55) && r.y > p.y - (s.mod.selendang ? 1.2 : 0.4) && r.y < p.y + C.h + (s.mod.selendang ? 1.2 : 0.3)) { r.got = true; s.rice++; s.jamu = Math.min(s.bt * C.maks, s.jamu + 1); s.ev.push({ k: 'rice', x: r.x, y: r.y }); }
+  for (const o of L.torches) if (!o.on && Math.abs(o.x - p.x) < 0.7 && Math.abs(p.y - o.y) < 2) { o.on = true; s.cp = { x: o.x, y: o.y }; s.ev.push({ k: 'torch', x: o.x, y: o.y }); if (s.mod.obor) s.jamu = Math.min(s.bt * C.maks, s.jamu + s.bt); if (s.mod.kentongan) for (const b of L.boars) if (!b.gone && Math.abs(b.x - p.x) < 15) { b.gone = 1; b.vy = 4; b.dir = 1; } }
+  for (const q of L.pots) if (!q.hit && Math.abs(q.x - p.x) < 0.45 && Math.abs(p.y - q.y) < 0.6) { q.hit = s.t; s.rice += 3; s.jamu = Math.min(s.bt * C.maks, s.jamu + 3); s.ev.push({ k: 'pot', x: q.x, y: q.y }); }
   for (const b of L.boars) { if (b.gone) { if (b.y > -9) { b.x += b.dir * 9 * dt; const q = platAt(L, b.x); if (!q || b.vy) { b.vy = (b.vy || 0) - 24 * dt; b.y += b.vy * dt; } } continue; } if (Math.abs(b.x - p.x) > 22) continue; b.x += b.dir * 3.1 * dt; if (b.x < b.a) b.dir = 1; if (b.x > b.b) b.dir = -1;
     if (Math.abs(b.x - p.x) < 0.78 && p.y < b.y + 0.95) { if (p.kilat > 0) { b.gone = 1; b.vy = 7; b.dir = p.dir; s.ev.push({ k: 'sikat', x: b.x, y: b.y }); } else if (p.vy < -1 && p.y > b.y + 0.45) { p.vy = 11.5; p.jumping = false; p.ground = false; b.gone = 1; b.dir = 1; s.ev.push({ k: 'stomp', x: b.x, y: b.y }); } else if (p.inv <= 0 && p.kebal <= 0) { const d = Math.sign(p.x - b.x) || -1; p.vx = d * 6; p.vy = 5; p.ground = false; p.hurt = 0.5; p.inv = 1.5; const n = Math.min(4, s.rice); s.rice -= n; s.ev.push({ k: 'hurt', n }); } } }
   // tuyul menjaga jarak, mengejek bila kita jauh, terpojok di ujung
@@ -86,9 +101,10 @@ export function bot(s, sloppy = 0, rnd = Math.random) {
   if (!p.ground && B.st) { const q = platAt(L, p.x) || pl; if (q && p.x > q.x + q.w - 1.6) { o.right = false; o.left = p.vx > 0.3; } return o; }
   if (!p.ground) { o.jump = B.hold > 0 && p.vy > 0; const r = L.rafts.find((q) => p.x > q.x0 - 4 && p.x < q.x1 + 1.5); if (r && B.toRaft) { o.right = p.x < r.x - 0.2; o.left = p.x > r.x + 0.5; } return o; }
   const J = () => { o.jump = !p.hj; B.hold = 1; B.e = 0.35 + sloppy * rnd() * 0.9; };
-  if (p.raft >= 0) { const r = L.rafts[p.raft], nx = L.plats.find((q) => q.x > r.x1); B.toRaft = false; if (nx.x - p.x < 3.2 && r.dx >= -0.02) { if (p.x > r.x + 0.9 || nx.x - p.x < 2.5) J(); } else { o.right = p.x < r.x + 0.4; } return o; }
+  if (p.raft >= 0) { const r = L.rafts[p.raft], nx = { x: r.x1 + 1.5 }; B.toRaft = false; if (nx.x - p.x < 3.2 && r.dx >= -0.002) { if (p.x > r.x + 0.9 || nx.x - p.x < 2.5) J(); } else { o.right = p.x < r.x + 0.4; } return o; }
+  const jb = L.jem.find((q) => p.x > q.x0 - 0.3 && p.x < q.x1 - 0.05); if (!pl && jb) { const ada = (x) => L.bilah.some((b) => b.jatuh <= 0 && Math.abs(b.x - x) < 0.5 && b.y < p.y + 0.45) || (x > jb.x1 && (platAt(L, x, 0.05)?.y ?? 99) < p.y + 0.4) || L.jem.some((q) => q !== jb && x > q.x0 && x < q.x1 && q.y < p.y + 0.45); if (!ada(p.x + 0.55 + sloppy * rnd() * 0.2)) J(); return o; }
   if (pl) { const edge = pl.x + pl.w - p.x; const f = L.fences.find((q) => q.x > p.x && q.x - p.x < 1.45 && Math.abs(q.y - p.y) < 0.3); const b = L.boars.find((q) => !q.gone && q.x > p.x - 0.3 && q.x - p.x < 2.5 && Math.abs(q.y - p.y) < 0.6);
-    if (f || b) J(); else if (edge < (L.rafts.some((q) => q.x0 > p.x && q.x0 - p.x < 4) ? 1.3 : B.e) && pl !== L.plats.at(-1)) { const r = L.rafts.find((q) => q.x0 > p.x && q.x0 - p.x < 4); if (r) { if (r.x - p.x < 3.6) { J(); B.toRaft = true; } else { o.right = edge > 1.1; o.jump = false; } } else J(); } }
+    if (f || b) J(); else if (edge < B.e && L.jem.some((q) => Math.abs(q.x0 - pl.x - pl.w) < 0.1)) { /* langsung ke jembatan */ } else if (edge < (L.rafts.some((q) => q.x0 > p.x && q.x0 - p.x < 4) ? 1.3 : B.e) && pl !== L.plats.at(-1)) { const r = L.rafts.find((q) => q.x0 > p.x && q.x0 - p.x < 4); if (r) { if (r.x - p.x < 3.4 && r.dx < 0) { J(); B.toRaft = true; } else { o.right = edge > 1.1; o.jump = false; } } else J(); } }
   return o;
 }
-export function simulate(sloppy = 0, rnd = Math.random, max = 200) { const s = newGame(buildLevel()); let n = 0; while (n++ < max * 60 && (s.phase === 'intro' || s.phase === 'play')) step(s, s.phase === 'play' ? bot(s, sloppy, rnd) : {}, 1 / 60); return s; }
+export function simulate(sloppy = 0, rnd = Math.random, max = 200, no = 1, mod = {}) { const s = newGame(buildLevel(no), mod); let n = 0; while (n++ < max * 60 && (s.phase === 'intro' || s.phase === 'play')) step(s, s.phase === 'play' ? bot(s, sloppy, rnd) : {}, 1 / 60); return s; }

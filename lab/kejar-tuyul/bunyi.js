@@ -15,6 +15,11 @@ export const bunyi = {
   patah: () => { const t = c.currentTime; for (let i = 0; i < 4; i++) desis(t + i * 0.03, 0.07, 0.3, 1900 - i * 330, 0, 2.4); nada(140, t, 0.2, 0.3, 'sine', 50); },
   tawa: () => { const t = c.currentTime; for (let i = 0; i < 5; i++) nada(980 - i * 70 + (i % 2) * 90, t + i * 0.095, 0.085, 0.09, 'triangle', 700 - i * 40); },
   kentongan: () => { const t = c.currentTime; for (const [d, v] of [[0, 0.3], [0.16, 0.22], [0.32, 0.3], [0.7, 0.3], [0.86, 0.22]]) { nada(610, t + d, 0.09, v, 'triangle', 520); desis(t + d, 0.03, v * 0.6, 1500); } },
+  guntur: () => { const t = c.currentTime; desis(t + 0.12, 1.6, 0.5, 260, 60, 0.6, 'lowpass'); desis(t + 0.05, 0.25, 0.2, 1400, 300); },
+  retak: () => { desis(c.currentTime, 0.05, 0.12, 2100, 1200, 3); },
+  raja: () => { const t = c.currentTime; nada(82, t, 1.1, 0.4, 'sawtooth', 58); nada(87, t + 0.04, 1.0, 0.25, 'square', 60); desis(t, 0.9, 0.2, 300, 90, 0.7, 'lowpass'); },
+  tumpas: (j) => { const t = c.currentTime; if (j === 'tuyul') { nada(900, t, 0.09, 0.07, 'triangle', 1500); nada(1300, t + 0.07, 0.1, 0.05, 'triangle', 700); } else if (j === 'buto') { nada(90, t, 0.6, 0.5, 'sine', 35); desis(t, 0.4, 0.4, 400, 90, 0.7, 'lowpass'); } else { nada(240, t, 0.12, 0.1, 'triangle', 90); } desis(t, 0.12, 0.08, 900, 300); },
+  naik: () => { const t = c.currentTime; [523, 659, 784, 1047].forEach((f, i) => nada(f, t + i * 0.06, 0.3, 0.12, 'triangle')); },
   tangkap: () => { const t = c.currentTime; nada(70, t, 0.5, 0.5, 'sine', 34); desis(t, 0.25, 0.4, 900, 200); for (let i = 0; i < 6; i++) nada([523, 659, 784, 1047, 1319, 1568][i], t + 0.28 + i * 0.08, 0.5, 0.13, 'triangle'); },
 };
 export const b = (n, ...a) => { if (ok()) try { bunyi[n](...a); } catch { /* */ } };

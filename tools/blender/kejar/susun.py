@@ -28,8 +28,8 @@ def lapis(n, haze, blur, ppu_out, bright, floor):
     for k, t in T.items():
         q = c * bright; g = q @ np.array([.11, .59, .3], np.float32); q = g[..., None] * (1 - t['sat']) + q * t['sat']; q = q * np.array(t['lit'][::1], np.float32); hz = np.clip(haze + (1 - haze) * floor * yy ** 2.2, 0, 1); hz = hz * (1 - .62 * warm); im = q * (1 - hz) + hx(t['haze']) * hz; save(f'{n}_{k}', np.concatenate([im, al], 2), 84)
     META[n] = dict(w=al.shape[1], h=H)
-def lembar(n, pola, ppu):
-    F = [f for p in pola for f in sorted(glob.glob(f'{I}/{n}/{p}*.png'))]; ims = [rd(f) for f in F]; s = ppu / 170; h, w = ims[0].shape[:2]; W_, H_ = round(w * s), round(h * s); cols = 8; rows = -(-len(F) // cols); S_ = np.zeros((rows * H_, cols * W_, 4), np.float32)
+def lembar(n, pola, ppu, dari=None, asal=170):
+    F = [f for p in pola for f in sorted(glob.glob(f'{I}/{dari or n}/{p}*.png'))]; ims = [rd(f) for f in F]; s = ppu / asal; h, w = ims[0].shape[:2]; W_, H_ = round(w * s), round(h * s); cols = 8; rows = -(-len(F) // cols); S_ = np.zeros((rows * H_, cols * W_, 4), np.float32)
     for i, a in enumerate(ims): a = a.copy(); a[..., :3] *= a[..., 3:]; a = cv2.resize(a, (W_, H_), interpolation=cv2.INTER_AREA); a[..., :3] /= np.maximum(a[..., 3:], 1e-4); S_[i // cols * H_:(i // cols + 1) * H_, i % cols * W_:(i % cols + 1) * W_] = a
     save(n, S_, 90); idx = {}; [idx.setdefault(''.join(c for c in os.path.basename(f)[:-4] if not c.isdigit()), []).append(i) for i, f in enumerate(F)]; META[n] = dict(fw=W_, fh=H_, cols=cols, idx={k: [v[0], len(v)] for k, v in idx.items()})
 for k, t in T.items(): langit(t, k)
@@ -39,7 +39,10 @@ def dekat(n, cols):
     ims = [rd(f) for f in sorted(glob.glob(f'{I}/adegan/{n}*.png'))]; h, w = ims[0].shape[:2]; rows = -(-len(ims) // cols); S_ = np.zeros((rows * h, cols * w, 4), np.float32)
     for i, a in enumerate(ims): S_[i // cols * h:(i // cols + 1) * h, i % cols * w:(i % cols + 1) * w] = a
     save('dekat_' + n, S_, 82); META['dekat_' + n] = dict(fw=w, fh=h, cols=cols, n=len(ims))
-if os.path.isdir(f'{I}/adegan'): dekat('tuyul', 4); dekat('sari', 4)
+if os.path.isdir(f'{I}/adegan'): [dekat(n, 4) for n in ('tuyul', 'sari', 'kaget', 'ucil', 'raja') if glob.glob(f'{I}/adegan/{n}*.png')]
+if os.path.isdir(f'{I}/jaga/sari'):
+    for n, pola, ppu, asal in (('sari', ['lari', 'diam', 'kilat', 'jatuh', 'menang'], 110, 120), ('tuyul', ['lari', 'ejek', 'takut'], 100, 120), ('buto', ['lari'], 170, 200), ('celeng', ['lari'], 100, 120), ('kelelawar', ['terbang'], 100, 120)): lembar(n + '_j', pola, ppu, 'jaga/' + n, asal)
+    a = cv2.imread(f'{I}/jaga/arena.png')[..., :3]; cv2.imwrite(f'{O}/arena.webp', a, [cv2.IMWRITE_WEBP_QUALITY, 80])
 for f in glob.glob(f'{I}/benda/*.png') + glob.glob(f'{I}/tanah/*.png'):
     n = os.path.basename(f)[:-4]
     if n == 'kerbau': continue
