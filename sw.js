@@ -1,6 +1,6 @@
 // Service worker MW Games: utamakan versi terbaru dari internet, simpan salinan untuk dibuka saat sinyal lemah.
 // Hanya berlaku di folder /games/ (tidak mengganggu SakuSKO atau Guardians).
-const CACHE = 'mwg-v0.16.1';
+const CACHE = 'mwg-v0.17.0';
 const CORE = ['./', './index.html', './css/app.css', './manifest.webmanifest', './icons/icon-192.png',
   './undercover/', './undercover/index.html', './undercover/app.js', './undercover/engine.js', './undercover/words.js',
   './pasien-nol/', './pasien-nol/index.html', './pasien-nol/app.js', './pasien-nol/engine.js', './pasien-nol/story.js',
@@ -11,7 +11,7 @@ const CORE = ['./', './index.html', './css/app.css', './manifest.webmanifest', '
   './benteng-samurai/', './benteng-samurai/index.html', './benteng-samurai/app.js', './benteng-samurai/engine.js', './benteng-samurai/sync.js', './benteng-samurai/pvp.js',
   ...['samurai', 'pemanah', 'ninja', 'oni', 'pagar', 'sawah', 'pagoda'].map(n => `./benteng-samurai/models/${n}.glb`),
   './lab/diorama-3d/vendor/three.module.min.js', './lab/diorama-3d/vendor/three.core.min.js', './lab/diorama-3d/vendor/BufferGeometryUtils.js', './lab/diorama-3d/vendor/GLTFLoader.js',
-  ...['', 'index.html', 'app.js', 'aturan.js', 'daring.js', 'dunia.js', 'tokoh.js', 'gaya.js', 'bunyi.js', 'font/lilita.woff2', 'font/nunito.woff2', 'img/tokoh.bin', 'img/tokoh.json'].map(n => `./lab/juragan-3d/${n}`),
+  ...['', 'index.html', 'app.js', 'aturan.js', 'daring.js', 'efek.js', 'dunia.js', 'tokoh.js', 'gaya.js', 'bunyi.js', 'font/lilita.woff2', 'font/nunito.woff2', 'img/tokoh.bin', 'img/tokoh.json'].map(n => `./lab/juragan-3d/${n}`),
   './js/db.js', './js/qrcode.mjs', './js/firebase-app.js', './js/firebase-auth.js', './js/firebase-database.js'];
 const WAIT_MS = 2500; let slowUntil = 0; // sinyal menggantung: paling lama menunggu 2,5 detik lalu pakai salinan di HP
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
