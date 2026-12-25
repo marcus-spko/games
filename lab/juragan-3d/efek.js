@@ -1,5 +1,5 @@
 // Efek tambahan uji 4: lantai malam memantulkan lampu, debu dan kunang-kunang, sorot cahaya, kembang api, gelombang benturan.
-import { T, U } from './gaya.js?v=6';
+import { T, U } from './gaya.js?v=7';
 const TBH = { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, transparent: true, depthWrite: false, side: T.DoubleSide };
 const inst = (n, isi, bagian) => { const g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1, 1); g.index = q.index; g.attributes.position = q.attributes.position; for (const [k, b] of Object.entries(bagian)) { const a = new Float32Array(n * b); for (let i = 0; i < n; i++) a.set(isi(i)[k], i * b); g.setAttribute(k, new T.InstancedBufferAttribute(a, b)); } g.instanceCount = n; return g; };
 export function buatEfek(S, lampu, acak = Math.random) {

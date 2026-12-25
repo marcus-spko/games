@@ -1,5 +1,5 @@
 // Ruang online Juragan Klinik 3D: memakai ruang (rooms) MW Games yang sudah ada di Firebase. HP pembuat ruang menjadi wasit; bila ia hilang > 30 detik, HP lain otomatis menggantikan.
-import { B } from './bahasa.js?v=6'; import qrcode from '../../js/qrcode.mjs';
+import { B } from './bahasa.js?v=7'; import qrcode from '../../js/qrcode.mjs';
 const GAME = 'jk3', HARI = 86400000, TS = { '.sv': 'timestamp' }, HRF = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 export const D = { db: null, me: '', kode: '', meta: null, settings: null, game: null, players: null, acts: null, tersambung: true };
 let lepas = [], lepasActs = null, ubah = () => {}, dt = 0, coba = 0; const R = (p = '') => `rooms/${D.kode}${p ? '/' + p : ''}`;

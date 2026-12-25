@@ -1,5 +1,5 @@
 // Dunia: papan 28 petak (10×6), monitor pasien raksasa di tengah, kota di sekeliling, dan bangunan tiap kawasan.
-import { B } from './bahasa.js?v=6'; import { T, U, Bentuk, bahan, polos, cahaya, datar, campur } from './gaya.js?v=6';
+import { B } from './bahasa.js?v=7'; import { T, U, Bentuk, bahan, polos, cahaya, datar, campur } from './gaya.js?v=7';
 export const KW = { A: ['#ff8a5c', '#c94f34', B('Gang Sempit', 'Back Alley')], B: ['#35b8e0', '#1c7da8', B('Ruko', 'Shops')], C: ['#ff78a8', '#c83f78', B('Perumahan', 'Housing')], D: ['#ffb83d', '#cc7f12', B('Kampus', 'Campus')], E: ['#54cf7a', '#25904e', B('Stadion', 'Stadium')], F: ['#9a7bff', '#5f45cc', B('Elit', 'Elite Hills')] };
 export const PETAK = [
   ['start', B('MULAI', 'START')], ['A', B('Gang Melati', 'Melati Alley'), 60], ['pasien', B('Kartu Pasien', 'Patient Card')], ['A', B('Gang Kenanga', 'Kenanga Alley'), 60], ['lab', B('Laboratorium', 'Laboratory'), 150], ['B', B('Ruko Mawar', 'Mawar Shops'), 100], ['B', B('Ruko Anggrek', 'Anggrek Shops'), 100], ['rujukan', B('Kartu Rujukan', 'Referral Card')], ['B', B('Ruko Dahlia', 'Dahlia Shops'), 120], ['sidak', B('SIDAK DINAS', 'SPOT CHECK')],
