@@ -1,5 +1,5 @@
 // Dunia: papan 28 petak (10×6), monitor pasien raksasa di tengah, kota di sekeliling, dan bangunan tiap kawasan.
-import { T, U, Bentuk, bahan, polos, cahaya, datar, campur } from './gaya.js?v=3';
+import { T, U, Bentuk, bahan, polos, cahaya, datar, campur } from './gaya.js?v=4';
 export const KW = { A: ['#ff8a5c', '#c94f34', 'Gang Sempit'], B: ['#35b8e0', '#1c7da8', 'Ruko'], C: ['#ff78a8', '#c83f78', 'Perumahan'], D: ['#ffb83d', '#cc7f12', 'Kampus'], E: ['#54cf7a', '#25904e', 'Stadion'], F: ['#9a7bff', '#5f45cc', 'Elit'] };
 export const PETAK = [
   ['start', 'MULAI'], ['A', 'Gang Melati', 60], ['pasien', 'Kartu Pasien'], ['A', 'Gang Kenanga', 60], ['lab', 'Laboratorium', 150], ['B', 'Ruko Mawar', 100], ['B', 'Ruko Anggrek', 100], ['rujukan', 'Kartu Rujukan'], ['B', 'Ruko Dahlia', 120], ['sidak', 'SIDAK DINAS'],
