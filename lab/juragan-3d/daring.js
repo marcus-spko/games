@@ -1,5 +1,5 @@
 // Ruang online Juragan Klinik 3D: memakai ruang (rooms) MW Games yang sudah ada di Firebase. HP pembuat ruang menjadi wasit; bila ia hilang > 30 detik, HP lain otomatis menggantikan.
-import qrcode from '../../js/qrcode.mjs';
+import { B } from './bahasa.js?v=6'; import qrcode from '../../js/qrcode.mjs';
 const GAME = 'jk3', HARI = 86400000, TS = { '.sv': 'timestamp' }, HRF = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 export const D = { db: null, me: '', kode: '', meta: null, settings: null, game: null, players: null, acts: null, tersambung: true };
 let lepas = [], lepasActs = null, ubah = () => {}, dt = 0, coba = 0; const R = (p = '') => `rooms/${D.kode}${p ? '/' + p : ''}`;
@@ -9,12 +9,12 @@ export async function sambung() { if (D.db) return; const m = await import('../.
 const basi = (m) => !m || D.db.now() - (m.createdAt || 0) > HARI;
 export async function buatRuang(nama, set) {
   await sambung(); let c = ''; for (let i = 0; i < 10 && !c; i++) { const x = Array.from({ length: 4 }, () => HRF[Math.floor(Math.random() * HRF.length)]).join(''); if (basi(await D.db.get(`rooms/${x}/meta`))) c = x; }
-  if (!c) throw new Error('Belum dapat kode ruang, coba lagi');
+  if (!c) throw new Error(B('Belum dapat kode ruang, coba lagi', 'Could not get a room code, please try again'));
   await D.db.set(`rooms/${c}`, { meta: { host: D.me, hostSeen: TS, createdAt: TS, game: GAME, v: 3 }, settings: set, game: { status: 'lobby', no: 0 }, players: { [D.me]: { name: nama, joined: TS, seen: TS } } }); await masuk(c);
 }
 export async function gabung(c, nama) {
-  await sambung(); const m = await D.db.get(`rooms/${c}/meta`); if (basi(m)) throw new Error('Ruang tidak ditemukan. Periksa kodenya'); if (m.game !== GAME) throw new Error('Kode ini milik game lain');
-  const ps = (await D.db.get(`rooms/${c}/players`)) || {}, g = await D.db.get(`rooms/${c}/game/status`); if (!ps[D.me] && g === 'lobby' && Object.keys(ps).length >= 4) throw new Error('Ruang sudah penuh (4 orang)');
+  await sambung(); const m = await D.db.get(`rooms/${c}/meta`); if (basi(m)) throw new Error(B('Ruang tidak ditemukan. Periksa kodenya', 'Room not found. Check the code')); if (m.game !== GAME) throw new Error(B('Kode ini milik game lain', 'This code belongs to another game'));
+  const ps = (await D.db.get(`rooms/${c}/players`)) || {}, g = await D.db.get(`rooms/${c}/game/status`); if (!ps[D.me] && g === 'lobby' && Object.keys(ps).length >= 4) throw new Error(B('Ruang sudah penuh (4 orang)', 'The room is full (4 people)'));
   if (ps[D.me]) await D.db.update(`rooms/${c}/players/${D.me}`, { name: nama || ps[D.me].name, seen: TS }); else await D.db.set(`rooms/${c}/players/${D.me}`, { name: nama, joined: TS, seen: TS }); await masuk(c);
 }
 async function masuk(c) { tutup(); D.kode = c; const l = (p) => lepas.push(D.db.listen(R(p), (v) => { D[p] = v; if (p === 'meta') jaga(); ubah(p); }, () => {})); ['meta', 'settings', 'players', 'game'].forEach(l); clearInterval(dt); dt = setInterval(denyut, 7000); denyut(); }
