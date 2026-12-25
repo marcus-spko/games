@@ -4,7 +4,7 @@ import sys; A = sys.argv[1:]; sys.argv = ['x']
 from dunia import *
 import tokoh as TK
 from tokoh import *
-KELUAR = A[0]; HAL = float(A[1]) if len(A) > 1 else .5; T0 = time.time()
+KELUAR = A[0]; HAL = float(A[1]) if len(A) > 1 else .5; F0, F1 = map(int, A[2].split(':')) if len(A) > 2 else (0, 120); LONCAT = int(A[3]) if len(A) > 3 else 1; T0 = time.time()
 for o in [o for o in S.objects]: bpy.data.objects.remove(o)
 random.seed(21); ALL.clear(); GREEN.clear(); BUILD.clear(); LIT.clear(); rg = np.random.RandomState(5)
 def larik(name, V, F, m, smooth=False): # jala besar langsung dari numpy; F = muka segi empat
@@ -71,8 +71,9 @@ for q, (y0, ting, amp, dal) in enumerate(((62, 4.6, 2.6, 30), (110, 8, 6, 40), (
 v, f = kerucut(1.0 * 72, 135, 1); V = np.array(v); put(mesh('gnapi', V.tolist(), f), GNG, (52, 330, -4), smooth=True); v, f = kerucut(36, 90, 2); put(mesh('gnapi2', v, f), GNG, (-95, 380, -4), smooth=True)
 # ---------- obor di tepi pematang ----------
 OBR = jadi_satu(lambda: obor_tiang(1.5, False), 'obr')
-API = mat('api_', '#ff8a2a', emit=30)
-for i, x in enumerate((-5.6, 1.9, 9.4, 16.9, 24.4)): tanam(OBR, x, .72, .10); put(ico(3), API, (x, .72, 1.86), sc=1, smooth=True).scale = (.055, .055, .15); o = light('POINT', (x, .66, 1.95), (1, .50, .18), 34, .10); o.name = f'nyala{i}'
+API = mat('api_', '#ff7a1a', emit=4); INT = mat('api_inti', '#ffd27a', emit=9); NYL = ico(4)
+for v_ in NYL.vertices: z_ = v_.co.z; k_ = (1 - .92 * max(0, z_) ** .8); v_.co.x *= k_; v_.co.y *= k_; v_.co.z = z_ * (1.9 if z_ > 0 else .55) # tetes api: bulat di bawah, runcing di atas
+for i, x in enumerate((-5.6, 1.9, 9.4, 16.9, 24.4)): tanam(OBR, x, .72, .10); put(NYL, API, (x, .72, 1.80), sc=1, smooth=True).scale = (.07, .07, .11); put(NYL, INT, (x, .70, 1.80), sc=1, smooth=True).scale = (.035, .035, .055); o = light('POINT', (x, .66, 1.95), (1, .50, .18), 34, .10); o.name = f'nyala{i}'
 # ---------- langit senja ----------
 W = S.world or bpy.data.worlds.new('w'); S.world = W; W.use_nodes = True; nt = W.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = lambda a_, b__: nt.links.new(a_, b__)
 MT = Vector((math.cos(math.radians(75)), math.sin(math.radians(75)), math.tan(math.radians(4.5)))).normalized() # arah matahari
@@ -108,7 +109,15 @@ def rekam(r, nama):
     for o in r.o: o.matrix_world = inv @ o.matrix_world; [k.objects.unlink(o) for k in list(o.users_collection)]; c.objects.link(o)
     c.use_fake_user = True; return c
 lampu = {o.name for o in S.objects if o.type == 'LIGHT'}
-for i in range(14): rekam(sari({**run(i / 14), 'wind': 1.0}), f'S{i:02d}')
+# akting Bu Sari: tiap gambar berbeda. Kepala terlambat mengikuti badan, melawan putaran bahu, melirik jalan, berkedip saat menoleh, lalu menunduk dan mengejar lebih keras
+mul = lambda q: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, q))); bukit_ = lambda t, a, b, c, d: mul((t - a) / (b - a)) * (1 - mul((t - c) / (d - c)))
+def lakon(f):
+    t = f / 24; p = f / 14; q = run(p % 1); q['ph'] = p; lir = bukit_(t, 1.25, 1.55, 2.05, 2.4); keras = mul((t - 2.6) / .5); kd = max([max(0, 1 - abs(t - x) / .075) for x in (.55, 1.36, 2.22, 3.35, 4.3)])
+    q.update(wind=min(1., .86 + .05 * math.sin(t * 5) + .06 * keras), lean=q['lean'] + d2(5) * keras, bungkuk=q['bungkuk'] + d2(2 * wave(p, 1, .1)) - d2(3) * lir, nod=d2(4 + 6.5 * wave(p, 2, .40) + 1.5 * wave(p, 1, .2) + 9 * lir + 4 * keras), toleh=d2(-6 - 5.5 * wave(p, 1, .16) - 20 * lir), gel=d2(4.5 * wave(p, 1, -.05) + 6 * lir), kz=.011 * wave(p, 2, -.22), kx=.010 * wave(p, 2, .12), ky=-.008 * wave(p, 1, .1), konde=.022 * wave(p, 2, -.40), mulut=.18 + .30 * max(0, wave(p, 1, .1)) + .12 * keras, alis=-.45 - .5 * keras + .75 * lir, kedip=kd, buka=.03 + .03 * wave(p, 1, .3)); return q
+def noleh(f): t = f / 24; k = bukit_(t, 2.35, 2.75, 3.25, 3.6); return -d2(128) * k, d2(10) * bukit_(t, 2.6, 2.8, 3.1, 3.4)
+for i in range(F0, F1, LONCAT):
+    rekam(sari(lakon(i)), f'S{i:03d}'); a_, b__ = noleh(i)
+    if a_: rekam(tuyul(((i * 3 // 2) % 12) / 12, 'lari', a_, b__), f'K{i:03d}')
 print('sari', round(time.time() - T0), flush=True)
 for i in range(12): rekam(tuyul(i / 12, 'lari'), f'T{i:02d}')
 for o in [o for o in S.objects if o.type == 'LIGHT' and o.name not in lampu]: bpy.data.objects.remove(o)
