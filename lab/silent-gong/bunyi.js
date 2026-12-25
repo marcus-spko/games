@@ -1,0 +1,39 @@
+// Bunyi The Silent Gong, semua dibuat dari kode (tanpa berkas).
+import { soundPref } from '../../js/sfx.js';
+let c = null, out = null, nb = null, malam = null;
+export function buka() { try { if (!c) { c = new (window.AudioContext || window.webkitAudioContext)(); const q = c.createDynamicsCompressor(); q.connect(c.destination); out = c.createGain(); out.gain.value = 0.9; out.connect(q); nb = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (c.state === 'suspended') c.resume(); } catch { c = null; } }
+export const konteks = () => c;
+const ok = () => c && c.state === 'running' && soundPref().sfx && !document.hidden;
+function nada(f, t, d, v, type = 'sine', to = 0) { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02); }
+function desis(t, d, v, f, to = 0, q = 0.8, type = 'bandpass') { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = nb; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 0.6); s.stop(t + d + 0.02); }
+const SL = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760]; // pentatonik
+// gumaman tokoh: suara tanpa kata. Satu sumber nada + tiga penyaring (formant) yang bergeser antar vokal, dipotong menjadi suku kata.
+const VOKAL = { a: [820, 1280, 2600], e: [520, 1850, 2550], i: [320, 2250, 2950], o: [500, 900, 2450], u: [340, 760, 2300], m: [260, 950, 2200] };
+const ORANG = { finn: { f: 150, k: 1.02, v: 0.5 }, wren: { f: 215, k: 1.14, v: 0.48 }, nan: { f: 190, k: 1.05, v: 0.45, serak: 0 }, pip: { f: 330, k: 1.32, v: 0.42 }, kapten: { f: 104, k: 0.92, v: 0.62 }, rowan: { f: 122, k: 0.96, v: 0.55 }, ringer: { f: 68, k: 0.78, v: 0.8, serak: 1 } };
+const GAYA = { yakin: { d: 0.15, lagu: [1, 1.12, 1.05, 1.18, 0.9, 0.84], vk: 'aeoaeo' }, tanya: { d: 0.15, lagu: [1, 0.96, 1.08, 1.42], vk: 'eaua' }, senang: { d: 0.13, lagu: [1.05, 1.25, 1.12, 1.4, 1.25], vk: 'aiaea' }, marah: { d: 0.13, lagu: [1.2, 1.3, 1.1, 1.25, 1], vk: 'aoeao', keras: 1.35 }, sedih: { d: 0.25, lagu: [1.08, 1, 0.94, 0.9, 0.82], vk: 'uouem', getar: 0.035 }, takut: { d: 0.10, lagu: [1.2, 1.28, 1.18, 1.32, 1.2], vk: 'uiuei', getar: 0.07 }, kaget: { d: 0.55, lagu: [1.7], vk: 'a', turun: 0.62, keras: 1.3 }, teriak: { d: 1.0, lagu: [1.25], vk: 'a', turun: 0.75, keras: 1.5, getar: 0.05 }, tawa: { d: 0.125, lagu: [1.3, 1.24, 1.18, 1.12, 1.06, 1, 0.96, 0.92], vk: 'aaaaaaaa', haha: 1 } };
+function gumam(siapa, gaya, n = 4) { const O = ORANG[siapa], G = GAYA[gaya], t0 = c.currentTime + 0.02, D = G.d * (siapa === 'ringer' ? 1.35 : 1), o = c.createOscillator(), amp = c.createGain(), jml = c.createGain(); o.type = 'sawtooth'; amp.gain.setValueAtTime(0.0001, t0); let t = t0; const F3 = [0, 1, 2].map((i) => { const b = c.createBiquadFilter(), g = c.createGain(); b.type = 'bandpass'; b.Q.value = [5, 9, 9][i]; g.gain.value = [1, 0.5, 0.22][i]; o.connect(b); b.connect(g); g.connect(amp); return b; });
+  for (let i = 0; i < n; i++) { const d = D * (0.85 + Math.random() * 0.35) * (i === n - 1 && n > 1 && !G.haha ? 1.45 : 1), f = O.f * G.lagu[Math.min(i, G.lagu.length - 1)] * (0.98 + Math.random() * 0.04), v = VOKAL[G.vk[i % G.vk.length]], kons = VOKAL[G.haha ? G.vk[0] : 'mu'[i % 2]]; o.frequency.setValueAtTime(f * (G.haha ? 1.12 : 0.94), t); o.frequency.linearRampToValueAtTime(f, t + d * 0.3); o.frequency.linearRampToValueAtTime(f * (G.turun || (gaya === 'tanya' && i === n - 1 ? 1.22 : 0.96)), t + d * 0.95); F3.forEach((b, j) => { b.frequency.setValueAtTime(kons[j] * O.k, t); b.frequency.linearRampToValueAtTime(v[j] * O.k, t + Math.min(0.07, d * 0.4)); }); const V = O.v * (G.keras || 1); amp.gain.setValueAtTime(V * (G.haha ? 0.01 : 0.12), t); amp.gain.linearRampToValueAtTime(V, t + Math.min(0.05, d * 0.35)); amp.gain.setValueAtTime(V * 0.9, t + d * 0.6); amp.gain.linearRampToValueAtTime(V * (G.haha ? 0.005 : 0.10), t + d * 0.96); if (G.haha) desis(t, 0.05, 0.05 * O.v, 1500 * O.k, 900 * O.k); t += d; }
+  amp.gain.linearRampToValueAtTime(0.0001, t + 0.06); if (G.getar || O.serak) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = O.serak ? 27 : 9; lg.gain.value = O.f * (O.serak ? 0.09 : G.getar); l.connect(lg); lg.connect(o.frequency); l.start(t0); l.stop(t + 0.1); } if (O.serak) desis(t0, t - t0, 0.10, 420, 260, 0.8); amp.connect(jml); jml.gain.value = 1.7; jml.connect(out); o.start(t0); o.stop(t + 0.1); }
+export const bunyi = {
+  gumam,
+  ketuk: () => { const t = c.currentTime; nada(520, t, 0.07, 0.10, 'triangle', 660); desis(t, 0.02, 0.05, 2400); },
+  langkah: () => { const t = c.currentTime; desis(t, 0.05, 0.045, 520 + Math.random() * 240, 260); nada(120, t, 0.05, 0.05, 'sine', 80); },
+  ayun: () => desis(c.currentTime, 0.16, 0.2, 900, 3600, 0.8),
+  sabet: (v = 1) => { const t = c.currentTime; desis(t, 0.10, 0.36 * v, 3400, 700, 0.7); nada(210, t, 0.14, 0.28 * v, 'triangle', 70); },
+  tarik: () => { const t = c.currentTime; for (let i = 0; i < 4; i++) desis(t + i * 0.07, 0.03, 0.05, 900 + i * 220, 0, 4); },
+  panah: () => { const t = c.currentTime; nada(640, t, 0.08, 0.14, 'triangle', 170); desis(t, 0.2, 0.16, 3000, 800); },
+  tepat: () => { const t = c.currentTime; nada(1319, t, 0.22, 0.14, 'triangle'); nada(1976, t + 0.05, 0.3, 0.09); },
+  tahan: () => { const t = c.currentTime; nada(310, t, 0.12, 0.16, 'square', 240); desis(t, 0.08, 0.2, 1700, 900, 2); },
+  luka: () => { const t = c.currentTime; nada(150, t, 0.2, 0.34, 'sine', 52); desis(t, 0.12, 0.26, 700, 200, 0.7, 'lowpass'); },
+  geram: () => { const t = c.currentTime; nada(98, t, 0.5, 0.16, 'sawtooth', 72); desis(t, 0.45, 0.1, 420, 200); },
+  buyar: () => { const t = c.currentTime; desis(t, 0.7, 0.22, 1800, 300, 0.5); nada(420, t, 0.4, 0.06, 'sine', 160); },
+  sembuh: () => { const t = c.currentTime; [659, 784, 988, 1319].forEach((f, i) => nada(f, t + i * 0.07, 0.35, 0.09, 'triangle')); },
+  gong: (v = 1) => { const t = c.currentTime; for (const [f, l, k] of [[73, 3.6, 0.5], [74.2, 3.3, 0.35], [147, 2.0, 0.2], [201, 1.3, 0.12], [331, 0.7, 0.07]]) nada(f, t, l, k * v); desis(t, 0.3, 0.16 * v, 320, 120, 0.7, 'lowpass'); },
+  tegang: () => { const t = c.currentTime; nada(92, t, 1.0, 0.2, 'sawtooth', 138); nada(98, t, 1.0, 0.14, 'sawtooth', 146); },
+  menang: () => { const t = c.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => nada(f, t + i * 0.09, 0.5, 0.13, 'triangle')); },
+  kalah: () => { const t = c.currentTime; [392, 330, 262, 196].forEach((f, i) => nada(f, t + i * 0.2, 0.5, 0.12, 'triangle')); },
+  unite: () => { const t = c.currentTime; nada(262, t, 0.5, 0.12, 'sawtooth', 1047); [784, 1047, 1568].forEach((f, i) => nada(f, t + 0.35 + i * 0.05, 0.6, 0.12, 'triangle')); },
+};
+export const b = (n, ...a) => { if (ok()) try { bunyi[n](...a); } catch { /* */ } };
+// air dan serangga malam di latar
+export function suasana(on) { clearInterval(malam); malam = null; if (!on) return; malam = setInterval(() => { if (!ok()) return; const t = c.currentTime; if (Math.random() < 0.8) desis(t, 1.1, 0.012 + Math.random() * 0.016, 380 + Math.random() * 300, 220, 0.6); if (Math.random() < 0.22) { const f = 3900 + Math.random() * 500; for (let i = 0; i < 3; i++) nada(f, t + i * 0.06, 0.035, 0.007); } }, 700); }
