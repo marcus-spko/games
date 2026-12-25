@@ -26,6 +26,11 @@ if Q == 'tokoh':
     if ya('celeng'): [go(f'jaga/celeng/{m}{i:02d}', celeng(i / 10), (-1, 1.1, -.1, 1.1), 120) for m in ('lari',) for i in range(10)]
     if 'ucil' in PILIH: T.KARUNG[0] = False; [go(f'ucil/{m}{i:02d}', tuyul(i / (n - (m == 'lompat')), m), TB, 170, 7) for m, n in (('lari', 18), ('lompat', 8), ('panggil', 16)) for i in range(n)]
     if 'raja' in PILIH: T.KARUNG[0] = False; kulit('#3c2a52', '#6a4a86', '#ff5a3a'); HIAS.append(mahkota); [go(f'raja/{m}{i:02d}', tuyul(i / n, m), (-.6, .6, -.08, 1.40), 210, 7) for m, n in (('lari', 18),) for i in range(n)]; HIAS.pop()
+    if 'raja5' in PILIH: # Level 5: melempar karung, kaget terkena Jamu, lalu kabur tanpa mahkota
+        T.KARUNG[0] = False; kulit('#3c2a52', '#6a4a86', '#ff5a3a'); BK = (-.75, .75, -.08, 1.72)
+        HIAS.append(mahkota); [go(f'rajak/{nm}{i:02d}', tuyul(i / n, m), BK, 200, 7) for nm, m, n in (('lempar', 'lempar', 12), ('kaget', 'takut', 8)) for i in range(n)]; [go(f'jaga/raja/lempar{i:02d}', tuyul(i / 10, 'lempar'), BK, 160) for i in range(10)]; HIAS.pop()
+        HIAS.append(tanduk); [go(f'rajab/{nm}{i:02d}', tuyul(i / n, m), (-.6, .6, -.08, 1.40), 210, 7) for nm, m, n in (('lari', 'lari', 18), ('kaget', 'takut', 8)) for i in range(n)]; HIAS.pop()
+        import jaga_aset_lib as JL; JL.tanduk = lambda *a: None; q_ = Rig(-.6); JL.mahkota(q_, np.array([0, 0, 0.]), np.array([1., 0, .0]), np.array([0, 0, 1.]), np.array([0, 1., 0]), 0); [bpy.data.objects.remove(o) for o in q_.o[-1:]]; q_.o.pop(); go('benda/mahkota', q_, (-.26, .26, .02, .34), 420, 14)
     if 'ketapel' in PILIH:
         def ikat(r, hd, hf, hu, Y, p): pr = [hd + hf * .186 * math.cos(t) + Y * .180 * math.sin(t) + hu * (.075 + .01 * math.cos(t)) for t in np.linspace(0, 6.2832, 30)]; r(sdf([cap(a, b, .017) for a, b in zip(pr, pr[1:])], .008, .008), RED); k = hd - hf * .19 + hu * .07; r(strip([k, k - hf * .08 - hu * .03, k - hf * .15 - hu * (.08 + .02 * wave(p))], [.02, .03, .035], Y), RED)
         T.KARUNG[0] = False; kulit('#4f7a3c', '#8fb862', '#ffd84a'); HIAS.append(ikat); [go(f'ketapel/{m}{i:02d}', tuyul(i / (n - 1), m), TB, 170, 7) for m, n in (('bidik', 9), ('tembak', 6)) for i in range(n)]; HIAS.pop()

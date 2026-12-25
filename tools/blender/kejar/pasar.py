@@ -63,6 +63,10 @@ def gerobak():
     for x, y, z in ((-.9, -.2, .7), (-.35, -.25, .7), (.25, -.2, .7), (.78, -.22, .7), (-.65, .15, 1.1), (-.05, .05, 1.12), (.5, .1, 1.1), (-.35, .0, 1.5), (.2, .05, 1.5)): karung(x, y, z, 1.0)
     for x in (-1.15, 1.05): put(cyl(.035, .035, 1.5, 8), BM, (x, .45, .7), smooth=True); lampu(x, .38, 2.1, 'm', .8, 10)
     lamp((0, -1.6, 1.4), 34)
+def gerobak5(): # Level 5: Raja berdiri di belakang gerobak, karung di depan
+    global karung; asli = karung; karung = lambda x, y, z, s_=1: asli(x, y, z, s_) if x > -.1 else None; gerobak(); karung = asli
+def gerobak0(): # Level 5 babak jaga: karung digambar satu-satu oleh game
+    global karung; asli = karung; karung = lambda *a: None; gerobak(); karung = asli
 def lampion(k): return lambda: (put(sdf([ell((0, 0, 0), (.19, .19, .17))], .01, .01), LMP[k]), [put(sdf([cap(a, b, .008) for a, b in zip(R_, R_[1:])], .004, .006), KY) for z in (-.09, 0, .09) for r_ in [math.sqrt(1 - (z / .17) ** 2) * .19] for R_ in [[np.array([r_ * math.cos(t), r_ * math.sin(t), z]) for t in np.linspace(0, 6.2832, 24)]]], put(cyl(.08, .08, .035, 14), KY, (0, 0, .15)), put(cyl(.08, .08, .035, 14), KY, (0, 0, -.185)), [put(cyl(.007, .004, .14, 5), KNG, (U(-.03, .03), U(-.03, .03), -.32)) for _ in range(9)])
 def roda(): # roda bianglala tanpa gerbong, dilihat dari depan
     for R_, r_ in ((3.0, .05), (2.55, .035)): P = [np.array([R_ * math.cos(t), 0, R_ * math.sin(t)]) for t in np.linspace(0, 6.2832, 73)]; [batang(a, b, r_, BSI, 6) for a, b in zip(P, P[1:])]
@@ -94,8 +98,8 @@ def benda_(nm, fn, box, ppu, pitch=7, seed=3): random.seed(seed); reset(); GREEN
 KEY[0].data.energy = 5
 if Q == 'benda':
     KB = (-1.95, 1.95, -.15, 2.75)
-    for nm, fn, box, ppu in (('kios', kios, KB, 130), ('kios2', lambda: kios('topeng'), KB, 130), ('tenda', tenda, KB, 130), ('tenda2', lambda: tenda('toples', BRU, KNG), KB, 130), ('ayun', ayun, (-1.95, 1.95, -.75, 1.0), 130), ('rangka', rangka, (-2.1, 2.1, -4.7, 4.6), 90), ('gerobak', gerobak, (-1.9, 2.1, -.12, 2.5), 150), ('lampm', lampion('m'), (-.26, .26, -.48, .22), 130), ('lampk', lampion('k'), (-.26, .26, -.48, .22), 130), ('lamph', lampion('h'), (-.26, .26, -.48, .22), 130), ('roda', roda, (-3.25, 3.25, -3.25, 3.25), 72), ('gerbong', gerbong(MRH), (-.55, .55, -.15, 1.15), 80), ('gerbong2', gerbong(BRU), (-.55, .55, -.15, 1.15), 80), ('kakiroda', kakiroda, (-2, 2, -3.95, .3), 60)):
-        if ya(nm): benda_(nm, fn, box, ppu, 0 if nm in ('roda', 'gerbong', 'gerbong2', 'kakiroda') else 7)
+    for nm, fn, box, ppu in (('kios', kios, KB, 130), ('kios2', lambda: kios('topeng'), KB, 130), ('tenda', tenda, KB, 130), ('tenda2', lambda: tenda('toples', BRU, KNG), KB, 130), ('ayun', ayun, (-1.95, 1.95, -.75, 1.0), 130), ('rangka', rangka, (-2.1, 2.1, -4.7, 4.6), 90), ('gerobak', gerobak, (-1.9, 2.1, -.12, 2.5), 150), ('gerobak5', gerobak5, (-1.9, 2.1, -.12, 2.5), 200), ('gerobak0j', gerobak0, (-1.9, 2.1, -.7, 2.6), 130), ('karungj', lambda: karung(0, 0, 0), (-.42, .42, -.3, .75), 130), ('karung', lambda: karung(0, 0, 0), (-.40, .40, -.06, .74), 170), ('lampm', lampion('m'), (-.26, .26, -.48, .22), 130), ('lampk', lampion('k'), (-.26, .26, -.48, .22), 130), ('lamph', lampion('h'), (-.26, .26, -.48, .22), 130), ('roda', roda, (-3.25, 3.25, -3.25, 3.25), 72), ('gerbong', gerbong(MRH), (-.55, .55, -.15, 1.15), 80), ('gerbong2', gerbong(BRU), (-.55, .55, -.15, 1.15), 80), ('kakiroda', kakiroda, (-2, 2, -3.95, .3), 60)):
+        if ya(nm): benda_(nm, fn, box, ppu, 0 if nm in ('roda', 'gerbong', 'gerbong2', 'kakiroda') else 35 if nm.endswith('j') else 7)
 if Q == 'latar': S.view_settings.exposure = .9; random.seed(4); reset(); lat_p(); print('p', len(ALL), round(shoot('latar/p', -18, 18, -1.6, 7.7, 60, SPPX, 4)), 'dtk', flush=True)
 if Q == 'film': # latar adegan: kamera perspektif, buram di kejauhan seperti lensa film
     C_ = CAM.data; C_.type = 'PERSP'; C_.lens = 52; C_.dof.use_dof = True; C_.dof.aperture_fstop = .32; C_.dof.focus_distance = 5.2; S.render.resolution_x, S.render.resolution_y = 1440, 648; S.cycles.samples = int(os.environ.get('SPP', 48)); S.render.film_transparent = True; S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'; BL = BG.inputs[0], BG.inputs[1]
@@ -107,6 +111,24 @@ if Q == 'film': # latar adegan: kamera perspektif, buram di kejauhan seperti len
         for x in (-5, -2.4, 3.2, 6): pisang(x, U(5, 7), U(1.1, 1.6))
         lamp((-4.5, 4.6, 2.2), 420, size=.3); [lamp((x, y, 3.4), 900, (.40, .78, 1), size=.8) for x, y in ((5, 8), (-1, 12), (1.5, 17))]; lamp((3.6, 5.2, 1.4), 90, size=.2)
     def pasar_(): tanah_(); lat_p(); [lamp((U(-12, 12), U(9, 11), U(1, 3.4)), 40, size=.1) for _ in range(12)]
-    for nm, fn, lt, kuat, matahari in (('lf_desa', desa, (.035, .10, .19), .7, (.55, .8, 1)), ('lf_bambu', bambu_, (.03, .08, .13), .6, (.5, .78, 1)), ('lf_fajar', desa, (.85, .42, .24), .9, (1, .62, .36)), ('lf_pasar', pasar_, (.05, .06, .16), .6, (.55, .65, 1))):
+    def sawah(): # jejak kaki raksasa di sawah: petunjuk Bab 2
+        AIR = mat('airs', '#5a4a52', rough=.06, spec=.9); LPR = mat('lpr', '#2a1c12', '#4e3622', scale=5, bump=.8, rough=.55); put(frus(60, 40, 60, 40, 1, -1.09), AIR, (0, 20, 0)) # air tergenang
+        jj = [(0, -.75, .56, .62), (.06, .15, .66, .85)] + [(-.66 + i * .37, 1.66 - .085 * abs(i - .7) ** 1.6, (.215, .155, .145, .135, .12)[i], (.27, .21, .19, .175, .155)[i]) for i in range(5)]
+        dl = lambda x, y: min(math.hypot((x - a) / c, (y - 7.9 - b) / d) for a, b, c, d in jj)
+        nx, ny = 460, 330; V_ = []
+        for j in range(ny):
+            for i in range(nx): x, y = -9 + i * .039, 2.2 + j * .039; q = dl(x, y); h = .09 * noise.noise(Vector((x * .8, y * .8, 3))) + .035 * noise.noise(Vector((x * 4, y * 4, 1))) + .02; h += .10 * math.exp(-((q - 1.17) / .09) ** 2); h -= .40 * min(1, max(0, (1.03 - q) * 9)); V_.append((x, y, h - .10))
+        put(mesh('lumpur', V_, [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]), LPR, smooth=True)
+        PD = [mat(f'pd{i}', c, rough=.7) for i, c in enumerate(('#3f7a2c', '#5a9a3a', '#7ab048'))]; vv, ff = [[], [], []], [[], [], []]
+        for ry in np.arange(2.8, 15, .52):
+            for rx in np.arange(-9, 9, .40):
+                x, y = rx + U(-.06, .06), ry + U(-.06, .06)
+                if y < 15 and dl(x, y) < 1.55: continue
+                for _ in range(11): g = int(R() * 3); a, H = U(-.35, .35), U(.32, .62); k = len(vv[g]); vv[g] += [(x - .010, y, -.1), (x + .010, y, -.1), (x + a * .35 + .007, y + a * .2, H * .6), (x + a * .35 - .007, y + a * .2, H * .6), (x + a, y + a * .4, H)]; ff[g] += [(k, k + 1, k + 2, k + 3), (k + 3, k + 2, k + 4)]
+        for g in range(3): put(mesh('pdi', vv[g], ff[g]), PD[g])
+        for x, y in ((-6.5, 17), (5.8, 18), (9, 21)): kelapa(x, y, U(5, 6), 0, sc=1.0)
+        gubuk(); G_ = [o for o in ALL if o.type != 'LIGHT'][-1]
+        bukit(34, 0, 4, 8.1, FOR, fr=.045, ridge=False, dep=9)
+    for nm, fn, lt, kuat, matahari in (('lf_sawah', sawah, (.85, .48, .30), .9, (1, .62, .36)), ('lf_desa', desa, (.035, .10, .19), .7, (.55, .8, 1)), ('lf_bambu', bambu_, (.03, .08, .13), .6, (.5, .78, 1)), ('lf_fajar', desa, (.85, .42, .24), .9, (1, .62, .36)), ('lf_pasar', pasar_, (.05, .06, .16), .6, (.55, .65, 1))):
         if not ya(nm): continue
-        random.seed(6); reset(); GREEN.clear(); BUILD.clear(); LIT.clear(); fn(); [ALL.append(o) for o in GREEN + BUILD if o not in ALL]; BL[0].default_value = (*lt, 1); BL[1].default_value = kuat; KEY[0].data.color = matahari; CAM.location, CAM.rotation_euler, C_.dof.focus_distance = ((-1.2, -9, .9), (math.radians(94), 0, 0), 9) if fn is desa else ((0, -2.2, 1.55), (math.radians(93.5), 0, 0), 5.2); S.view_settings.exposure = .75; S.render.filepath = f'{OUT}/film_latar/{nm}'; os.makedirs(OUT + '/film_latar', exist_ok=True); t = time.time(); bpy.ops.render.render(write_still=True); print(nm, len(ALL), round(time.time() - t), 'dtk', flush=True)
+        random.seed(6); reset(); GREEN.clear(); BUILD.clear(); LIT.clear(); fn(); [ALL.append(o) for o in GREEN + BUILD if o not in ALL]; BL[0].default_value = (*lt, 1); BL[1].default_value = kuat; KEY[0].data.color = matahari; C_.dof.aperture_fstop = 2.2 if fn is sawah else .32; CAM.location, CAM.rotation_euler, C_.dof.focus_distance = ((-1.2, -9, .9), (math.radians(94), 0, 0), 9) if fn is desa else ((0, 1.0, 15.4), (math.radians(25), 0, 0), 17) if fn is sawah else ((0, -2.2, 1.55), (math.radians(93.5), 0, 0), 5.2); S.view_settings.exposure = .75; S.render.filepath = f'{OUT}/film_latar/{nm}'; os.makedirs(OUT + '/film_latar', exist_ok=True); t = time.time(); bpy.ops.render.render(write_still=True); print(nm, len(ALL), round(time.time() - t), 'dtk', flush=True)

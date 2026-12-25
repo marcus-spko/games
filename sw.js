@@ -1,6 +1,6 @@
 // Service worker MW Games: utamakan versi terbaru dari internet, simpan salinan untuk dibuka saat sinyal lemah.
 // Hanya berlaku di folder /games/ (tidak mengganggu SakuSKO atau Guardians).
-const CACHE = 'mwg-v0.18.1';
+const CACHE = 'mwg-v0.18.2';
 const CORE = ['./', './index.html', './css/app.css', './manifest.webmanifest', './icons/icon-192.png',
   './undercover/', './undercover/index.html', './undercover/app.js', './undercover/engine.js', './undercover/words.js',
   './pasien-nol/', './pasien-nol/index.html', './pasien-nol/app.js', './pasien-nol/engine.js', './pasien-nol/story.js',
@@ -27,8 +27,9 @@ self.addEventListener('fetch', (e) => {
   });
   e.waitUntil(net.catch(() => {}));
   e.respondWith((async () => {
-    const saved = await caches.match(e.request, { ignoreSearch: true });
-    if (!saved) return net;
+    const persis = await caches.match(e.request), lain = persis || await caches.match(e.request, { ignoreSearch: true });
+    if (!persis && /[?&]v=/.test(url.search)) { try { return await net; } catch { if (lain) return lain; throw new Error('tanpa internet'); } } // berkas bernomor versi: jangan campur dengan versi lama selama ada internet
+    const saved = lain; if (!saved) return net;
     if (Date.now() < slowUntil) return saved; // satu berkas sudah macet: sisanya langsung dari salinan
     let timer; const late = new Promise(ok => { timer = setTimeout(() => { slowUntil = Date.now() + 20000; ok(saved); }, WAIT_MS); });
     try { return await Promise.race([net, late]); } catch { return saved; } finally { clearTimeout(timer); }
