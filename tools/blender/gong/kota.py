@@ -2,6 +2,7 @@
 import sys; GY = sys.argv[1] if len(sys.argv) > 1 else 'a'
 from alat import *
 import bmesh
+WK = os.environ.get('WAKTU', '') # pagi | sore: hanya cahaya yang dihitung ulang, warna dan bentuk memakai hasil malam
 r = random.Random(8); a = GY == 'a'; U = r.uniform; LAMPU = []; DEKAT, JAUH = [], []; KEL = [DEKAT]
 # ---------- bahan ----------
 def kayu(nama, c1, c2, c3, kasar=.75, skl=1., arah='X', lumut=0):
@@ -154,13 +155,17 @@ for i in range(8): rumah(-16.5 + i * 4.5 + U(-.4, .4), -13.6 + U(-.6, .6), U(2.8
 if __name__ == '__main__':
     md = sys.argv[2] if len(sys.argv) > 2 else 'lihat'; print('benda', len(DEKAT), len(JAUH), 'lampu', len(LAMPU), flush=True)
     if a: langit((.50, .50, .86), .75); cahaya('SUN', (-.62, .72, .58), (1, .80, .56), 4.4, .035, (0, 0, 0)); LE, LW = 7, (1, .58, .24)
+    elif WK == 'pagi': langit((.58, .72, .95), .95); cahaya('SUN', (.72, .62, .60), (1, .85, .66), 3.6, .03, (0, 0, 0)); LE, LW = 0, (1, .5, .2)
+    elif WK == 'sore': langit((.50, .42, .62), .60); cahaya('SUN', (-.80, .36, .52), (1, .60, .32), 4.2, .03, (0, 0, 0)); LE, LW = 16, (1, .52, .20)
     else: langit((.05, .10, .20), .55); cahaya('SUN', (.55, .85, -.62), (.52, .70, 1), 1.5, .03, (0, 0, 0)); LE, LW = 44, (1, .50, .17)
-    for x, y, z, k in LAMPU: cahaya('POINT', (x, y - .0, z + .24), LW, LE * k ** 2, .10)
+    for x, y, z, k in LAMPU if LE else []: cahaya('POINT', (x, y - .0, z + .24), LW, LE * k ** 2, .10)
     air = bpy.data.meshes.new('air'); air.from_pydata([(-60, -40, -.62), (60, -40, -.62), (60, 80, -.62), (-60, 80, -.62)], [], [(0, 1, 2, 3)]); ao = bpy.data.objects.new('air', air); S.collection.objects.link(ao); AR = B('air', .08, 0, .6); AR.warna(lin('#1f7f92' if a else '#06131a')).relief(AR.bising(2.2, 4, .5, AR.koor((.6, 1.6, 1))), .35, .05); air.materials.append(AR.m)
     if md == 'lihat':
         for i, (p, l, f_) in enumerate([((0, 4.2, 11.2), (.4, .42, 0), 30), ((-3.2, 1.5, 2.2), (-3.9, 1.05, -2.4), 40)]): kamera(p, l, f_); potret(f'kota{GY.upper()}_{i}.jpg', 960, 450, 20, 'AgX' if not a else 'Standard', -.4 if a else .8)
     if md == 'panggang':
         import cv2, gc
+        def siapkan(o):
+            for m in {q.material for q in o.material_slots}: t = m.node_tree.nodes.get('PANGGANG') or m.node_tree.nodes.new('ShaderNodeTexImage'); t.name = 'PANGGANG'
         dg = bpy.context.evaluated_depsgraph_get()
         def lebur(L, nama, arah=True): # terapkan bentuk, buang muka yang tidak pernah terlihat kamera, pisahkan benda menyala
             bm, ly, ms = bmesh.new(), None, []; V, F, M, N = [], [], [], 0; menyala = [[], [], 0]
@@ -182,12 +187,13 @@ if __name__ == '__main__':
             mn = bpy.data.meshes.new(nama + 'N'); mn.from_pydata(menyala[0], [], menyala[1]); mn.shade_smooth(); mn.materials.append(LMP.m); bm = bmesh.new(); bm.from_mesh(mn); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(mn); bm.free(); n_ = bpy.data.objects.new(nama + 'N', mn); S.collection.objects.link(n_); print(nama, 'segi', len(F), 'segitiga', sum(len(f) - 2 for f in F), flush=True); return o, n_
         P = [lebur(DEKAT, 'dekat'), lebur(JAUH, 'jauh')]; [bpy.data.objects.remove(o) for o in DEKAT + JAUH]
         for (o, n), uk, uc in zip(P, (2048, 1536), (4096, 2048)):
-            t0 = time.time(); uv(o, 60, .0012); print('uv', round(time.time() - t0), 'dtk', flush=True); c = panggang(o, 'DIFFUSE', uc, 3, 4, terang=False, nama=o.name + 'c'); im = bpy.data.images.new(o.name + 'l', uk, uk, float_buffer=True); im.colorspace_settings.name = 'Linear Rec.709'
+            t0 = time.time(); uv(o, 60, .0012); print('uv', round(time.time() - t0), 'dtk', flush=True); c = panggang(o, 'DIFFUSE', uc, 3, 4, terang=False, nama=o.name + 'c') if not WK else cv2.imread(f'{OUT}/{GY}_{o.name}_c.png')[..., ::-1].astype(np.float32) / 255; WK and siapkan(o); im = bpy.data.images.new(o.name + 'l', uk, uk, float_buffer=True); im.colorspace_settings.name = 'Linear Rec.709'
             me = o.data; mi = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi); ls = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_start', ls); uvs = np.empty(len(me.loops) * 2, np.float32); me.uv_layers.active.data.foreach_get('uv', uvs); uvs = uvs.reshape(-1, 2)[ls]; px = c[np.clip(((1 - uvs[:, 1]) * uc).astype(int), 0, uc - 1), np.clip((uvs[:, 0] * uc).astype(int), 0, uc - 1)]
             for k, q in enumerate(o.material_slots): # cahaya dihitung dengan bahan polos berwarna rata-rata: jauh lebih cepat, pantulan warnanya tetap ada
                 m = q.material; t = m.node_tree.nodes['PANGGANG']; t.image = im; m.node_tree.nodes.active = t; b = m.node_tree.nodes['Principled BSDF']; w = (px[mi == k].mean(0) if (mi == k).any() else np.array([.3] * 3)); w = np.where(w <= .04045, w / 12.92, ((w + .055) / 1.055) ** 2.4)
                 for n in ('Base Color', 'Normal', 'Roughness'): [m.node_tree.links.remove(l) for l in list(b.inputs[n].links)]
                 b.inputs['Base Color'].default_value = (*[float(x) for x in w], 1); b.inputs['Roughness'].default_value = 1; b.inputs['Specular IOR Level'].default_value = 0; b.inputs['Metallic'].default_value = 0
             S.cycles.samples = int(os.environ.get('SPP', 96)); S.render.bake.margin = 3; S.cycles.sample_clamp_indirect = 3; S.cycles.max_bounces = 4; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; t0 = time.time(); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, use_clear=True); print('cahaya', round(time.time() - t0), 'dtk', flush=True)
-            l = np.empty(uk * uk * 4, np.float32); im.pixels.foreach_get(l); l = l.reshape(uk, uk, 4)[::-1, :, :3].copy(); np.save(f'{OUT}/{GY}_{o.name}_l.npy', l.astype(np.float16)); cv2.imwrite(f'{OUT}/{GY}_{o.name}_c.png', (np.clip(c, 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8))
+            l = np.empty(uk * uk * 4, np.float32); im.pixels.foreach_get(l); l = l.reshape(uk, uk, 4)[::-1, :, :3].copy(); np.save(f'{OUT}/{GY}{WK}_{o.name}_l.npy', l.astype(np.float16)); WK or cv2.imwrite(f'{OUT}/{GY}_{o.name}_c.png', (np.clip(c, 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8))
+        if WK: sys.exit()
         import json; json.dump([[round(float(q), 3) for q in p] for p in LAMPU], open(f'{OUT}/{GY}_lampu.json', 'w')); ekspor(f'kota{GY.upper()}.glb', [q for p in P for q in p])

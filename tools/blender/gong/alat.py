@@ -11,9 +11,13 @@ def ke(p): return np.asarray(p, np.float64) @ KE.T
 lin = lambda c: tuple(((int(c[i:i + 2], 16) / 255) / 12.92 if int(c[i:i + 2], 16) / 255 <= .04045 else ((int(c[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4) for i in (1, 3, 5)) + (1,)
 # ---------- jala dari rumus jarak, beserta bobot tulang ----------
 def kisi(lo, hi, h): n = np.ceil((hi - lo) / h).astype(int) + 1; ax = [lo[i] + np.arange(n[i]) * h for i in range(3)]; return np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3).astype(np.float32), n
+RES = 1.
 BATAS = [A(-1.2, -.3, -1.6), A(1.2, 2.4, 1.6)]
 def permukaan(f, res=.012, muka=None):
-    g, n = kisi(BATAS[0], BATAS[1], .05); d = np.concatenate([f(c) for c in np.array_split(g, 8)]); q = g[d < .07]; lo, hi = q.min(0) - .05, q.max(0) + .05; g, n = kisi(lo, hi, res); d = np.concatenate([f(c) for c in np.array_split(g, max(1, len(g) // 300000))]).reshape(n)
+    res = res * RES; H = .04; g, n = kisi(BATAS[0], BATAS[1], H); dk = np.concatenate([f(c) for c in np.array_split(g, 8)]).reshape(n); nz = np.argwhere(dk < .05); a0, a1 = np.maximum(nz.min(0) - 1, 0), np.minimum(nz.max(0) + 1, n - 1); lo = BATAS[0] + a0 * H; hi = BATAS[0] + a1 * H; nf = np.ceil((hi - lo) / res).astype(int) + 1 # hanya sel di dekat permukaan yang dihitung halus
+    ci = [np.clip(np.round(np.arange(nf[k]) * res / H).astype(int) + a0[k], 0, n[k] - 1) for k in range(3)]; d = dk[np.ix_(*ci)].astype(np.float32); m = np.abs(d) < .05; ix = np.nonzero(m); w = np.empty(len(ix[0]), np.float32); st = 400000
+    for k in range(0, len(w), st): w[k:k + st] = f(np.stack([lo[q] + ix[q][k:k + st] * res for q in range(3)], 1).astype(np.float32))
+    d[ix] = w
     v, t, _, _ = marching_cubes(d, 0, spacing=(res,) * 3); v = (v + lo).astype(np.float32); t = t.astype(np.int32)
     muka = muka and int(muka * HEMAT)
     if muka and len(t) > muka: v, t = fs.simplify(v, t, target_count=muka, agg=2)
@@ -94,16 +98,17 @@ def srgb(x): x = np.clip(x, 0, 1); return np.where(x <= .0031308, x * 12.92, 1.0
 def tulis(nama, a, mutu=90):
     import cv2; cv2.imwrite(f'{OUT}/{nama}', (np.clip(a, 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, mutu] if nama.endswith('jpg') else [cv2.IMWRITE_WEBP_QUALITY, mutu] if nama.endswith('webp') else [])
 def ekspor(nama, L):
-    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/{nama}', export_format='GLB', use_selection=True, export_materials='NONE', export_yup=True, export_skins=True, export_animations=False, export_texcoords=True, export_normals=True, export_tangents=False, export_def_bones=True, export_apply=False, export_vertex_color='NONE'); print(nama, os.path.getsize(f'{OUT}/{nama}') // 1024, 'KB', flush=True)
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/{nama}', export_format='GLB', use_selection=True, export_materials='NONE', export_yup=True, export_skins=True, export_animations=False, export_texcoords=True, export_normals=True, export_tangents=False, export_def_bones=True, export_morph=True, export_morph_normal=False, export_morph_tangent=False, export_apply=False, export_vertex_color='NONE'); print(nama, os.path.getsize(f'{OUT}/{nama}') // 1024, 'KB', flush=True)
 
-def rampung(nama, o, uk, rg, lain=(), mutu=88, aoJ=.12, ao=.55): # warna + celah gelap, relief, kasar/logam → gambar; lalu GLB berangka
-    langit((1, 1, 1), 1); S.world.light_settings.distance = aoJ; c = panggang(o, 'DIFFUSE', uk, 6, terang=False, nama=nama + 'c')
+def rampung(nama, o, uk, rg, lain=(), mutu=88, aoJ=.12, ao=.55, pisah=None): # warna + celah gelap, relief, kasar/logam → gambar; lalu GLB berangka
+    langit((1, 1, 1), 1); S.world.light_settings.distance = aoJ
     mtl = {m: m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value for m in {s.material for s in o.material_slots}}
     for m in mtl: m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 0
     c = panggang(o, 'DIFFUSE', uk, 6, terang=False, nama=nama + 'c'); a = panggang(o, 'AO', uk // 2, 24, nama=nama + 'a'); n = panggang(o, 'NORMAL', uk, 4, nama=nama + 'n'); k = panggang(o, 'ROUGHNESS', uk // 2, 2, nama=nama + 'k')
     for m, v in mtl.items(): b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = 1; [m.node_tree.links.remove(l) for l in list(b.inputs['Emission Color'].links)]; b.inputs['Emission Color'].default_value = (v, v, v, 1)
     e = panggang(o, 'EMIT', uk // 2, 1, nama=nama + 'e'); import cv2
     a = cv2.GaussianBlur(a, (0, 0), 1.2); np.save(f'{OUT}/{nama}_mentah.npy', np.zeros(1)); tulis(nama + '_c.webp', c if c.max() <= 1.001 and False else srgb(c) if False else c, mutu); tulis(nama + '_n.webp', n, mutu); tulis(nama + '_k.webp', np.stack([a[..., 0], k[..., 0], e[..., 0]], -1), mutu)
+    lain = [*lain, *(pisah(o) if pisah else [])]
     for x in [o, *lain]:
         x.parent = rg; md = x.modifiers.new('r', 'ARMATURE'); md.object = rg
         while len(x.data.uv_layers) > 1: x.data.uv_layers.remove(next(l for l in x.data.uv_layers if not l.active_render))

@@ -1,0 +1,3 @@
+- Kota, Fog Hound, Mistling, Shellback, pakaian, rambut, dan perlengkapan semua tokoh dibuat dari kode di `tools/blender/gong/`.
+- Badan dan wajah dasar Finn, Wren, Rowan, Kapten Harrow, Nan, Pip, dan Drowned Ringer, serta bentuk dasar ekspresinya, berasal dari data MakeHuman (https://github.com/makehumancommunity/makehuman), CC0 1.0.
+- three.js, meshopt_decoder, dan meshopt_simplifier: MIT. Huruf Alegreya: SIL Open Font License 1.1.
