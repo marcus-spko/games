@@ -12,7 +12,7 @@ M_ = 'macrodetails/'; U_ = M_ + 'universal-'
 # ---------- siapa ----------
 CFG = {
  'finn': dict(tinggi=1.60, bentuk=[(.60, M_ + 'asian-male-young'), (.40, M_ + 'caucasian-male-young'), (.80, U_ + 'male-young-averagemuscle-averageweight'), (.20, U_ + 'male-young-maxmuscle-averageweight'), (.35, 'head/head-oval'), (.25, 'chin/chin-width-decr'), (-.15, 'nose/nose-width3-incr')], ganda=[(.45, 'eyes/*-eye-scale-incr'), (.35, 'cheek/*-cheek-bones-incr')], kulit=(.36, .165, .085), rambut=('#120b09', '#4a3022'), iris=(.115, .052, .018), jenggot=.28, alis='#1c1210', lebat=1.),
- 'wren': dict(tinggi=1.56, bentuk=[(.45, M_ + 'asian-female-young'), (.55, M_ + 'caucasian-female-young'), (.75, U_ + 'female-young-averagemuscle-averageweight'), (.25, U_ + 'female-young-maxmuscle-averageweight'), (.40, 'head/head-oval'), (.35, 'chin/chin-width-decr'), (.30, 'mouth/mouth-upperlip-volume-incr'), (.25, 'mouth/mouth-lowerlip-volume-incr'), (-.2, 'nose/nose-width3-incr')], ganda=[(.95, 'eyes/*-eye-scale-incr'), (.45, 'cheek/*-cheek-bones-incr'), (.3, 'eyes/*-eye-corner2-up')], kulit=(.40, .205, .115), rambut=('#2a0f08', '#8a3a1e'), iris=(.05, .10, .035), jenggot=0, alis='#3a1a10', lebat=.7),
+ 'wren': dict(tinggi=1.56, bentuk=[(.45, M_ + 'asian-female-young'), (.55, M_ + 'caucasian-female-young'), (.72, U_ + 'female-young-averagemuscle-averageweight'), (.28, U_ + 'female-young-averagemuscle-minweight'), (.28, M_ + 'proportions/female-young-averagemuscle-averageweight-idealproportions'), (.45, 'head/head-oval'), (.25, 'head/head-invertedtriangular'), (.60, 'chin/chin-width-decr'), (.35, 'chin/chin-height-decr'), (.45, 'mouth/mouth-upperlip-volume-incr'), (.40, 'mouth/mouth-lowerlip-volume-incr'), (.25, 'mouth/mouth-cupidsbow-incr'), (.30, 'nose/nose-width3-decr'), (.35, 'nose/nose-scale-horiz-decr'), (.30, 'nose/nose-scale-vert-decr'), (.25, 'nose/nose-point-up')], ganda=[(1.15, 'eyes/*-eye-scale-incr'), (.40, 'cheek/*-cheek-bones-incr'), (.45, 'eyes/*-eye-corner2-up')], kulit=(.40, .205, .115), rambut=('#2a0f08', '#8a3a1e'), iris=(.05, .10, .035), jenggot=0, alis='#4a2414', lebat=.35),
  'rowan': dict(tinggi=1.76, bentuk=[(.35, M_ + 'asian-male-young'), (.35, M_ + 'caucasian-male-young'), (.30, M_ + 'african-male-young'), (.25, U_ + 'male-young-averagemuscle-averageweight'), (.75, U_ + 'male-young-maxmuscle-averageweight'), (.45, 'head/head-square'), (.35, 'chin/chin-width-incr'), (.30, 'chin/chin-prominent-incr')], ganda=[(.30, 'eyes/*-eye-scale-incr'), (.30, 'cheek/*-cheek-bones-incr')], kulit=(.275, .125, .062), rambut=('#0a0706', '#2a1c16'), iris=(.07, .035, .015), jenggot=.78, alis='#120b08', lebat=1.25),
  'kapten': dict(tinggi=1.70, bentuk=[(.75, M_ + 'caucasian-male-old'), (.25, M_ + 'caucasian-male-young'), (.55, U_ + 'male-old-averagemuscle-maxweight'), (.45, U_ + 'male-old-averagemuscle-averageweight'), (.40, 'nose/nose-hump-incr'), (.35, 'nose/nose-scale-vert-incr'), (.3, 'head/head-rectangular')], ganda=[(.25, 'eyes/*-eye-scale-incr'), (.55, 'eyes/*-eye-bag-incr'), (.2, 'cheek/*-cheek-inner-decr')], kulit=(.42, .20, .130), rambut=('#4a4846', '#b5b0a8'), iris=(.10, .16, .20), jenggot=0, alis='#8a8580', lebat=1.5),
  'nan': dict(tinggi=1.46, bentuk=[(.95, M_ + 'asian-female-old'), (.05, M_ + 'asian-female-young'), (.55, U_ + 'female-old-averagemuscle-averageweight'), (.45, U_ + 'female-old-averagemuscle-maxweight'), (.45, 'head/head-round'), (.35, 'nose/nose-width3-incr')], ganda=[(.35, 'eyes/*-eye-scale-incr'), (.35, 'cheek/*-cheek-volume-incr'), (.4, 'eyes/*-eye-bag-incr')], kulit=(.345, .160, .085), rambut=('#5a5652', '#c9c4bc'), iris=(.06, .032, .016), jenggot=0, alis='#6a6460', lebat=.8),
@@ -69,7 +69,7 @@ for s in 'LR':
 nk = J('neck'); ME_ = (J('l-eye') + J('r-eye')) / 2
 # ---------- badan sebagai rumus jarak ----------
 Fb = Gp['body']; iu = sorted({i for f in Fb for i in f}); mu = {o: n for n, o in enumerate(iu)}; me = bpy.data.meshes.new('b'); me.from_pydata(P[iu].tolist(), [], [[mu[i] for i in f] for f in Fb]); me.update(); ob = bpy.data.objects.new('b', me); S.collection.objects.link(ob); q = ob.modifiers.new('s', 'SUBSURF'); q.levels = 3; dg = bpy.context.evaluated_depsgraph_get(); m2 = ob.evaluated_get(dg).to_mesh(); SV = np.empty(len(m2.vertices) * 3); m2.vertices.foreach_get('co', SV); SN = SV.copy(); m2.vertices.foreach_get('normal', SN); SV, SN = SV.reshape(-1, 3), SN.reshape(-1, 3); ob.evaluated_get(dg).to_mesh_clear(); bpy.data.objects.remove(ob); T1 = cKDTree(SV); IW = np.array(iu); TW = cKDTree(P[IW])
-hG = .010 * alat.RES; lo = SV.min(0) - .13; n_ = np.ceil((SV.max(0) + .13 - lo) / hG).astype(int) + 1; SMP = f'{OUT}/badan_{N}.npz'
+hG = .010 * alat.RES; lo = SV.min(0) - .13; n_ = np.ceil((SV.max(0) + .13 - lo) / hG).astype(int) + 1; SMP = f"{OUT}/badan_{N}{'2' if N == 'wren' else ''}.npz"
 if os.path.exists(SMP) and np.load(SMP)['n'].tolist() == n_.tolist() and abs(np.load(SMP)['c'] - P[iu].sum()) < 1e-6: GRD = np.load(SMP)['g']
 else: # hanya titik di dekat kulit yang dihitung teliti
     ax_ = [lo[i] + np.arange(n_[i]) * hG for i in range(3)]; H = .04; nc = np.ceil((n_ - 1) * hG / H).astype(int) + 1; gc_ = np.stack(np.meshgrid(*[lo[i] + np.arange(nc[i]) * H for i in range(3)], indexing='ij'), -1).reshape(-1, 3); dc = T1.query(gc_, workers=2)[0].reshape(nc); ci = [np.clip(np.round(np.arange(n_[i]) * hG / H).astype(int), 0, nc[i] - 1) for i in range(3)]; d0 = dc[np.ix_(*ci)].astype(np.float32); m = d0 < .115; ix = np.nonzero(m); gx = np.stack([ax_[i][ix[i]] for i in range(3)], 1); dd, ii = T1.query(gx, k=4, workers=2); sg = np.einsum('ijk,ijk->ij', gx[:, None] - SV[ii], SN[ii]).mean(1); dn = dd[:, 0]; d0[ix] = dn; jh = d0 > .013; lb, _ = label(jh); sN = np.where((lb == lb[0, 0, 0]) & jh, 1, -1); GRD = (sN * d0).astype(np.float32); s1 = sN[ix]; GRD[ix] = np.where(dn > .013, s1 * np.maximum(np.minimum(np.abs(sg), dn), np.sqrt(np.maximum(0, dn ** 2 - .010 ** 2))), np.clip(sg, -dn, dn)); np.savez(SMP, g=GRD, n=n_, c=P[iu].sum())
@@ -121,38 +121,76 @@ for s, sd in (('l', 1), ('r', -1)):
     F_ = Gp[f'helper-{s}-eyelashes-2']; I_ = sorted({i for f in F_ for i in f}); M2 = {o: n for n, o in enumerate(I_)}; benda(f'bm{s}', P[I_], [[M2[i] for i in f] for f in F_], BLM, ['kepala']); DELTA[f'bm{s}'] = {k: D[I_] for k, D in EKS.items()}
 for nm, gr, bh in (('gigiA', 'helper-upper-teeth', GGI), ('gigiB', 'helper-lower-teeth', GGI), ('lidah', 'helper-tongue', LDH)): F_ = Gp[gr]; I_ = sorted({i for f in F_ for i in f}); M2 = {o: n for n, o in enumerate(I_)}; benda(nm, P[I_], [[M2[i] for i in f] for f in F_], bh, ['kepala']); DELTA[nm] = {k: D[I_] for k, D in EKS.items()}
 # ---------- rambut ----------
-RB = B('rambut', .42, 0, .55); ca = RB.n('VertexColor'); ca.layer_name = 'warna'; sx = RB.n('SeparateColor'); RB.L.new(ca.outputs[0], sx.inputs[0]); cc = RB.n('CombineXYZ'); RB.L.new(RB.hit('MULTIPLY', sx.outputs[0], 9.), cc.inputs[0]); RB.L.new(RB.hit('MULTIPLY', sx.outputs[1], 1.6), cc.inputs[1]); RB.L.new(RB.hit('MULTIPLY', sx.outputs[2], 60.), cc.inputs[2]); st = RB.bising(2.2, 4, .6, cc.outputs[0]); RB.warna(RB.camp(lin(C['rambut'][0]), lin(C['rambut'][1]), RB.peta(st, .35, .68))); RB.lapis(tuple(x * .5 for x in lin(C['rambut'][0])[:3]) + (1,), RB.peta(sx.outputs[1], .0, .35, .7, 0)); RB.relief(st, .5, .002)
-Vh, Fh, Ch = [], [], []; KC = J('head') + A(0, .062 * KC_, .004); ct = P[iu]; ct = ct[ct[:, 1] > KC[1]]; RX, RY, RZ = np.abs(ct[:, 0]).max(), ct[:, 1].max() - KC[1], (ct[:, 2].max() - ct[:, 2].min()) / 2; KC[2] = (ct[:, 2].max() + ct[:, 2].min()) / 2 - .002
+RB = B('rambut', .56, 0, .45); ca = RB.n('VertexColor'); ca.layer_name = 'warna'; sx = RB.n('SeparateColor'); RB.L.new(ca.outputs[0], sx.inputs[0]); cc = RB.n('CombineXYZ'); RB.L.new(RB.hit('MULTIPLY', sx.outputs[0], 9.), cc.inputs[0]); RB.L.new(RB.hit('MULTIPLY', sx.outputs[1], 1.6), cc.inputs[1]); RB.L.new(RB.hit('MULTIPLY', sx.outputs[2], 60.), cc.inputs[2]); st = RB.bising(2.2, 4, .6, cc.outputs[0]); RB.warna(RB.camp(lin(C['rambut'][0]), lin(C['rambut'][1]), RB.peta(st, .35, .68))); RB.lapis(tuple(x * .5 for x in lin(C['rambut'][0])[:3]) + (1,), RB.peta(sx.outputs[1], .0, .35, .7, 0)); RB.relief(st, .5, .002)
+Vh, Fh, Ch, LK, HELAI = [], [], [], [], {}; KC = J('head') + A(0, .062 * KC_, .004); ct = P[iu]; ct = ct[ct[:, 1] > KC[1]]; RX, RY, RZ = np.abs(ct[:, 0]).max(), ct[:, 1].max() - KC[1], (ct[:, 2].max() - ct[:, 2].min()) / 2; KC[2] = (ct[:, 2].max() + ct[:, 2].min()) / 2 - .002
 def lokan(P_, w0, tb=.35, n=6, pusat=None, runcing=3.0):
-    P_ = np.array(P_); k0 = len(Vh); m = len(P_); acak = r.random(); ps = KC if pusat is None else pusat
+    P_ = np.array(P_); k0 = len(Vh); m = len(P_); LK.append((m, n)); acak = r.random(); ps = KC if pusat is None else pusat
     for j, p in enumerate(P_):
-        t = j / (m - 1); d = P_[min(j + 1, m - 1)] - P_[max(j - 1, 0)]; d /= np.linalg.norm(d) + 1e-9; lu = p - ps; lu -= d * (lu @ d); lu /= np.linalg.norm(lu) + 1e-9; sp = np.cross(d, lu); w = w0 * (.55 + .45 * math.sin(min(1, t * 1.6 + .25) * 1.57)) * (1 - t ** runcing) + .0004
+        t = j / (m - 1); d = P_[min(j + 1, m - 1)] - P_[max(j - 1, 0)]; d /= np.linalg.norm(d) + 1e-9; lu = p - ps; lu -= d * (lu @ d); lu /= np.linalg.norm(lu) + 1e-9; sp = np.cross(d, lu); w = w0 * (.55 + .45 * math.sin(min(1, t * 1.6 + .25) * 1.57)) * (1 - t ** runcing) * (min(1, .25 + t * 8) if N == 'wren' else 1) + .0004
         for i in range(n): e = i / n * 6.28318; Vh.append(p + sp * math.cos(e) * w + lu * math.sin(e) * w * tb); Ch.append((i / n, t, acak))
     for j in range(m - 1): Fh.extend([(k0 + j * n + i, k0 + j * n + (i + 1) % n, k0 + (j + 1) * n + (i + 1) % n, k0 + (j + 1) * n + i) for i in range(n)])
-def tumpah(nama, m=None, tul=('kepala',), k=.05, raut=False):
-    v = np.array(Vh); o = benda(nama, v, list(Fh), m or RB, list(tul), k); a_ = o.data.color_attributes.new('warna', 'FLOAT_COLOR', 'POINT'); a_.data.foreach_set('color', np.c_[np.array(Ch), np.ones(len(Ch))].astype(np.float32).ravel()); raut and ikut(nama, v); Vh.clear(); Fh.clear(); Ch.clear(); return o
+def tumpah(nama, m=None, tul=('kepala',), k=.05, raut=False, W=None):
+    v = np.array(Vh); o = benda(nama, v, list(Fh), m or RB, list(tul), k, W=W); a_ = o.data.color_attributes.new('warna', 'FLOAT_COLOR', 'POINT'); a_.data.foreach_set('color', np.c_[np.array(Ch), np.ones(len(Ch))].astype(np.float32).ravel()); raut and ikut(nama, v); HELAI[nama] = list(LK); LK.clear(); Vh.clear(); Fh.clear(); Ch.clear(); return o
 arh = lambda az, e: A(math.sin(az) * math.cos(e) * RX, math.sin(e) * RY, math.cos(az) * math.cos(e) * RZ)
 def sisir(az, e0, e1, sapu, ang, w, n=9, off=.006, jatuh=0): lokan([KC + arh(D_(az + sapu * t ** 1.3), D_(e0 + (e1 - e0) * t)) * (1 + (off + ang * math.sin(min(1, t * 1.25) * 3.14 * .62)) / RX) + A(0, -jatuh * t * t, 0) for t in np.linspace(0, 1, n)], w * KC_)
 def lewatAtas(u, t0, t1, w, off=.006, ang=.012, n=11, geser_=0): lokan([KC + A(RX * u * (1 - .35 * max(0, (t - .55)) * 2 * (abs(u) > 0)), RY * math.sin(D_(t0 + (t1 - t0) * t)) * math.sqrt(1 - u * u * .8), RZ * math.cos(D_(t0 + (t1 - t0) * t)) * math.sqrt(1 - u * u * .5)) * (1 + (off + ang * math.sin(3.14 * t)) / RX) + A(geser_ * t, 0, 0) for t in np.linspace(0, 1, n)], w * KC_) # disisir dari dahi melewati ubun-ubun ke belakang
-U = r.uniform; dahi = {'finn': .068, 'wren': .056, 'rowan': .058, 'kapten': .062, 'nan': .060, 'pip': .046, 'ringer': .066}[N] * KC_
-topi = lambda p: np.maximum(np.maximum(tubuh(p) - .005, np.abs(p[:, 0]) - RX), np.maximum(-(p[:, 1] - (ME_[1] + np.where(p[:, 2] > KC[2] + .01, dahi - .20 * np.abs(p[:, 0]) * (np.abs(p[:, 0]) > .045), -.045 * KC_))), -.2 - p[:, 1])); hr = lin(C['rambut'][0]); TPI = B('topi', .7).warna(tuple(x * .8 for x in hr[:3]) + (1,)); pakai('topi', topi, TPI, .007, 1500)
+U = r.uniform; dahi = {'finn': .068, 'wren': .072, 'rowan': .058, 'kapten': .062, 'nan': .060, 'pip': .046, 'ringer': .066}[N] * KC_
+topi = lambda p: np.maximum(np.maximum(tubuh(p) - .005, np.abs(p[:, 0]) - RX), np.maximum(-(p[:, 1] - (ME_[1] + np.where(p[:, 2] > KC[2] + .01, dahi - .20 * np.abs(p[:, 0]) * (np.abs(p[:, 0]) > .045), (-.010 if N == 'wren' else -.045) * KC_))), -.2 - p[:, 1])); hr = lin(C['rambut'][0]); TPI = B('topi', .7).warna(tuple(x * .8 for x in hr[:3]) + (1,)); pakai('topi', topi, TPI, .007, 1500)
 if N == 'finn':
     for i in range(120): az = U(62, 298); sisir(az, U(50, 86), (U(-52, -30) if 120 < az < 240 else U(-14, 4)), U(-14, 14), U(.002, .012), U(.009, .015), off=U(.002, .012))
     for i in range(60): sisir(U(-75, 285), U(70, 92), U(14, 34), U(-20, 26), U(.010, .026), U(.010, .016), off=.012)
     for i in range(44): az = U(-52, 46); sisir(az, U(48, 72), U(-4, 18) if az > -10 else U(10, 24), U(26, 48) if az > -28 else -U(18, 34), U(.010, .024), U(.008, .013), off=.007)
     for i in range(16): sisir(U(-20, 20), 58, U(-14, 0), U(26, 44), U(.012, .022), U(.004, .007), off=.010)
-if N == 'wren': # disisir ke belakang, belahan samping, kepang jatuh di bahu kiri
-    for i in range(130): az = U(-78, 78); tj = 180 if az < -14 else 176; e0 = U(24, 40) if abs(az) < 40 else U(8, 34); sisir(az, e0, U(-26, -8), (tj - az if az > -14 else -(180 + az)) * U(.86, 1.0), U(.008, .020), U(.008, .013), n=12, off=U(.004, .010))
-    for i in range(70): az = U(95, 265); sisir(az, U(30, 88), U(-34, -14), (180 - az) * .8, U(.004, .014), U(.010, .015), n=9, off=U(.003, .010))
-    for i in range(90): u = U(-.86, .86); lewatAtas(u, U(30, 60), U(188, 206), U(.009, .014), U(.004, .010), U(.004, .012))
-    for i in range(22): az = r.choice((-1, 1)) * U(38, 66); sisir(az, U(26, 44), U(-34, -8), U(4, 14) * (1 if az > 0 else -1), U(.016, .028), U(.003, .006), off=.008)
-    q0 = KC + arh(D_(172), D_(-20)) * 1.10; q1 = J('l-shoulder') * .45 + nk * .55 + A(.012, .035, -.050); q2 = nk + A(.105, -.075, .085); q3 = nk + A(.110, -.30, .115); ts = np.linspace(0, 1, 60); bz = lambda t: (1 - t) ** 3 * q0 + 3 * (1 - t) ** 2 * t * q1 + 3 * (1 - t) * t * t * q2 + t ** 3 * q3
-    for k in range(3):
-        for hl in range(4):
-            Q = []
-            for t in ts: c = bz(t); d = bz(min(1, t + .01)) - bz(max(0, t - .01)); d /= np.linalg.norm(d); u = np.cross(d, A(1, 0, .3)); u /= np.linalg.norm(u); v_ = np.cross(d, u); f_ = t * 13 * 1.0 + k * 2.0944; rr = .0150 * (1 - .45 * t); Q.append(c + u * rr * 1.35 * math.sin(f_ * 1.0) + v_ * rr * .75 * math.sin(2 * f_) + (u * math.cos(hl * 1.57) + v_ * math.sin(hl * 1.57)) * .0055)
-            lokan(Q, .0105, .8, 6, runcing=14)
-    pk = [bz(.985) + A(U(-.004, .004), 0, U(-.004, .004)) for _ in range(12)]; [lokan([a_, a_ + A(U(-.008, .008), -.035, U(-.004, .008)), a_ + A(U(-.016, .016), -.075, U(-.006, .010))], .006, .5) for a_ in pk]
+RBT = os.environ.get('RAMBUT', 'A') # pilihan rambut Wren: A panjang terurai, B ekor kuda tinggi, C kepang besar di depan bahu
+def dorong(Q, off, y_=None): # rambut terdorong keluar dari badan dan baju
+    Q = np.array(Q, np.float32); e = .004
+    for _ in range(14):
+        Q[1:-1] = Q[1:-1] * .4 + (Q[:-2] + Q[2:]) * .3; d = tubuh(Q); g_ = np.stack([tubuh(Q + np.eye(3, dtype=np.float32)[k] * e) - d for k in range(3)], 1); g_ /= np.linalg.norm(g_, axis=1, keepdims=True) + 1e-6; Q = Q + g_ * np.clip((off if np.ndim(off) else np.full(len(Q), off)) - d, 0, .03)[:, None]
+    return Q
+lm = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+def jurai(az0, az1, e0, e1, L_, w, off=.006, ang=.012, n1=7, n2=12, sebar=0., omb=.006, luar=.052, fa=0., maju=0.): # helai dari kulit kepala lalu jatuh
+    Q = [KC + arh(D_(az0 + (az1 - az0) * t ** 1.2), D_(e0 + (e1 - e0) * t)) * (1 + (off + ang * math.sin(min(1, t * 1.15) * 3.14 * .6)) / RX) for t in np.linspace(0, 1, n1)]; q = Q[-1]; d0 = (Q[-1] - Q[-2]) / np.linalg.norm(Q[-1] - Q[-2]); lr = A(q[0], 0, q[2] - KC[2]); lr /= np.linalg.norm(lr) + 1e-6
+    H = [q + A(0, -L_ * t, 0) + (d0 - A(0, d0[1], 0)) * .03 * math.sin(min(1, t * 3) * 1.57) + lr * (sebar * t + omb * math.sin(t * 9 + fa) * min(1, t * 2)) + A(omb * .7 * math.cos(t * 8 + fa) * t, 0, maju * t) for t in np.linspace(0, 1, n2 + 1)[1:]]
+    H = dorong(np.vstack([Q[-1], H]), np.r_[0, luar * lm(0, .22, np.linspace(0, 1, n2)) + .008])[1:]; lokan(list(Q) + [A(*h) for h in H], w, .40, 4, runcing=6)
+if N == 'wren':
+    if RBT == 'A': # terurai melewati bahu, sebagian atas dijepit ke belakang
+        for i in range(190): az = r.choice((-1, 1)) * U(84, 180); L_ = U(.40, .56); jurai(az, az + U(-6, 6), U(20, 84), U(-32, -20), L_, U(.0075, .012), U(.004, .011), U(.008, .018), sebar=U(.0, .02), omb=U(.004, .010), luar=U(.058, .080), fa=az * .06)
+        for i in range(110): s_ = r.choice((-1, 1)); az = s_ * U(62, 90); jurai(s_ * U(16, 60), az, U(40, 72), U(-26, -14), U(.28, .44), U(.0055, .010), U(.006, .012), U(.014, .022), omb=U(.005, .011), luar=U(.056, .070), fa=s_ + i % 5 * .25, maju=U(.02, .05))
+        for i in range(90): az = r.choice((-1, 1)) * U(8, 70); sisir(az, U(14, 38) if abs(az) < 45 else U(8, 40), U(34, 52), (176 - abs(az)) * (1 if az > 0 else -1), U(.010, .020), U(.008, .012), n=11, off=U(.008, .014))
+        for i in range(100): u = U(-.86, .86); lewatAtas(u, U(24, 60), U(138, 158), U(.007, .011), U(.007, .013), U(.006, .016))
+        for i in range(18): s_ = r.choice((-1, 1)); jurai(s_ * U(26, 40), s_ * U(54, 66), U(30, 40), U(-34, -20), U(.10, .22), U(.0035, .006), .010, .022, omb=.008, luar=.03, fa=i)
+        TULANG['rambut1'] = (nk + A(0, .02, -.10), nk + A(0, -.20, -.15), 'dada'); TULANG['rambut2'] = (TULANG['rambut1'][1], nk + A(0, -.42, -.16), 'rambut1')
+    if RBT == 'B': # ekor kuda tinggi
+        E_ = 44; TR = KC + arh(D_(180), D_(E_)) * 1.13
+        for i in range(170): az = U(-180, 180); e0 = U(20, 38) if abs(az) < 45 else U(0, 26) if abs(az) < 85 else U(-52, 20); sisir(az, e0, U(40, 48), (180 - abs(az)) * (1 if az > 0 else -1) * .95, U(.005, .013), U(.007, .011), n=12, off=U(.003, .008))
+        for i in range(90): u = U(-.86, .86); lewatAtas(u, U(26, 60), U(130, 138), U(.008, .012), U(.004, .009), U(.006, .012))
+        for i in range(110):
+            a_, rr = U(0, 6.28), math.sqrt(U(0, 1)); s0 = A(math.cos(a_) * rr, math.sin(a_) * rr, 0); L_ = U(.52, .70); Q = []
+            for t in np.linspace(0, 1, 20): lb = .014 + .050 * math.sin(min(1, t * 1.5) * 1.57) * (1 - .45 * t); c = TR + A(0, .030 * math.sin(min(1, t * 6) * 1.57) - L_ * max(0, t - .05) ** 1.12, -.075 * math.sin(min(1, t * 3.2) * 1.57) - .02 * t); Q.append(c + s0 * A(lb, lb * .5 * (1 - t), 0) + A(.012 * math.sin(t * 6 + s0[0]) * t, 0, s0[1] * lb * .8 + .010 * math.sin(t * 7)))
+            lokan([*Q[:5], *[A(*h) for h in dorong(Q[5:], .055)]], U(.007, .011), .5, 6, runcing=6, pusat=TR + A(0, -.2, -.05))
+        for i in range(40): az = U(-44, 50); sisir(az, U(44, 62), U(2, 14) if abs(az) > 24 else U(12, 22), U(18, 40) if az > -8 else -U(14, 30), U(.012, .024), U(.006, .010), off=.008)
+        for i in range(26): s_ = r.choice((-1, 1)); jurai(s_ * U(38, 56), s_ * U(66, 80), U(26, 40), U(-30, -18), U(.09, .20), U(.004, .008), .008, .020, omb=.008, luar=.02, fa=i)
+        TULANG['rambut1'] = (TR, TR + A(0, -.26, -.08), 'kepala'); TULANG['rambut2'] = (TULANG['rambut1'][1], TR + A(0, -.62, -.10), 'rambut1')
+    if RBT == 'C': # kepang tebal di depan bahu kiri, poni samping
+        for i in range(150): az = U(-78, 78); tj = 180 if az < -14 else 170; e0 = U(26, 42) if abs(az) < 40 else U(8, 36); sisir(az, e0, U(-30, -10), (tj - az if az > -14 else -(190 + az)) * U(.86, 1.0), U(.012, .026), U(.009, .014), n=12, off=U(.005, .012))
+        for i in range(70): az = U(88, 272); sisir(az, U(-46, 4), U(-40, -22), (158 - az) * .9, U(.006, .014), U(.008, .012), n=8, off=U(.003, .008))
+        for i in range(80): az = U(95, 265); sisir(az, U(30, 88), U(-36, -14), (170 - az) * .8, U(.008, .018), U(.010, .015), n=9, off=U(.004, .012))
+        for i in range(90): u = U(-.86, .86); lewatAtas(u, U(30, 60), U(188, 206), U(.009, .014), U(.006, .012), U(.008, .018))
+        for i in range(44): az = U(-40, 34); sisir(az, U(46, 64), U(0, 12) if abs(az) > 22 else U(12, 22), -U(20, 42) if az < 8 else U(14, 30), U(.012, .026), U(.006, .010), off=.009)
+        for i in range(24): s_ = r.choice((-1, 1)); jurai(s_ * U(36, 54), s_ * U(62, 78), U(26, 40), U(-32, -18), U(.08, .19), U(.004, .007), .008, .022, omb=.008, luar=.02, fa=i)
+        q0 = KC + arh(D_(150), D_(-26)) * 1.12; q1 = J('l-shoulder') * .55 + nk * .45 + A(.0, .055, -.030); q2 = nk + A(.095, -.05, .115); q3 = nk + A(.085, -.40, .135); ts = np.linspace(0, 1, 90); pz = lambda t: (1 - t) ** 3 * q0 + 3 * (1 - t) ** 2 * t * q1 + 3 * (1 - t) * t * t * q2 + t ** 3 * q3; PZ = dorong([pz(t) for t in ts], .078); PZ = np.stack([np.convolve(np.pad(PZ[:, k], 4, 'edge'), np.ones(9) / 9, 'valid') for k in range(3)], 1); DZ = np.gradient(PZ, axis=0); DZ /= np.linalg.norm(DZ, axis=1, keepdims=True)
+        for k in range(3):
+            for hl in range(6):
+                Q = []
+                for t, c, d in zip(ts, PZ, DZ): u = np.cross(d, A(1, 0, .3)); u /= np.linalg.norm(u); v_ = np.cross(d, u); f_ = t * 21 + k * 2.0944; rr = .0215 * (1 - .40 * t) * (.75 + .25 * min(1, t * 6)); Q.append(A(*c) + u * rr * .80 * math.sin(2 * f_) + v_ * rr * 1.35 * math.sin(f_) + (u * math.cos(hl * 1.047) + v_ * math.sin(hl * 1.047)) * .0085 * (1 - .3 * t))
+                lokan(Q, .0115, .8, 6, runcing=16)
+        pk = [A(*PZ[-1]) + A(U(-.006, .006), 0, U(-.006, .006)) for _ in range(20)]; [lokan([a_, a_ + A(U(-.012, .012), -.045, U(-.004, .010)), a_ + A(U(-.020, .020), -.100, U(-.006, .012))], .008, .5) for a_ in pk]
+        TULANG['rambut1'] = (A(*PZ[45]), A(*PZ[68]), 'dada'); TULANG['rambut2'] = (A(*PZ[68]), A(*PZ[-1]), 'rambut1')
+    v = np.array(Vh); y = v[:, 1]; TR1 = ['kepala', 'dada', 'rambut1', 'rambut2']; W_ = np.zeros((len(v), 4)); a1, a2, a3 = (TULANG['rambut1'][0][1], TULANG['rambut1'][1][1], TULANG['rambut2'][1][1])
+    if RBT == 'B': ek = np.linalg.norm(v - TR, axis=1) > .03; ek &= v[:, 2] < TR[2] + .012; ek &= (y < a1 - .03) | (v[:, 2] < TR[2] - .02); g1 = lm(.02, .10, a1 - y) * ek; g2 = lm(0, 1, (a1 - .12 - y) / .30) * g1; W_[:, 0], W_[:, 2], W_[:, 3] = 1 - g1, g1 - g2, g2
+    else:
+        kp_ = lm(nk[1] + .005, nk[1] + .095, y); sisa = 1 - kp_; bl = lm(.02, -.05, v[:, 2] - nk[2]) if RBT == 'A' else ((v[:, 2] > nk[2]) & (np.linalg.norm(v[:, None, ::2] - PZ[None, ::3, ::2], axis=2).min(1) < .07)).astype(float); g = lm(a1 + .02, a2, y) * bl; g2 = lm(a2 + .06, a3, y) * bl; W_[:, 0], W_[:, 1], W_[:, 2], W_[:, 3] = kp_, sisa * (1 - g), sisa * (g - g2 * g), sisa * g * g2
+    TWR = (TR1, W_)
 if N == 'rowan': # cepak pendek
     for i in range(330): az = U(-180, 180); lo_ = 30 if abs(az) < 45 else 6 if abs(az) < 80 else -30; e0 = U(lo_ + 6, 90); sisir(az, e0, e0 - U(9, 17), U(-9, 9), U(.004, .010) * (1.8 if e0 > 55 else 1), U(.006, .010), n=4, off=.001)
     for i in range(60): sisir(U(-60, 60), U(66, 88), U(40, 54), U(-30, 40), U(.014, .026), U(.007, .011), n=5, off=.004)
@@ -167,8 +205,7 @@ if N == 'pip': # potongan mangkuk
     for i in range(190): az = U(-180, 180); sisir(az, U(70, 90), (U(6, 13) if abs(az) < 62 else U(-16, -8) if abs(az) < 120 else U(-34, -24)), U(-12, 12), U(.010, .020), U(.010, .016), off=U(.004, .010))
 if N == 'ringer': # rambut basah menjuntai dan janggut rumput laut
     for i in range(120): az = r.choice((-1, 1)) * U(48, 180); sisir(az, U(20, 60), U(-60, -30), U(-10, 10), U(.004, .020), U(.006, .012), n=11, off=U(.003, .012), jatuh=U(.03, .20) * KC_)
-if N == 'wren' or 1: pass
-tumpah('rambut', tul=('kepala', 'dada') if N == 'wren' else ('kepala',))
+tumpah('rambut', tul=TWR[0] if N == 'wren' else ('kepala',), W=TWR[1] if N == 'wren' else None)
 # alis
 nal = int(80 * C['lebat'])
 for s in (1, -1):
@@ -200,7 +237,18 @@ if __name__ == '__main__':
         for o in OBJ:
             n = len(o.data.vertices); a_ = o.data.attributes.new('wajah', 'FLOAT', 'POINT'); a_.data.foreach_set('value', np.full(n, 1. if o.name in WJ else 0., np.float32))
             for k in EKS: q = o.data.attributes.new('e_' + k, 'FLOAT_VECTOR', 'POINT'); q.data.foreach_set('vector', ke(DELTA.get(o.name, {}).get(k, np.zeros((n, 3)))).astype(np.float32).ravel())
-        o = satukan(list(OBJ), N); rg = rangka(); uv(o)
+        # peta gambar dibagi tiga: helai rambut berjajar rapi di kiri bawah, wajah dan mata di kanan bawah, badan dan baju di atas; tanpa ini ribuan pulau helai membuat mata buram
+        nH = sum(len(q) for q in HELAI.values()); kol = max(1, int(math.ceil(math.sqrt(nH * 2.6)))); brs = math.ceil(nH / kol); cw, ch = .52 / kol, .30 / brs; px = 1.2 / 2048; ke_ = 0
+        for nm, L_ in HELAI.items():
+            o = next(o for o in OBJ if o.name == nm); u_ = o.data.uv_layers.new(name='UVMap'); q = []
+            for m, n in L_:
+                x0, y0 = (ke_ % kol) * cw + px, (ke_ // kol) * ch + px; w_, h_ = cw - 2 * px, ch - 2 * px; ke_ += 1
+                for j in range(m - 1):
+                    for i in range(n): a_, b_, c_, d_ = x0 + w_ * i / n, x0 + w_ * (i + 1) / n, y0 + h_ * j / (m - 1), y0 + h_ * (j + 1) / (m - 1); q += [a_, c_, b_, c_, b_, d_, a_, d_]
+            assert len(q) == len(u_.data) * 2, (nm, len(q), len(u_.data) * 2); u_.data.foreach_set('uv', q)
+        rb_ = [o for o in OBJ if o.name in HELAI]; wj_ = [o for o in OBJ if o.name in WJ and o.name not in HELAI]; bd_ = [o for o in OBJ if o not in rb_ and o not in wj_]
+        def letak(L_, nama, x0, y0, x1, y1, sd=66, jr=.004): o = satukan(L_, nama); uv(o, sd, jr); d = o.data.uv_layers['UVMap'].data; q = np.empty(len(d) * 2, np.float32); d.foreach_get('uv', q); q[::2] = x0 + (x1 - x0) * q[::2]; q[1::2] = y0 + (y1 - y0) * q[1::2]; d.foreach_set('uv', q); return o
+        o = satukan([letak(bd_, 'bdn', 0, .304, 1, 1, 78, .0022), letak(wj_, 'wjh', .524, 0, 1, .30)] + rb_, N); rg = rangka(); print('helai', nH, 'kolom', kol, flush=True)
         def pisah(o): # wajah menjadi jala sendiri dengan ekspresi
             f = np.empty(len(o.data.vertices), np.float32); o.data.attributes['wajah'].data.foreach_get('value', f); q = o.copy(); q.data = o.data.copy(); q.name = 'wajah'; S.collection.objects.link(q)
             for ob, buang in ((o, f > .5), (q, f < .5)): bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(buang)[0]], context='VERTS'); bm.to_mesh(ob.data); bm.free()

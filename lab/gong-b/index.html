@@ -12,10 +12,11 @@
 #tengah{left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:stretch;background:#0f2832e0;border:2px solid #f8ecd2;border-radius:12px;height:46px;overflow:hidden}#tengah button{height:100%}#mundur,#maju{width:46px;font-size:24px;line-height:1}#nama{width:186px;border-left:2px solid #f8ecd240;border-right:2px solid #f8ecd240;white-space:nowrap}
 #geser{left:max(12px,env(safe-area-inset-left));bottom:68px;font:500 14px Isi;opacity:.85;text-shadow:0 1px 4px #000}
 #eks{right:max(12px,env(safe-area-inset-right));top:64px;display:grid;grid-auto-rows:44px;gap:5px}#eks button{width:88px;background:#0f2832e0;border:2px solid #f8ecd2;border-radius:10px;font-size:16px}
+#eks.dua{grid-template-columns:auto auto}#eks.lebar button{width:138px}
 #daftar{left:50%;bottom:68px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,158px);gap:6px;background:#0f2832f2;border:2px solid #f8ecd2;border-radius:14px;padding:10px;z-index:3;pointer-events:auto}#daftar.ada{display:grid}#daftar button{height:46px;border-radius:9px;background:#1c4653;font-size:16px;white-space:nowrap}
 #muat{inset:0;display:none;place-items:center;background:#0c1a20d8;font:800 22px Judul;text-align:center;z-index:4}#muat.ada{display:grid}#muat small{display:block;font:500 15px Isi;margin-top:4px;opacity:.85}
 </style></head><body><div id="app"><canvas id="c"></canvas><div id="ui">
 <span id="fps"></span><div id="waktu"><button data-w="pagi">Pagi</button><button data-w="sore">Sore</button><button data-w="malam">Malam</button></div><div id="atas"><button class="tb" id="salin">Salin hasil</button></div>
 <div id="eks"></div><div id="kiri"><button class="tb" id="kam">Lihat dekat</button></div><div id="geser">Geser layar untuk memutar</div><div id="tengah"><button id="mundur" aria-label="Sebelumnya">‹</button><button id="nama"></button><button id="maju" aria-label="Berikutnya">›</button></div><div id="daftar"></div>
 <div id="muat"><div>Menyiapkan gambar<small id="ket"></small></div></div>
-</div></div><script type="importmap">{"imports":{"three":"../diorama-3d/vendor/three.module.min.js"}}</script><script type="module" src="app.js?v=1"></script></body></html>
+</div></div><script type="importmap">{"imports":{"three":"../diorama-3d/vendor/three.module.min.js"}}</script><script type="module" src="app.js?v=2"></script></body></html>
