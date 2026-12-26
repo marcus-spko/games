@@ -1,5 +1,5 @@
 // Cerita uji main: satu malam di Port Saffron. Tiap bagian bisa dimulai sendiri, jadi simpanan cukup mencatat nomor bagiannya.
-import * as G from './app.js?v=2';
+import * as G from './app.js?v=3';
 const F = 'finn', W = 'wren', C = 'kapten';
 let kabut = 0.35; const setKabut = (v, d = 2) => { const a = kabut; kabut = v; return G.anim(d, (t) => { const k = a + (v - a) * t; G.D.kabut.value = k; G.suasanaKota(Math.max(0, Math.min(1, (k - 0.35) / 0.4))); }); };
 const orang = (j, x, z, a = 0) => { let o = G.AKTOR[j]; if (!o) { o = G.AKTOR[j] = new G.Sosok(j); G.masuk(o); } o.akar.visible = true; o.akar.position.y = 0; o.taruh(x, z, a); o.pose({}); o.ek = 'biasa'; o.jt = 0; return o; };
@@ -30,7 +30,8 @@ const BAGIAN = [
     await kata(W, 'Menunduk!', 'Get down!', { ek: 'marah', nama: '???' });
     const w = orang(W, -17.6, -2.2, 1.4); G.bunyi('panah'); w.pose(G.POSE.lompat); await G.anim(0.7, (t) => { w.akar.position.set(-18.2 + 2.0 * t, 2.3 * (1 - t) + 2.0 * t * (1 - t), -2.4 + 1.6 * t); }); w.akar.position.y = 0; w.pose({}); G.bunyi('luka');
     f.akar.remove(kt); kt.position.set(-16.6, 0, 2.0); G.S0.add(kt);
-    await G.lembar(`<h2>${G.B('Cara bertarung', 'How to fight')}</h2><p><b>${G.B('Tanda di atas musuh', 'The sign above an enemy')}</b>: ${G.B('siapa yang akan ia serang.', 'who it is about to hit.')}</p><p><b>${G.B('Cincin', 'The ring')}</b>: ${G.B('ketuk layar tepat saat cincin menyentuh lingkaran dalam. Pukulanmu lebih kuat, lukamu lebih kecil.', 'tap the screen just as it meets the inner circle. You hit harder and get hurt less.')}</p><p><b>${G.B('Tahan', 'Guard')}</b>: ${G.B('untuk tokoh yang sedang diincar.', 'for whoever is being targeted.')}</p><div class="br"><button class="tb utama" data-k="x">${G.B('Mengerti', 'Got it')}</button></div>`);
+    await G.lembar(`<h2>${G.B('Cara bertarung', 'How to fight')}</h2><p><b>${G.B('Tanda di atas musuh', 'The sign above an enemy')}</b>: ${G.B('siapa yang akan ia serang.', 'who it is about to hit.')}</p><p><b>${G.B('Tahan', 'Guard')}</b>: ${G.B('untuk tokoh yang sedang diincar.', 'for whoever is being targeted.')}</p><div class="br"><button class="tb utama" data-k="x">${G.B('Mengerti', 'Got it')}</button></div>`);
+    await G.latihan(m[0]);
     await laga(1, { x: -13, sosok: m, panduan: [{ wrenT: G.B('Bisa juga langsung ketuk musuhnya untuk menyerang', 'You can also tap an enemy to attack it') }] });
     G.S0.remove(kt);
   },
