@@ -1,5 +1,5 @@
 // Cerita uji main: satu malam di Port Saffron. Tiap bagian bisa dimulai sendiri, jadi simpanan cukup mencatat nomor bagiannya.
-import * as G from './app.js?v=5';
+import * as G from './app.js?v=6';
 const F = 'finn', W = 'wren', C = 'kapten';
 let kabut = 0.35; const setKabut = (v, d = 2) => { const a = kabut; kabut = v; return G.anim(d, (t) => { const k = a + (v - a) * t; G.D.kabut.value = k; G.suasanaKota(Math.max(0, Math.min(1, (k - 0.35) / 0.4))); }); };
 const orang = (j, x, z, a = 0) => { let o = G.AKTOR[j]; if (!o) { o = G.AKTOR[j] = new G.Sosok(j); G.masuk(o); } o.akar.visible = true; o.akar.position.y = 0; o.taruh(x, z, a); o.pose({}); o.ek = 'biasa'; o.jt = 0; return o; };
