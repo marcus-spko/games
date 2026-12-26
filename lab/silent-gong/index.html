@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><meta name="theme-color" content="#0f2832"><title>The Silent Gong · uji 3</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><meta name="theme-color" content="#0f2832"><title>The Silent Gong · uji 4</title>
 <style>
 @font-face{font-family:Judul;src:url(font/alegreya-sc-latin-800-normal.woff2) format('woff2');font-display:block}
 @font-face{font-family:Isi;src:url(font/alegreya-sans-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:block}
@@ -44,6 +44,9 @@ button{font:800 16px Isi;color:inherit;border:0;background:none;pointer-events:a
 .angka{transform:translate(-50%,-50%);font:800 34px/1 Judul;color:#fff;-webkit-text-stroke:6px #0f2832;paint-order:stroke;animation:lompat .9s forwards;white-space:nowrap}.angka.besar{font-size:48px;color:var(--kunyit)}.angka.kita{color:#ff8a72}.angka.pulih{color:#b6f07a}.angka.kata{font-size:23px;color:#ffe9a8}@keyframes lompat{0%{opacity:0;margin-top:14px;scale:.5}18%{opacity:1;scale:1.18;margin-top:-10px}35%{scale:1}75%{opacity:1;margin-top:-22px}100%{opacity:0;margin-top:-38px}}
 #pita{left:0;right:0;top:34%;text-align:center;font:800 40px/1.05 Judul;padding:14px 0 16px;background:linear-gradient(90deg,#0f283200,#0f2832e8 25%,#0f2832e8 75%,#0f283200);opacity:0;transition:opacity .2s}#pita.ada{opacity:1}#pita small{display:block;font:500 17px Isi;color:#d6e8e8}
 #latih{left:50%;top:12px;transform:translateX(-50%);width:min(470px,72%);background:#0f2832f0;border:2px solid var(--kunyit);border-radius:12px;padding:8px 18px 10px;text-align:center;display:none}#latih.ada{display:block}#latih b{display:block;font:800 21px/1.15 Isi;color:var(--kunyit)}#latih span{font-size:16px;display:block;margin-top:2px}#lewat{right:var(--ar);bottom:calc(12px + env(safe-area-inset-bottom));display:none}#lewat.ada{display:block}.jari svg{width:44px;height:53px;transform-origin:35% 10%;transition:transform .09s;filter:drop-shadow(0 3px 2px #0008)}.jari.tekan svg{transform:scale(.78)!important}
+/* lingkaran kendali */
+#tongkat{width:112px;height:112px;margin:-56px;border-radius:50%;background:radial-gradient(#0f283266 55%,#0f2832a8);border:3px solid #f8ecd299;display:none;opacity:.8}#tongkat.ada{display:block}#tongkat.on{opacity:1;border-color:var(--kunyit)}#tongkat i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--krim);border:3px solid #0f2832;box-shadow:0 3px 0 #08181f}#tongkat.on i{background:var(--kunyit)}#tongkat svg{position:absolute;inset:0;width:100%;height:100%;opacity:.75}
+#dekat{right:calc(var(--ar) + 8px);bottom:calc(26px + env(safe-area-inset-bottom));min-width:112px;min-height:58px;font-size:20px;display:none}#dekat.ada{display:block}
 /* level */
 .ok b q{quotes:none;font:800 12px/1 Isi;color:#cfe3e4;margin-left:6px}#ui.laga .nama{display:none!important}
 #exp{left:50%;top:12px;transform:translateX(-50%);width:270px;background:#0f2832ee;border:2px solid var(--kunyit);border-radius:12px;padding:7px 14px 8px;display:none;text-align:center}#exp.ada{display:block}#exp b{font:800 20px/1 Judul;color:var(--kunyit)}#exp .bar{height:12px;border-radius:7px;margin:6px 0 5px}#exp .bar i{background:linear-gradient(#ffd66b,#ffb42e);transition:none}#exp span{font:800 15px/1 Isi}
@@ -59,10 +62,10 @@ button{font:800 16px Isi;color:inherit;border:0;background:none;pointer-events:a
 <div id="app"><canvas id="c"></canvas><div id="ui">
 <div id="tanda3d" style="inset:0"></div>
 <div id="tuju" class="k0"></div><div id="panahtepi"><svg viewBox="0 0 40 40"><path d="M8 7l26 13L8 33l6-13z" fill="#ffb42e" stroke="#0f2832" stroke-width="3" stroke-linejoin="round"/></svg></div>
-<div id="laga"><div id="arah"></div><div id="kartu"></div><button id="balik" class="bk" aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L3 11l6 6M4 11h10a6 6 0 0 1 0 12"/></svg></button><div id="aksi"></div></div>
+<div id="tongkat"><i></i><svg viewBox="0 0 106 106" fill="#f8ecd2"><path d="M53 5l6 8H47zM53 101l6-8H47zM5 53l8-6v12zM101 53l-8-6v12z"/></svg></div><button id="dekat" class="tb utama"></button><div id="laga"><div id="arah"></div><div id="kartu"></div><button id="balik" class="bk" aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L3 11l6 6M4 11h10a6 6 0 0 1 0 12"/></svg></button><div id="aksi"></div></div>
 <div id="duel"><div id="dk" class="hati"></div><div id="dl" class="hati"></div><div id="ucap"></div><div id="gerak"></div></div>
 <div id="latih"></div><button id="lewat" class="tb"></button><div id="pita"></div><div id="exp"></div><div id="layarhitam"></div>
 <div id="kata"><div class="kotak"><img alt=""><div class="nm"></div><div class="teks"></div><svg class="lj" viewBox="0 0 16 12"><path d="M1 1h14L8 11z" fill="#e8553f"/></svg></div></div><div id="pilih"></div>
 <div id="atas"></div><div id="judul" class="k0"></div><div id="lembar"></div>
 </div></div><div id="muat"><div>The Silent Gong<small id="muatket">…</small></div></div>
-<script type="module" src="app.js?v=4"></script></body></html>
+<script type="module" src="app.js?v=5"></script></body></html>

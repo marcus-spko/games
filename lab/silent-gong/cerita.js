@@ -1,5 +1,5 @@
 // Cerita uji main: satu malam di Port Saffron. Tiap bagian bisa dimulai sendiri, jadi simpanan cukup mencatat nomor bagiannya.
-import * as G from './app.js?v=4';
+import * as G from './app.js?v=5';
 const F = 'finn', W = 'wren', C = 'kapten';
 let kabut = 0.35; const setKabut = (v, d = 2) => { const a = kabut; kabut = v; return G.anim(d, (t) => { const k = a + (v - a) * t; G.D.kabut.value = k; G.suasanaKota(Math.max(0, Math.min(1, (k - 0.35) / 0.4))); }); };
 const orang = (j, x, z, a = 0) => { let o = G.AKTOR[j]; if (!o) { o = G.AKTOR[j] = new G.Sosok(j); G.masuk(o); } o.akar.visible = true; o.akar.position.y = 0; o.taruh(x, z, a); o.pose({}); o.ek = 'biasa'; o.jt = 0; return o; };
@@ -27,7 +27,7 @@ const BAGIAN = [
     await kata(F, 'Pembelinya menunggu di dermaga besar. Katanya jangan dibuka. Tentu saja.', 'The buyer waits at the great dock. He said not to open it. Of course he did.');
     f.arahT = 0.2; await jeda(0.5); await kata(F, '…Kenapa sepi sekali?', '…Why is it so quiet?', { ek: 'heran' });
     G.MS.putar('jelajah'); const m = [monster('mist', -11.1, -1.15), monster('mist', -10.5, 0.95)];
-    await G.jelajah({ tuju: [-13.5, 0], teks: G.B('Bawa kotak ke dermaga besar', 'Bring the box to the great dock'), ket: G.B('Ketuk lantai untuk berjalan', 'Tap the planks to walk'), picu: (x) => x > -15.6 });
+    await G.jelajah({ tuju: [-13.5, 0], teks: G.B('Bawa kotak ke dermaga besar', 'Bring the box to the great dock'), ket: G.B('Geser lingkaran di kiri bawah untuk berjalan', 'Slide the circle at the lower left to walk'), picu: (x) => x > -15.6 });
     G.kamera([-12.6, 0.9, 0], [-13.2, 3.0, 9.4], 3); f.pose({ ...G.POSE.kotak, lx: -0.15 }); f.ek = 'takut'; G.bunyi('geram'); await kata(F, 'Kabut… punya mata?', 'The fog… has eyes?', { ek: 'takut' });
     await kata(W, 'Menunduk!', 'Get down!', { ek: 'marah', nama: '???' });
     const w = orang(W, -17.6, -2.2, 1.4); G.bunyi('panah'); w.pose(G.POSE.lompat); await G.anim(0.7, (t) => { w.akar.position.set(-18.2 + 2.0 * t, 2.3 * (1 - t) + 2.0 * t * (1 - t), -2.4 + 1.6 * t); }); w.akar.position.y = 0; w.pose({}); G.bunyi('luka');
