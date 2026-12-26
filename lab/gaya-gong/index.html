@@ -1,0 +1,17 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><meta name="theme-color" content="#0f2832"><title>Contoh gambar The Silent Gong</title>
+<style>
+@font-face{font-family:Judul;src:url(../silent-gong/font/alegreya-sc-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Isi;src:url(../silent-gong/font/alegreya-sans-latin-800-normal.woff2) format('woff2');font-weight:800}
+@font-face{font-family:Isi;src:url(../silent-gong/font/alegreya-sans-latin-500-normal.woff2) format('woff2');font-weight:500}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html,body{height:100%;overflow:hidden;background:#0c1a20;touch-action:none;color:#f8ecd2;font:500 16px/1.3 Isi,sans-serif}
+#app{position:fixed;left:0;top:0;overflow:hidden}#c,#lama{position:absolute;inset:0;width:100%;height:100%}#lama{object-fit:cover;display:none}#lama.ada{display:block}
+#ui{position:absolute;left:0;top:0;pointer-events:none}#ui>*{position:absolute}button{font:800 17px Isi;color:inherit;border:0;background:none;pointer-events:auto;cursor:pointer}
+#gaya{left:50%;top:10px;transform:translateX(-50%);display:flex;background:#0f2832e0;border:2px solid #f8ecd2;border-radius:12px;overflow:hidden}#gaya button{padding:0 16px;height:46px;white-space:nowrap}#gaya button.on{background:#f8ecd2;color:#0f2832}
+.tb{background:#1c4653;border:2px solid #f8ecd2;border-radius:10px;padding:0 16px;height:46px;box-shadow:0 4px 0 #08181f}.tb:active{transform:translateY(3px);box-shadow:0 1px 0 #08181f}
+#kiri{left:max(12px,env(safe-area-inset-left));bottom:14px;display:flex;gap:10px}#kanan{right:max(12px,env(safe-area-inset-right));bottom:14px;display:flex;gap:10px;align-items:center}#fps{font:800 15px Isi;background:#0f2832c0;border-radius:8px;padding:5px 10px}
+#muat{inset:0;display:none;place-items:center;background:#0c1a20d8;font:800 22px Judul;text-align:center}#muat.ada{display:grid}#muat small{display:block;font:500 15px Isi;margin-top:4px;opacity:.85}
+</style></head><body><div id="app"><canvas id="c"></canvas><img id="lama" alt="Gambar game sekarang"><div id="ui">
+<div id="muat"><div>Menyiapkan gambar<small id="ket"></small></div></div>
+<div id="gaya"><button data-g="lama">Sekarang</button><button data-g="A">A · Cerah</button><button data-g="B">B · Gelap</button></div>
+<div id="kiri"><button class="tb" id="kam">Lihat dekat</button></div><div id="kanan"><span id="fps"></span><button class="tb" id="salin">Salin hasil</button></div>
+</div></div><script type="importmap">{"imports":{"three":"../diorama-3d/vendor/three.module.min.js"}}</script><script type="module" src="app.js?v=1"></script></body></html>

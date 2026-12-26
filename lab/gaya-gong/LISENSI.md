@@ -1,0 +1,3 @@
+- Kota, Fog Hound, dan Finn gaya A dibuat dari kode di `tools/blender/gong/`.
+- Badan dan wajah Finn gaya B berasal dari data MakeHuman (https://github.com/makehumancommunity/makehuman), CC0 1.0; rambut, pakaian, dan perlengkapan dari kode.
+- three.js dan meshopt_decoder: MIT. Huruf Alegreya: SIL Open Font License 1.1.
