@@ -1,4 +1,4 @@
 // Membuat lab/kejar-tuyul/berkas.json: daftar berkas yang disimpan di HP untuk main tanpa internet. Jalankan setiap kali berkas atau nomor versi berubah: node tools/berkas-jamu.mjs
 import fs from 'node:fs'; import path from 'node:path'; const D = new URL('../lab/kejar-tuyul/', import.meta.url).pathname; const v = fs.readFileSync(D + 'index.html', 'utf8').match(/app\.js\?v=(\d+)/)[1];
-const semua = (d) => fs.readdirSync(D + d, { withFileTypes: true }).flatMap((q) => (q.isDirectory() ? semua(`${d}${q.name}/`) : [`${d}${q.name}`])); const L = semua('').filter((f) => /\.(js|webp|bin|json)$/.test(f) && f !== 'berkas.json').map((f) => `${f}?v=${v}`);
+const semua = (d) => fs.readdirSync(D + d, { withFileTypes: true }).flatMap((q) => (q.isDirectory() ? semua(`${d}${q.name}/`) : [`${d}${q.name}`])); const L = semua('').filter((f) => /\.(js|webp|bin|json|mp4)$/.test(f) && f !== 'berkas.json').map((f) => `${f}?v=${v}`);
 fs.writeFileSync(D + 'berkas.json', JSON.stringify(['./', ...L, '../juragan-3d/font/lilita.woff2', '../juragan-3d/font/nunito.woff2', '../../js/sfx.js', '../../js/i18n.js', '../../icons/icon-192.png'])); console.log(L.length + 6, 'berkas, versi', v);
