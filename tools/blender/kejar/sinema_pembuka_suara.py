@@ -16,8 +16,8 @@ def mendaki(d, v=.2): t = T(d); return v * (t / d) ** 2.4 * saring(derau(d)[:len
 P = [0, 262, 294, 311, 392, 415, 523, 587, 622, 784] # nada pelog kira-kira
 # malam: angin rendah, air, jangkrik
 t = T(L)[:N]; w = saring(rg.normal(0, 1, N), 90, 420) * (.030 + .012 * np.sin(2 * np.pi * .13 * t)); redup = np.interp(t, [0, 1, C + 2.3, D, L], [.2, 1, 1, .25, .25]); KI += w * redup; KA += np.roll(w, 900) * redup
-for i in range(46):
-    x = rg.uniform(.3, D - .3); f = rg.uniform(4100, 4700); q = T(.36); tambah(np.sin(2 * np.pi * f * q) * (np.sin(2 * np.pi * 27 * q) > 0) * np.sin(np.pi * q / .36) * .010, x, 1, rg.uniform(-.8, .8))
+# serangga malam di kejauhan: desis rata yang bergetar halus. Versi pertama memakai nada tunggal 4 kHz yang terdengar seperti burung aneh (dr. Marcus, 26 Des)
+for sisi, KN in ((0, KI), (1, KA)): q = saring(rg.normal(0, 1, N), 4300, 6200) * (.55 + .45 * np.sin(2 * np.pi * (13.1 + sisi * .7) * t)) * (.7 + .3 * np.sin(2 * np.pi * (.31 + .07 * sisi) * t + sisi)); KN += .0075 * q * redup
 # A: gong dan suling di atas nada panjang
 tambah(gong(.24), .12); q = T(4.4); e = np.sin(np.pi * np.minimum(1, q / 4.4)) ** .8; tambah(.055 * e * (np.sin(2 * np.pi * 131 * q) + .7 * np.sin(2 * np.pi * 196.4 * q) + .5 * np.sin(2 * np.pi * 262.7 * q)), 0)
 for x, n, d in ((.75, 6, .75), (1.5, 5, .35), (1.85, 4, .95), (2.8, 5, .30), (3.1, 3, .75)): tambah(suling(P[n], d, .15), x, 1, .15)
@@ -34,7 +34,7 @@ def derap(t0, t1, dekat, laju=9.2, v=.24):
 lwB = [B + z for z in (1.2, 1.75, 2.22)]; derap(B, C, lwB); [tambah(desir(.55, .26), z - .30, 1, .5) for z in lwB]
 lwC = [C + z for z in (.63, .89, 1.12)]; derap(C, C + 1.9, lwC); [tambah(desir(.5, .30, 600, 4200), z - .25, 1, -.4 + .4 * i) for i, z in enumerate(lwC)]
 # butir padi berjatuhan
-for i in range(120): x = rg.uniform(B + .2, C + 1.6); q = T(.03); tambah(.022 * np.sin(2 * np.pi * rg.uniform(2400, 5200) * q) * np.exp(-q / .005), x, 1, rg.uniform(-.6, .6))
+for i in range(90): x = rg.uniform(B + .2, C + 1.6); q = T(.02); p_ = rg.uniform(900, 1900); tambah(.05 * saring(derau(.02)[:len(q)], p_, p_ * 2.2) * np.exp(-q / .0035), x, 1, rg.uniform(-.6, .6))
 # C: kaget, hening sebentar, lalu ancang-ancang
 tambah(kendang('tak', .5), C + .72); [tambah(saron(P[n], .4, .15), C + .72 + i * .035) for i, n in enumerate((3, 5, 6, 8))]; tambah(kendang('dung', .34), C + 1.42); tambah(kendang('dung', .42), C + 1.80)
 for i in range(7): tambah(kendang('tong' if i % 2 else 'dung', .20 + .05 * i), D - .52 + i * .074)

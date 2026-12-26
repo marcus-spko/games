@@ -37,7 +37,7 @@ def sari(pose, jangkar=None):
     for me, m in WJ.kepala(E, 2 if dekat else 1, 60 if dekat else 34, g('lirik') * 8)[0]: r(me, m, MK)
     for me, m in WJ.rambut(1000 if dekat else 300, .0016 if dekat else .0030, g('konde'), 0): r(me, m, MK)
     bun = np.array(MK @ Vector(WJ.KONDE + np.array([0, 0, g('konde')]))); r(WJ.ikat(), RED, MK); simpul = np.array(MK @ Vector((-.118 * KK, 0, .050))); r(sdf([ell(simpul, (.022, .026, .020))], .01, .008), RED)
-    kulit = lambda me: (WJ.beri(me), r(me, WJ.KULIT)); lh = np.array(MK @ Vector(WJ.LHR)); lt = np.array(MK @ Vector(WJ.LHR2)); kulit(sdf([cap(N - u2 * .06 + f2 * .01, lh, .052, .049), cap(lh, lt, .049, .044)], .02, .010)); kulit(sdf(arms, .02, .011))
+    kulit = lambda me: (WJ.beri(me), r(me, WJ.KULIT)); lh = np.array(MK @ Vector(WJ.LHR)); lt = np.array(MK @ Vector(WJ.LHR2)); kulit(sdf([cap(N - u2 * .06 + f2 * .01, lh, .052, .049), cap(lh, lt, .049, .044)] + ([ell(N - u2 * .040 + f2 * .014, (.066, .072, .048)), cap(N - u2 * .03 + f2 * .020, lh + f2 * .012, .054, .047)] if WJ.BARU else []), .02, .010)); kulit(sdf(arms, .02, .011))
     for s_, w, e, k_ in tgn:
         a_ = w - e; a_ /= np.linalg.norm(a_); s0 = f2 + u2 * .35; s0 = s0 - a_ * (s0 @ a_); s0 /= np.linalg.norm(s0); n_ = np.cross(a_, s0); c_ = w - a_ * .012; r(WJ.telapak(s_, k_, 1), WJ.KULIT, Matrix([[a_[0], s0[0], n_[0], c_[0]], [a_[1], s0[1], n_[1], c_[1]], [a_[2], s0[2], n_[2], c_[2]], [0, 0, 0, 1]]))
     for h_, t_ in feet: r(sdf([cap(h_, t_, .044, .036), ell((h_ + t_) / 2 + np.array([0, 0, .015]), (.06, .042, .035))], .02, .011), SHOE); r(sdf([cap(h_ + [0, 0, -.036], t_ + [0, 0, -.03], .02, .018)], .01, .01), RED)
