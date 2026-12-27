@@ -1,6 +1,6 @@
 """Seluruh Port Saffron gaya gelap: menara gong, pasar, halaman gudang, dermaga besar. Ukuran dan rintangan sama dengan lab/silent-gong/dunia.js.
 python3 kota_penuh.py lihat | panggang      Warna dipanggang sekali; cahaya tiap waktu disimpan terpisah supaya game bisa berpindah waktu dengan halus."""
-import sys, os; MD = sys.argv[1] if len(sys.argv) > 1 else 'lihat'; sys.argv = ['kota.py', 'b']; os.environ.pop('WAKTU', None)
+import sys, os; MD = sys.argv[1] if len(sys.argv) > 1 else 'lihat'; WKT = sys.argv[2:]; sys.argv = ['kota.py', 'b']; os.environ.pop('WAKTU', None)
 import textwrap; _k = open(os.path.dirname(os.path.abspath(__file__)) + '/kota.py').read(); _a = lambda p, q: _k[_k.index(p):_k.index(q)]
 exec(_k[:_k.index('dermaga(-7.4')] + _a('def lapak(', 'lapak(-4.1') + _a('def untai(', 'untai((-5.9') + _a('def perahu(', 'DNP = ') + _a('def rumah(', 'B0 = [') + textwrap.dedent(_a('        def lebur(', '        P = [lebur(')).replace('L, nama, arah=True', 'L, nama, dg, arah=True'))
 BAG = {n: [] for n in ('menara', 'pasar', 'gudang', 'besar', 'jauhA', 'jauhB')}
@@ -104,28 +104,28 @@ for r_ in range(2):
         if r_ == 0 and (x < -25 or x > 28.5): continue
         rumah(x, z, U(2.6, 3.3), U(2.1, 2.4), U(1.45, 1.65) + r_ * .5, DND[r.randrange(4)], U(-.12, .12), .75 + r_ * .6, r_ == 0 or i % 2 == 0)
         if r_ == 0 and r.random() < .35: nyiur(x + 2.25, z - 1.2, U(4.6, 6.0), U(0, 6), -1.2)
-WAKTU = dict(sore=((.50, .42, .62), .60, (-.80, .36, .52), (1, .60, .32), 4.2, 16, (1, .52, .20)), malam=((.05, .10, .20), .55, (.55, .85, -.62), (.52, .70, 1), 1.5, 44, (1, .50, .17)), subuh=((.42, .50, .74), .62, (.80, .34, .50), (1, .70, .50), 3.2, 12, (1, .52, .20)))
+WAKTU = dict(sore=((.50, .42, .62), .60, (-.80, .36, .52), (1, .60, .32), 4.2, 16, (1, .52, .20)), malam=((.05, .10, .20), .55, (.55, .85, -.62), (.52, .70, 1), 1.5, 44, (1, .50, .17)), siang=((.40, .60, .95), 1.0, (.42, .86, .46), (1, .94, .82), 5.6, 0, (1, .55, .25)), subuh=((.42, .50, .74), .62, (.80, .34, .50), (1, .70, .50), 3.2, 12, (1, .52, .20)))
 def terangi(w):
     [bpy.data.objects.remove(o) for o in list(S.objects) if o.type == 'LIGHT']; lg, le, arah, wr, e, LE, LW = WAKTU[w]; langit(lg, le); cahaya('SUN', arah, wr, e, .03, (0, 0, 0)); [cahaya('POINT', (x, y, z + .24), LW, LE * k ** 2, .10) for x, y, z, k in LAMPU]
 air = bpy.data.meshes.new('air'); air.from_pydata([(-90, -40, -.62), (90, -40, -.62), (90, 80, -.62), (-90, 80, -.62)], [], [(0, 1, 2, 3)]); ao = bpy.data.objects.new('air', air); S.collection.objects.link(ao); AR = B('air', .08, 0, .6); AR.warna(lin('#06131a')).relief(AR.bising(2.2, 4, .5, AR.koor((.6, 1.6, 1))), .35, .05); air.materials.append(AR.m)
 print('benda', {k: len(v) for k, v in BAG.items()}, 'lampu', len(LAMPU), flush=True)
 if MD == 'lihat':
-    terangi('sore'); K_ = [((-31.5, 3.6, 13.5), (-35.2, 3.7, -2), 40), ((-31.0, 6.6, 11.2), (-31.0, 1.5, 0), 34), ((-13, 6.6, 11.2), (-13, .75, 0), 34), ((5.6, 6.6, 13.2), (5.6, .75, 1.5), 34), ((26, 6.6, 11.2), (26, .75, 0), 34)]
-    for i in ([int(q) for q in sys.argv[2:]] or range(len(K_))): kamera(*K_[i]); potret(f'kp_{i}.jpg', 960, 540, 16, 'AgX', 0)
+    terangi(os.environ.get('W', 'sore')); K_ = [((-31.5, 3.6, 13.5), (-35.2, 3.7, -2), 40), ((-31.0, 6.6, 11.2), (-31.0, 1.5, 0), 34), ((-13, 6.6, 11.2), (-13, .75, 0), 34), ((5.6, 6.6, 13.2), (5.6, .75, 1.5), 34), ((26, 6.6, 11.2), (26, .75, 0), 34)]
+    for i in ([int(q) for q in WKT] or range(len(K_))): kamera(*K_[i]); potret(f'kp_{i}.jpg', 960, 540, 16, 'AgX', 0)
 if MD == 'panggang':
-    import cv2, json; SPP = int(os.environ.get('SPP', 64)); UC = dict(menara=3072, pasar=3072, gudang=3072, besar=3072, jauhA=2048, jauhB=2048); UL = dict(menara=1280, pasar=1280, gudang=1280, besar=1280, jauhA=1024, jauhB=1024)
+    import cv2, json; SPP = int(os.environ.get('SPP', 64)); UC = dict(menara=3072, pasar=3072, gudang=3072, besar=3072, jauhA=2048, jauhB=2048); UC = {k: 1024 for k in UC} if WKT else UC; UL = dict(menara=1280, pasar=1280, gudang=1280, besar=1280, jauhA=1024, jauhB=1024)
     dg = bpy.context.evaluated_depsgraph_get(); P = {}; [P.__setitem__(n, lebur(L, n, dg)) for n, L in BAG.items()]; [bpy.data.objects.remove(o) for L in BAG.values() for o in L]; json.dump([[round(float(q), 3) for q in p] for p in LAMPU], open(f'{OUT}/kp_lampu.json', 'w'))
     for n, (o, _) in P.items(): uv(o, 60, .0014)
-    ekspor('kp_kota.glb', [q for p in P.values() for q in p]); W_ = {}
+    WKT or ekspor('kp_kota.glb', [q for p in P.values() for q in p]); W_ = {}
     for n, (o, _) in P.items():
-        f = f'{OUT}/kp_{n}_c.png'; c = panggang(o, 'DIFFUSE', UC[n], 3, 5, terang=False, nama=n + 'c'); cv2.imwrite(f, (np.clip(c, 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8)); u = UC[n]; me = o.data; mi = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi); ls = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_start', ls); q = np.empty(len(me.loops) * 2, np.float32); me.uv_layers.active.data.foreach_get('uv', q); q = q.reshape(-1, 2)[ls]; px = c[np.clip(((1 - q[:, 1]) * u).astype(int), 0, u - 1), np.clip((q[:, 0] * u).astype(int), 0, u - 1)]
+        f = f'{OUT}/kp_{n}_c.png' if not WKT else f'{OUT}/kp_sementara.png'; c = panggang(o, 'DIFFUSE', UC[n], 3, 5, terang=False, nama=n + 'c'); cv2.imwrite(f, (np.clip(c, 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8)); u = UC[n]; me = o.data; mi = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi); ls = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_start', ls); q = np.empty(len(me.loops) * 2, np.float32); me.uv_layers.active.data.foreach_get('uv', q); q = q.reshape(-1, 2)[ls]; px = c[np.clip(((1 - q[:, 1]) * u).astype(int), 0, u - 1), np.clip((q[:, 0] * u).astype(int), 0, u - 1)]
         for k, sl in enumerate(o.material_slots): W_.setdefault(sl.material, []).append((px[mi == k].mean(0), (mi == k).sum())) if (mi == k).any() else None
     for m, L in W_.items(): # cahaya dihitung dengan warna rata-rata tiap bahan
         w = sum(a_ * n for a_, n in L) / sum(n for _, n in L); w = np.where(w <= .04045, w / 12.92, ((w + .055) / 1.055) ** 2.4); b = m.node_tree.nodes['Principled BSDF']
         for n in ('Base Color', 'Normal', 'Roughness'): [m.node_tree.links.remove(l) for l in list(b.inputs[n].links)]
         b.inputs['Base Color'].default_value = (*[float(x) for x in w], 1); b.inputs['Roughness'].default_value = 1; b.inputs['Specular IOR Level'].default_value = 0; b.inputs['Metallic'].default_value = 0
     S.cycles.sample_clamp_indirect = 3; S.cycles.max_bounces = 3; S.render.bake.margin = 3; S.cycles.samples = SPP; S.cycles.use_adaptive_sampling = False
-    for w in ('malam', 'sore', 'subuh'):
+    for w in WKT or ('malam', 'sore', 'subuh'):
         terangi(w)
         for n, (o, _) in P.items():
             u = UL[n]; im = bpy.data.images.new(n + w, u, u, float_buffer=True); im.colorspace_settings.name = 'Linear Rec.709'

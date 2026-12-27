@@ -112,6 +112,7 @@ def kulitnya(nama, F_, raut=False):
     return o, v, F_, I_
 sy = {'wren': .035, 'nan': .10, 'pip': .095}.get(N, DATA.get('kulitLeher', .035 if WNT else .05)); lb_ = {'wren': .11, 'nan': .11, 'pip': .13}.get(N, .11 if WNT else .15) * KC_
 _, VK, _, IK = kulitnya('muka', [f for f in Fb if min(P[i][1] for i in f) > lh - sy * KC_ and max(abs(P[i][0]) for i in f) < lb_], True); lgT = {'nan': .02, 'pip': .02}.get(N, 0); kulitnya('tgn', [f for f in Fb if (min(HT[i] for i in f) > .6 if lgT else min(TG[i] for i in f) > .3)])
+if DATA.get('kulitTubuh'): MK_ = set(map(tuple, [f for f in Fb if min(P[i][1] for i in f) > lh - sy * KC_ and max(abs(P[i][0]) for i in f) < lb_])) | set(map(tuple, [f for f in Fb if min(TG[i] for i in f) > .3])); kulitnya('badanK', [f for f in Fb if tuple(f) not in MK_ and DATA['kulitTubuh'](P[f].mean(0))]) # dada atau lengan yang tidak tertutup baju
 BV = BVHTree.FromPolygons([Vector(v) for v in P], [f for f in Fb if min(P[i][1] for i in f) > lh - .05]); depanZ = lambda x, y: (lambda h: h[0][2] if h[0] else ME_[2])(BV.ray_cast(Vector((x, y, 1)), Vector((0, 0, -1)))); TK = cKDTree(VK)
 def noda(c_, uk, putar_=0.): # topeng lonjong lembut di kulit: 1 di pusat, 0 di tepi; c_ dalam sumbu tokoh, uk = setengah panjang, tinggi, dalam
     m1 = KU.koor(rot=(0, math.radians(putar_), 0)); n_ = m1.node; q = Vector(ke(A(*c_))); from_ = n_.inputs['Rotation'].default_value.to_matrix() @ q; n_.inputs['Location'].default_value = -from_; m2 = KU.n('Mapping'); m2.inputs['Scale'].default_value = (1 / uk[0], 1 / uk[2], 1 / uk[1]); KU.L.new(m1, m2.inputs[0]); L_ = KU.n('VectorMath'); L_.operation = 'LENGTH'; KU.L.new(m2.outputs[0], L_.inputs[0]); return KU.peta(L_.outputs['Value'], .55, 1., 1, 0)
@@ -229,12 +230,13 @@ for s in (1, -1):
         for w in (0, .5, 1): xx, yy = x + s * math.cos(an) * w * .010, y + math.sin(an) * w * .008; Q.append((xx, yy, depanZ(xx, yy) + .0006 + (.0012 + .0025 * (N == 'kapten')) * w))
         lokan(Q, .0008, .7, 3)
 tumpah('alis', BL, raut=True)
-if N == 'kapten': # janggut: helai dari kulit rahang
+JB = N == 'kapten' or DATA.get('janggut'); LJ = 1. if N == 'kapten' else DATA.get('janggut', 1.) # panjang janggut
+if JB: # janggut: helai dari kulit rahang
     n_v = np.zeros_like(P); [n_v.__setitem__(i, n_v[i] + np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]])) for f in Fb if min(P[i][1] for i in f) > lh - .02 for i in f]; n_v /= np.maximum(np.linalg.norm(n_v, axis=1, keepdims=True), 1e-9); y = P[:, 1] - ME_[1]; my = P[(BIB > .7)][:, 1].mean() - ME_[1]
-    dg_ = (y < (-.028 if N == 'kapten' else -.045) * KC_) & (y > -.135 * KC_) & (P[:, 2] > ME_[2] - .095) & (n_v[:, 2] > -.75) & (BIB < .15) & (np.abs(P[:, 0]) < .085) & np.isin(np.arange(len(P)), IW); dg_ &= ~((y > my - .004) & (np.abs(P[:, 0]) < .045) & (y > my + .030 * KC_)) & ~((np.abs(P[:, 0]) < .055) & (y > my + .012)) | ((np.abs(P[:, 0]) < .034) & (y > my + .008) & (y < my + .021) & dg_); I2 = np.nonzero(dg_)[0]; I2 = I2[[depanZ(P[i][0], P[i][1]) - P[i][2] < .012 or P[i][2] < ME_[2] - .03 for i in I2]]
-    for t_ in range(420 if N == 'kapten' else 260):
-        i = r.choice(list(I2)); p = P[i] + A(U(-.004, .004), U(-.004, .004), 0); nn = n_v[i]; pj_ = (U(.035, .065) * (1.35 if P[i][1] - ME_[1] < my - .02 else .7)) if N == 'kapten' else U(.008, .014); d_ = nn * .45 + A(p[0] * 1.2, -1, .10); d_ /= np.linalg.norm(d_); lokan([p, p + nn * .006 + d_ * pj_ * .4, p + nn * .007 + d_ * pj_ + A(-p[0] * .12, 0, 0)], .0042 if N == 'kapten' else .0016, .5, 4 if N == 'kapten' else 3, runcing=2.2)
-    if N == 'kapten':
+    dg_ = (y < (-.028 if JB else -.045) * KC_) & (y > -.135 * KC_) & (P[:, 2] > ME_[2] - .095) & (n_v[:, 2] > -.75) & (BIB < .15) & (np.abs(P[:, 0]) < .085) & np.isin(np.arange(len(P)), IW); dg_ &= ~((y > my - .004) & (np.abs(P[:, 0]) < .045) & (y > my + .030 * KC_)) & ~((np.abs(P[:, 0]) < .055) & (y > my + .012)) | ((np.abs(P[:, 0]) < .034) & (y > my + .008) & (y < my + .021) & dg_); I2 = np.nonzero(dg_)[0]; I2 = I2[[depanZ(P[i][0], P[i][1]) - P[i][2] < .012 or P[i][2] < ME_[2] - .03 for i in I2]]
+    for t_ in range(420 if JB else 260):
+        i = r.choice(list(I2)); p = P[i] + A(U(-.004, .004), U(-.004, .004), 0); nn = n_v[i]; pj_ = LJ * (U(.035, .065) * (1.35 if P[i][1] - ME_[1] < my - .02 else .7)) if JB else U(.008, .014); d_ = nn * .45 + A(p[0] * 1.2, -1, .10); d_ /= np.linalg.norm(d_); lokan([p, p + nn * .006 + d_ * pj_ * .4, p + nn * .007 + d_ * pj_ + A(-p[0] * .12, 0, 0)], .0042 if JB else .0016, .5, 4 if JB else 3, runcing=2.2)
+    if JB:
         for s in (1, -1):
             for i in range(46): t = U(0, 1); x = s * (.003 + .026 * t); y0 = ME_[1] + my + .0150 - .003 * t + U(-.003, .004); z0 = depanZ(x, y0); lokan([A(x, y0, z0), A(x + s * .010, y0 - .003, z0 + .008), A(x + s * .024, y0 - .012, z0 + .002 - .006 * t)], .0034, .6, 4)
     tumpah('janggut', raut=True)
