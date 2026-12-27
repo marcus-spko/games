@@ -1,8 +1,8 @@
 // Cerita uji main: satu malam di Port Saffron. Tiap bagian bisa dimulai sendiri, jadi simpanan cukup mencatat nomor bagiannya.
-import * as G from './app.js?v=13';
-import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, siap, kotakB, laga, liar, kata, jeda } from './panggung.js?v=13';
-import { bab2 } from './cerita2.js?v=13';
-import { bab3 } from './cerita3.js?v=13';
+import * as G from './app.js?v=14';
+import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, siap, kotakB, laga, liar, kata, jeda } from './panggung.js?v=14';
+import { bab2 } from './cerita2.js?v=14';
+import { bab3 } from './cerita3.js?v=14';
 
 const BAGIAN = [
   // 0 ─ menara, pasar, pertarungan pertama

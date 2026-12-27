@@ -1,16 +1,16 @@
 // Bab 3, "Sidang": pagi sesudah kantor pelabuhan. Mencari bukti di halaman balai kota yang bertingkat, menyusup di balok atap, mematahkan kebohongan saksi dari atas, lalu The Warden. Tiap bagian bisa dimulai sendiri.
-import * as G from './app.js?v=13';
-import * as AT from './atap.js?v=13';
-import { KESAKSIAN, SABAR, periksa, GARIS, CATATAN } from './sidang.js?v=13';
-import { bukaKunci } from './cerita2.js?v=13'; import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=13';
-import { T, lantaiKe } from './mesin.js?v=13'; import { B } from '../juragan-3d/bahasa.js?v=13';
+import * as G from './app.js?v=14';
+import * as AT from './atap.js?v=14';
+import { KESAKSIAN, SABAR, periksa, GARIS, CATATAN } from './sidang.js?v=14';
+import { bukaKunci } from './cerita2.js?v=14'; import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=14';
+import { T, lantaiKe } from './mesin.js?v=14'; import { B } from '../juragan-3d/bahasa.js?v=14';
 const M = 'bram', R = 'rowan', L = 'lyra', P = 'sipir', TA = 3.5, V3 = (x, y, z) => new T.Vector3(x, y, z);
 const bubar = (...sisa) => { for (const k of Object.keys(G.AKTOR)) if (!sisa.includes(k)) pergi(k); };
 const ket = (h2, p, tb = B('Mengerti', 'Got it')) => G.lembar(`<h2>${h2}</h2>${p.map((q) => `<p>${q}</p>`).join('')}<div class="br"><button class="tb utama" data-k="x">${tb}</button></div>`);
 const letak = (o, x, y, z, a) => { o.akar.position.set(x, y, z); o.tnh = y; if (a !== undefined) o.arah = o.arahT = a; return o; }; // menaruh orang di ketinggian tertentu (balok atap, panggung hakim)
 const ketRowan = () => ket(B('Rowan bertarung', 'Rowan in battle'), [B('<b>Lindungi</b>: Rowan mengambil semua pukulan ke Finn.', '<b>Protect</b>: Rowan takes every hit aimed at Finn.'), B('<b>Tebas Sumpah</b>: memecah satu zirah, dan pukulan musuh itu melemah ronde ini.', '<b>Oath Strike</b>: cracks one plate of armour, and that enemy hits weaker this turn.')]);
 const kamAtas = () => G.kamera([25.2, 4.15, 1.6], [24.0, 4.45, 5.0], 3, true); // Finn di balok atap, dilihat dari depan
-const bungkuk = { lx: 0.42, hx: -0.28, dy: -0.12 }, ada = (k) => G.J.bukti.includes(k);
+const bungkuk = { endap: 1 }, ada = (k) => G.J.bukti.includes(k);
 
 // ---------- halaman: penjaga, cermin, dan kabut di sumur ----------
 const isiHalaman = async () => { const J = G.J, bebas = J.bramP === 'kembali'; await G.butuh(F, W, 'nan', 'pip', 'jaga', L, M, 'mist', 'shell'); const o = { nan: orang('nan', 0.4, 0.4, 0.6), pip: orang('pip', 4.9, -0.7, -1.1), [L]: orang(L, 13.7, 2.05, -0.5), [M]: bebas ? orang(M, 11.2, 2.3, -0.9) : orang(M, 15.5, 1.25, -0.9) }; if (!bebas) { o[M].pose({ ax: -0.5, az: -0.5, bx: -0.5, bz: -0.5 }); } const j = [G.masuk(new G.Sosok('jaga'))]; j[0].taruh(9.2, 0.9, 1.5); /* satu penjaga saja, supaya halaman ini lebih ringan di HP */ return { o, j, bebas }; };

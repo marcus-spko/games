@@ -1,9 +1,9 @@
 // Bab 2, "Buku Besar": siang sampai subuh sesudah malam gong bisu. Finn mencari bukti di kantor pelabuhan bersama Bram, kawan lama yang dulu ia tinggalkan. Tiap bagian bisa dimulai sendiri.
-import * as G from './app.js?v=13';
-import * as S from './susup.js?v=13';
-import { jalur, bolehInjak } from './dunia.js?v=13';
-import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=13';
-import { T } from './mesin.js?v=13'; import { B } from '../juragan-3d/bahasa.js?v=13';
+import * as G from './app.js?v=14';
+import * as S from './susup.js?v=14';
+import { jalur, bolehInjak } from './dunia.js?v=14';
+import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=14';
+import { T } from './mesin.js?v=14'; import { B } from '../juragan-3d/bahasa.js?v=14';
 const M = 'bram', OZ = 0.7; // OZ = medan pertarungan di kamar Harrow digeser ke depan meja
 const bubar = (...sisa) => { for (const k of Object.keys(G.AKTOR)) if (!sisa.includes(k)) pergi(k); };
 const berdua = (x, z = 0, a = 1.4) => { const f = orang(F, x, z, a), b = orang(M, x - 1.5, z - 0.5, a); G.R.lead = f; G.R.teman = b; G.kamJelajah(x, z, true); return [f, b]; };
@@ -25,7 +25,7 @@ async function menyusup() {
   const tulisKoin = () => { tombol.innerHTML = `${B('Lempar koin', 'Toss coin')}<small>${B('sisa', 'left')} ${J.koin}</small>`; tombol.classList.toggle('tidak', !J.koin); }; tombol.onclick = koin;
   const rak = { x: S.RAK[0], z: -2.6, r: 1.15, t: 1.35, nama: B('Rak lilin !', 'Wax shelf !'), seru: 1, lbl: B('Periksa', 'Look'), mati: () => J.bukti.includes('rak'), aksi: async () => { tombol.classList.remove('ada'); kawal.forEach((q) => { q.o.jt = 0; }); f.arahT = Math.PI; await kata(F, '(Dua rak penuh. Lilin lebah, semuanya baru.)', '(Two full shelves. Beeswax, all of it fresh.)', { ek: 'heran' }); await kata(F, '(Lampu kota memakai minyak. Lalu ini untuk apa?)', '(The city lamps burn oil. So what is this for?)', { ek: 'tekad' }); await G.bukti('rak'); mulai = [f.akar.position.x, f.akar.position.z]; tombol.classList.add('ada'); G.tulisTujuan(B('Capai pintu kamar Harrow', 'Reach Harrow’s door')); } };
   for (;;) {
-    G.R.lead = orang(F, ...mulai, 1.4); G.R.teman = null; f.pose({ lx: 0.42, hx: -0.28, dy: -0.12 }, 8); f.ek = 'tekad'; J.koin = J.sulit ? 1 : J.siaga >= 3 ? 3 : 2; pasang(); tulisKoin(); G.kamJelajah(...mulai, true); await G.gelap(false); tombol.classList.add('ada');
+    G.R.lead = orang(F, ...mulai, 1.4); G.R.teman = null; f.pose({ endap: 1 }, 8); f.ek = 'tekad'; J.koin = J.sulit ? 1 : J.siaga >= 3 ? 3 : 2; pasang(); tulisKoin(); G.kamJelajah(...mulai, true); await G.gelap(false); tombol.classList.add('ada');
     const h = await G.jelajah({ laju: S.LAJU_FINN, tunjuk: J.siaga || J.bukti.includes('rak') ? null : [S.RAK[0], S.RAK[1], B('Rak Lilin', 'The Wax Shelf')], npc: [rak], tuju: () => (J.bukti.includes('rak') ? [16.4, 0] : [S.RAK[0], S.RAK[1]]), teks: J.bukti.includes('rak') ? B('Capai pintu kamar Harrow', 'Reach Harrow’s door') : B('Periksa rak lilin', 'Look at the wax shelf'), ket: B('Jangan masuk cahaya lentera. Peti dan tong menutupimu', 'Stay out of the lantern light. Crates and barrels hide you'), tiap: (dt) => { if (tik(dt)) return 'ketahuan'; }, picu: (x, z) => x > 15.75 && Math.abs(z) < 1 && J.bukti.includes('rak') });
     tombol.classList.remove('ada'); if (h !== 'ketahuan') { beres(); f.pose({}); return; }
     J.siaga = (J.siaga || 0) + 1; G.simpan(); const q = kawal.reduce((a, b) => (b.p.curiga > a.p.curiga ? b : a)), p = f.akar.position; q.t.e.textContent = '!'; kawal.forEach((k) => { k.o.jt = 0; }); q.o.arahT = Math.atan2(p.x - q.p.x, p.z - q.p.z); q.o.ek = 'marah'; f.ek = 'takut'; f.pose({ hx: -0.15, ax: -0.9, bx: -0.9 }, 18); G.bunyi('alarm'); G.goyang(0.2); await jeda(0.35); G.AKTOR.jaga = q.o; await kata('jaga', ['Hei! Siapa di situ?', 'Bukan tikus. Tikus tidak pakai jubah.', 'Kau lagi?!'][Math.min(2, J.siaga - 1)], ['Hey! Who is there?', 'That is no rat. Rats do not wear cloaks.', 'You again?!'][Math.min(2, J.siaga - 1)], { ek: 'marah' }); delete G.AKTOR.jaga; await G.gelap(true); beres();

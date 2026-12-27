@@ -1,5 +1,5 @@
 // Dunia yang hidup: sinar cahaya, debu dan kunang-kunang, camar, umbul-umbul, uap masakan, ikan melompat, dan daun palem kabur di latar depan. Semua dihitung kartu gambar dari satu angka waktu, jadi ringan untuk HP.
-import { T, S, U, KOTA, HEMAT, pendarT, tekstur, KABUTD, BISING, DUNIA } from './mesin.js?v=13';
+import { T, S, U, KOTA, HEMAT, pendarT, tekstur, KABUTD, BISING, DUNIA } from './mesin.js?v=14';
 const V3 = (x, y, z) => new T.Vector3(x, y, z), c1 = new T.Color(), c2 = new T.Color(), an = (a, b, t) => a + (b - a) * t;
 // tiap waktu: sinar [warna, kuat, condong], serbuk [warna, kuat, kunang-kunang 0/1], camar 0/1, kain (terang umbul-umbul), daun [warna, kuat]
 const H = {
