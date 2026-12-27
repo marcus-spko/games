@@ -27,6 +27,7 @@ export const bunyi = {
   gong: (v = 1) => { const t = c.currentTime; for (const [f, l, k] of [[73, 3.6, 0.5], [74.2, 3.3, 0.35], [147, 2.0, 0.2], [201, 1.3, 0.12], [331, 0.7, 0.07]]) nada(f, t, l, k * v); desis(t, 0.3, 0.16 * v, 320, 120, 0.7, 'lowpass'); },
   tegang: () => { const t = c.currentTime; nada(92, t, 1.0, 0.2, 'sawtooth', 138); nada(98, t, 1.0, 0.14, 'sawtooth', 146); },
   koin: () => { const t = c.currentTime; nada(2350, t, 0.10, 0.10, 'triangle'); nada(3140, t + 0.06, 0.22, 0.08, 'triangle'); nada(2350, t + 0.20, 0.10, 0.05, 'triangle'); },
+  derit: () => { const t = c.currentTime; nada(210, t, 0.15, 0.04, 'sawtooth', 330); nada(330, t + 0.14, 0.16, 0.05, 'sawtooth', 190); nada(180, t + 0.30, 0.18, 0.035, 'sawtooth', 300); },
   alarm: () => { const t = c.currentTime; for (const [f, d] of [[659, 0], [831, 0.09], [988, 0.18]]) nada(f, t + d, 0.28, 0.12, 'square'); },
   menang: () => { const t = c.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => nada(f, t + i * 0.09, 0.5, 0.13, 'triangle')); },
   kalah: () => { const t = c.currentTime; [392, 330, 262, 196].forEach((f, i) => nada(f, t + i * 0.2, 0.5, 0.12, 'triangle')); },

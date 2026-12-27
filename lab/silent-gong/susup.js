@@ -26,7 +26,7 @@ export function sinar(x, z, a, r = JANGKAU) { const ux = Math.sin(a), uz = Math.
 // 0 = tidak terlihat; makin dekat makin cepat dicurigai
 export function terlihat(p, x, z, r = JANGKAU) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < 0.75) return 2; if (d > r) return 0; const a = Math.atan2(dx, dz); if (Math.abs(beda(a, p.a)) > SUDUT) return 0; return sinar(p.x, p.z, a, d + 0.01) >= d - 0.15 ? 1 + 0.9 * (1 - d / r) : 0; }
 export const RAK = [8.6, -2.25], PINTU = [16.1, 0]; // rak lilin yang harus diperiksa, lalu pintu kamar Harrow
-export const LAMA = { biasa: 0.55, sulit: 0.36 };
+export const LAMA = { biasa: 0.45, sulit: 0.32 };
 // kembali true bila ketahuan
 export function curiga(L, x, z, dt, sulit) { let k = false; for (const p of L) { const v = terlihat(p, x, z); p.curiga = Math.max(0, Math.min(1, p.curiga + (v ? v * dt / (sulit ? LAMA.sulit : LAMA.biasa) : -dt * 0.55))); if (p.curiga >= 1) k = true; } return k; }
 // koin: penjaga terdekat yang mendengar datang memeriksa, lalu kembali ke jalurnya

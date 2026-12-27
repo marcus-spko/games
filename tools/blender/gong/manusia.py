@@ -23,7 +23,7 @@ SINI = os.path.dirname(os.path.abspath(__file__)); LUAR = os.path.exists(f'{SINI
 DATA = {}
 if LUAR: exec(compile(open(f'{SINI}/tokoh/{N}.py').read(), f'tokoh/{N}.py', 'exec')); CFG[N] = DATA['cfg']
 WNT = N == 'wren' or bool(DATA.get('wanita')) # wajah dan rambut halus
-C = CFG[N]; tua = N in ('kapten', 'nan', 'ringer'); KC_ = C['tinggi'] / 1.60; alat.RES = KC_ if N == 'ringer' else 1. # skala ukuran pakaian
+C = CFG[N]; tua = N in ('kapten', 'nan', 'ringer'); KC_ = C['tinggi'] / 1.60; alat.RES = KC_ if N == 'ringer' else DATA.get('res', 1.) # skala ukuran pakaian
 # ---------- badan ----------
 V, Gp, g = [], {}, None
 for l in open(MH + '/3dobjs/base.obj'):
