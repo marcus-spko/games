@@ -24,6 +24,7 @@ GitHub menjalankan tes yang sama di setiap push. Tanda merah tidak menahan situs
 ## Berkas buatan alat (jangan disunting langsung)
 - `lab/jamu-buto/app.js` ← `tools/jamu-buto.py`
 - `lab/jamu-sawah/app.js` ← `tools/jamu-sawah.py`
+- `lab/jamu-bambu/app.js` ← `tools/jamu-bambu.py`
 - Model dan gambar Blender ← `tools/blender/`. Sumber model Benteng Samurai: `tools/blender/benteng-samurai.blend`.
 
 ## Standar setiap game
