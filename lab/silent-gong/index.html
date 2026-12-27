@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><meta name="theme-color" content="#0f2832"><title>The Silent Gong · uji 6</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><meta name="theme-color" content="#0f2832"><title>The Silent Gong · uji 7</title>
 <style>
 @font-face{font-family:Judul;src:url(font/alegreya-sc-latin-800-normal.woff2) format('woff2');font-display:block}
 @font-face{font-family:Isi;src:url(font/alegreya-sans-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:block}
@@ -26,8 +26,8 @@ button{font:800 16px Isi;color:inherit;border:0;background:none;pointer-events:a
 /* percakapan */
 #kata{left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:min(640px,calc(100% - 24px));transform:translateX(-50%);pointer-events:auto;display:none}#kata.ada{display:block}
 #kata .kotak{background:var(--krim);color:#21303a;border-radius:12px;min-height:92px;padding:26px 20px 14px 122px;position:relative;box-shadow:0 5px 0 #08181f}#kata .kotak:before{content:'';position:absolute;left:0;right:0;top:0;height:9px;border-radius:12px 12px 0 0;background:var(--tumpal) repeat-x}
-#kata .teks{font-size:19px;line-height:1.28}#kata .nm{position:absolute;left:118px;top:-15px;background:var(--w,#ffb42e);color:#1c1a24;font:800 18px/1 Judul;padding:6px 14px 7px;border-radius:9px;box-shadow:0 3px 0 #08181f}#kata img{position:absolute;left:4px;bottom:0;width:114px;height:114px;object-fit:contain;object-position:bottom}
-#kata.cerita .kotak{padding:26px 24px 16px;text-align:center;background:#0f2832ee;color:var(--krim)}#kata.cerita .nm,#kata.cerita img{display:none}#kata .lj{position:absolute;right:14px;bottom:6px;width:16px;height:12px;animation:ngambang .5s infinite alternate}
+#kata .teks{font-size:19px;line-height:1.28}#kata .nm{position:absolute;left:118px;top:-15px;background:var(--w,#ffb42e);color:#1c1a24;font:800 18px/1 Judul;padding:6px 14px 7px;border-radius:9px;box-shadow:0 3px 0 #08181f}#kata .wj{position:absolute;left:0;bottom:0;width:124px;height:124px;background-repeat:no-repeat}
+#kata.cerita .kotak{padding:26px 24px 16px;text-align:center;background:#0f2832ee;color:var(--krim)}#kata.cerita .nm,#kata.cerita .wj{display:none}#kata .lj{position:absolute;right:14px;bottom:6px;width:16px;height:12px;animation:ngambang .5s infinite alternate}
 #pilih{right:var(--ar);bottom:16px;display:none;flex-direction:column;gap:9px;align-items:flex-end;pointer-events:auto}#pilih.ada{display:flex}#pilih .tb{text-align:left;max-width:390px}#pilih small{display:block;font:500 14px/1.2 Isi;opacity:.9}
 #layarhitam{inset:0;background:#08181f;opacity:0;transition:opacity .45s}#layarhitam.ada{opacity:1}
 /* pertarungan */
@@ -67,7 +67,7 @@ button{font:800 16px Isi;color:inherit;border:0;background:none;pointer-events:a
 <div id="tongkat"><i></i><svg viewBox="0 0 106 106" fill="#f8ecd2"><path d="M53 5l6 8H47zM53 101l6-8H47zM5 53l8-6v12zM101 53l-8-6v12z"/></svg></div><button id="dekat" class="tb utama"></button><div id="laga"><div id="arah"></div><div id="kartu"></div><button id="balik" class="bk" aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L3 11l6 6M4 11h10a6 6 0 0 1 0 12"/></svg></button><div id="aksi"></div></div>
 <div id="duel"><div id="dk" class="hati"></div><div id="dl" class="hati"></div><div id="ucap"></div><div id="gerak"></div></div>
 <div id="latih"></div><button id="lewat" class="tb"></button><div id="pita"></div><div id="exp"></div><div id="layarhitam"></div>
-<div id="kata"><div class="kotak"><img alt=""><div class="nm"></div><div class="teks"></div><svg class="lj" viewBox="0 0 16 12"><path d="M1 1h14L8 11z" fill="#e8553f"/></svg></div></div><div id="pilih"></div>
+<div id="kata"><div class="kotak"><div class="wj"></div><div class="nm"></div><div class="teks"></div><svg class="lj" viewBox="0 0 16 12"><path d="M1 1h14L8 11z" fill="#e8553f"/></svg></div></div><div id="pilih"></div>
 <div id="atas"></div><div id="judul" class="k0"></div><div id="sela" style="position:absolute"></div><div id="lembar"></div>
 </div></div><div id="muat"><div>The Silent Gong<small id="muatket">…</small></div></div>
-<script type="importmap">{"imports":{"three":"../diorama-3d/vendor/three.module.min.js"}}</script><script type="module" src="app.js?v=7"></script></body></html>
+<script type="importmap">{"imports":{"three":"../diorama-3d/vendor/three.module.min.js"}}</script><script type="module" src="app.js?v=8"></script></body></html>

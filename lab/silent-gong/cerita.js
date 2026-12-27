@@ -1,5 +1,5 @@
 // Cerita uji main: satu malam di Port Saffron. Tiap bagian bisa dimulai sendiri, jadi simpanan cukup mencatat nomor bagiannya.
-import * as G from './app.js?v=7';
+import * as G from './app.js?v=8';
 const F = 'finn', W = 'wren', C = 'kapten';
 let kabut = 0.35; const setKabut = (v, d = 2) => { const a = kabut; kabut = v; return G.anim(d, (t) => { const k = a + (v - a) * t; G.kabut(k); }); };
 const orang = (j, x, z, a = 0) => { let o = G.AKTOR[j]; if (!o) { o = G.AKTOR[j] = new G.Sosok(j); G.masuk(o); } o.akar.visible = true; o.akar.position.y = 0; o.taruh(x, z, a); o.pose({}); o.ek = 'biasa'; o.jt = 0; return o; };
@@ -22,16 +22,18 @@ const BAGIAN = [
     await kata(null, 'Tiap matahari terbenam, gong Port Saffron dibunyikan. Selama gong berbunyi, kabut tetap di laut.', 'Every sunset, the gong of Port Saffron is struck. While it rings, the fog stays out at sea.');
     await kata(null, 'Malam itu, gong diam.', 'That night, it stayed silent.');
     setKabut(0.55, 5); G.waktu('malam', 0.30, 16); G.kamera([-31.0, 1.6, 0], [-27.6, 3.4, 11.5], 1.6); await jeda(1.3);
-    f.akar.visible = true; const kt = kotakB(); kt.position.set(0, 0.92, 0.36); f.akar.add(kt); f.pose({ ...G.POSE.lompat, ax: -1.1, bx: -1.1, az: -0.2, bz: -0.2 }); G.bunyi('ayun'); f.arahT = f.arah = 0.9; await G.anim(0.95, (t) => { f.akar.position.set(-32.2 + 2.9 * t, 2.1 * (1 - t) + 3.2 * t * (1 - t), -1.3 + 1.9 * t); }); f.akar.position.y = 0; f.pose({ ...G.POSE.kotak, k: 0.6, dy: -0.12, lx: 0.3 }, 20); G.bunyi('luka'); G.percikan(-29.3, 0.1, 0.6, 14, '#e8dcc0', 2); G.goyang(0.12); await jeda(0.4); f.pose(G.POSE.kotak); kamDua(-29.2, 0.4, 6.4);
+    // Finn keluar ke balkon, melihat sekeliling, mengambil ancang-ancang, melompat, mendarat rendah, lalu membetulkan tali kotaknya
+    f.gendong(G.M3.kotakGendong()); f.akar.visible = true; f.taruh(-32.2, -1.42, 0.55); f.akar.position.y = 1.68; f.pose({ nama: 'intip' }, 40); G.kamera([-31.7, 2.35, -1.3], [-30.3, 2.6, 2.5], 3, true); await jeda(0.35); G.bunyi('langkah'); f.lihatT = -0.7; await jeda(0.75); f.lihatT = 0.75; await jeda(0.75); f.lihatT = 0; await jeda(0.25); G.kamera([-30.4, 1.5, -0.2], [-27.4, 2.7, 8.4], 2.4); f.arahT = 0.95; await jeda(0.15); f.pose({ nama: 'ambilAncang' }, 13); await jeda(0.42);
+    f.pose({ nama: 'melayang' }, 20); G.bunyi('ayun'); let jt = 0; await G.anim(0.78, (t) => { if (!jt && t > 0.52) { jt = 1; f.pose({ nama: 'jatuh' }, 11); } f.akar.position.set(-32.2 + 3.0 * t, 1.68 * (1 - t) + 3.1 * t * (1 - t), -1.42 + 2.12 * t); }); f.akar.position.y = 0; f.pose({ nama: 'mendarat' }, 34); G.bunyi('luka'); G.percikan(-29.1, 0.06, 0.8, 20, '#cbbfa6', 1.8); G.goyang(0.12); await jeda(0.55); f.arahT = 0.45; f.pose({ nama: 'tali' }, 6); G.kamera([-29.0, 1.12, 0.6], [-28.3, 1.55, 4.0], 2.4); await jeda(0.95); f.pose({});
     await kata(F, 'Satu kotak, satu lompatan, lalu makan malam. Mudah.', 'One box, one jump, then dinner. Easy.', { ek: 'senang' });
     await kata(F, 'Pembelinya menunggu di dermaga besar. Katanya jangan dibuka. Tentu saja.', 'The buyer waits at the great dock. He said not to open it. Of course he did.');
-    f.arahT = 0.2; await jeda(0.5); await kata(F, '…Kenapa sepi sekali?', '…Why is it so quiet?', { ek: 'heran' });
+    f.arahT = 0.2; await jeda(0.5); kamDua(-28.9, 0.5, 5.4); await kata(F, '…Kenapa sepi sekali?', '…Why is it so quiet?', { ek: 'heran' });
     G.MS.putar('jelajah'); const m = [monster('mist', -11.1, -1.15), monster('mist', -10.5, 0.95)];
     await G.jelajah({ tuju: [-13.5, 0], teks: G.B('Bawa kotak ke dermaga besar', 'Bring the box to the great dock'), ket: G.B('Geser lingkaran di kiri bawah untuk berjalan', 'Slide the circle at the lower left to walk'), picu: (x) => x > -15.6 });
-    G.kamera([-12.6, 0.9, 0], [-13.2, 3.0, 9.4], 3); f.pose({ ...G.POSE.kotak, lx: -0.15 }); f.ek = 'takut'; G.waktu('malam', 0.55, 14); G.bunyi('geram'); await kata(F, 'Kabut… punya mata?', 'The fog… has eyes?', { ek: 'takut' });
+    G.kamera([-12.6, 0.9, 0], [-13.2, 3.0, 9.4], 3); f.pose({ lx: -0.15 }); f.ek = 'takut'; G.waktu('malam', 0.55, 14); G.bunyi('geram'); await kata(F, 'Kabut… punya mata?', 'The fog… has eyes?', { ek: 'takut' });
     await kata(W, 'Menunduk!', 'Get down!', { ek: 'marah', nama: '???' });
     const w = orang(W, -17.6, -2.2, 1.4); G.bunyi('panah'); w.pose(G.POSE.lompat); await G.anim(0.7, (t) => { w.akar.position.set(-18.2 + 2.0 * t, 2.3 * (1 - t) + 2.0 * t * (1 - t), -2.4 + 1.6 * t); }); w.akar.position.y = 0; w.pose({}); G.bunyi('luka');
-    f.akar.remove(kt); kt.position.set(-16.6, 0, 2.0); G.S0.add(kt);
+    f.gendong(null); const kt = kotakB(); kt.position.set(-16.6, 0, 2.0); G.S0.add(kt); G.bunyi('ketuk');
     await G.lembar(`<h2>${G.B('Cara bertarung', 'How to fight')}</h2><p><b>${G.B('Tanda di atas musuh', 'The sign above an enemy')}</b>: ${G.B('siapa yang akan ia serang.', 'who it is about to hit.')}</p><p><b>${G.B('Tahan', 'Guard')}</b>: ${G.B('untuk tokoh yang sedang diincar.', 'for whoever is being targeted.')}</p><div class="br"><button class="tb utama" data-k="x">${G.B('Mengerti', 'Got it')}</button></div>`);
     await G.latihan(m[0]);
     await laga(1, { x: -13, sosok: m, panduan: [{ wrenT: G.B('Bisa juga langsung ketuk musuhnya untuk menyerang', 'You can also tap an enemy to attack it') }] });
@@ -40,21 +42,21 @@ const BAGIAN = [
   // 1 ─ duel dan isi kotak
   async (awal) => {
     await G.butuh(F, W); if (awal) await G.waktuAwal('sore', 'malam', 0.55); const f = orang(F, -12.6, 0.3, -1), w = orang(W, -14.8, -0.2, 1.4); G.R.teman = null; const kt = kotakB(); kt.position.set(-13.4, 0, 1.0); G.S0.add(kt); G.MS.putar('sunyi'); hadap(F, W); hadap(W, F); kamDua(-13.7);
-    await kata(F, 'Tembakan bagus. Aku berutang makan malam—', 'Nice shooting. I owe you a din—', { ek: 'senang' });
-    w.pose(G.POSE.bidik); G.bunyi('tarik'); await kata(W, 'Kau. Turunkan kotak itu.', 'You. Step away from the box.', { ek: 'marah' });
-    await kata(F, 'Kita baru saja menang bersama!', 'We just won that together!', { ek: 'takut' });
-    await kata(W, 'Gong bisu, dan seseorang melompat dari menaranya. Menurutmu aku bodoh?', 'The gong goes silent, and a man jumps out of its tower. Do I look stupid?', { ek: 'marah' });
-    await kata(F, 'Bisa kita bicarakan sambil lari?', 'Can we talk while running?', { ek: 'heran' }); w.pose({});
+    await kata(F, 'Tembakan bagus. Aku berutang makan malam—', 'Nice shooting. I owe you a din—', { ek: 'senang', kam: ['dua', W] });
+    w.pose(G.POSE.bidik); G.bunyi('tarik'); await jeda(0.25); await kata(W, 'Kau. Menjauh dari kotak itu.', 'You. Step away from the box.', { ek: 'marah', kam: ['bahu', F] });
+    await kata(F, 'Kita baru saja menang bersama!', 'We just won that together!', { ek: 'takut', kam: ['wajah', W] });
+    await kata(W, 'Gong bisu, dan seseorang melompat dari menaranya. Menurutmu aku bodoh?', 'The gong goes silent, and a man jumps out of its tower. Do I look stupid?', { ek: 'marah', kam: ['wajah', F] });
+    await kata(F, 'Bisa kita bicarakan sambil lari?', 'Can we talk while running?', { ek: 'heran', kam: ['bahu', W] }); w.pose({});
     const menang = await G.duel({ x: -13.6, sulit: G.J.sulit, ucapan: { strike: [G.B('Cukup bicaranya!', 'Enough talk!'), G.B('Ini untuk gong kami!', 'This is for our gong!')], guard: [G.B('Mendekatlah, pencuri.', 'Come closer, thief.'), G.B('Aku bisa menunggu semalaman.', 'I can wait all night.')], feint: [G.B('Eh, itu lenteramu yang jatuh?', 'Oh, did you drop that lantern?'), G.B('Di belakangmu!', 'Behind you!')], samar: [G.B('Kau cukup cepat.', 'You are quick enough.'), G.B('Hm.', 'Hm.'), G.B('Lagi.', 'Again.'), G.B('Napasmu mulai berat.', 'You are breathing hard.')] } });
     f.akar.position.set(-14.7, 0, 0.1); w.akar.position.set(-12.5, 0, 0.1); f.pose({}); w.pose({}); f.ek = w.ek = 'biasa'; hadap(F, W); hadap(W, F); kamDua(-13.6, 0.2, 6.6);
-    if (menang) { await kata(W, '…Kau menahan pukulan terakhirmu. Kenapa?', '…You pulled that last blow. Why?', { ek: 'heran' }); await kata(F, 'Karena aku pencuri. Bukan pembunuh, dan bukan pembungkam gong.', 'Because I am a thief. Not a killer, and not a gong-silencer.'); }
+    if (menang) { await kata(W, '…Kau menahan pukulan terakhirmu. Kenapa?', '…You pulled that last blow. Why?', { ek: 'heran', kam: ['wajah', F] }); await kata(F, 'Karena aku pencuri. Bukan pembunuh, dan bukan pembungkam gong.', 'Because I am a thief. Not a killer, and not a gong-silencer.', { kam: ['bahu', W] }); }
     else { await kata(W, 'Selesai. Sekarang buka kotaknya.', 'Done. Now open the box.', { ek: 'tekad' }); await kata(F, 'Aku juga penasaran, sebenarnya. Aduh.', 'Honestly, I was curious too. Ow.', { ek: 'sakit' }); f.pose({}); }
     G.waktu('malam', 1, 24); f.pose({ lx: 0.5, k: 0.4, dy: -0.1, ax: -0.8, bx: -0.8 }); G.bunyi('ketuk'); await jeda(0.6);
     await G.lembar(`<svg class="cap" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#c98a35" stroke="#7a4a20" stroke-width="4"/><circle cx="50" cy="50" r="36" fill="none" stroke="#7a4a20" stroke-width="2.500"/><path d="M22 60q7-9 14 0t14 0 14 0 14 0M27 70q6-7 12 0t12 0 12 0 10 0" fill="none" stroke="#7a4a20" stroke-width="4" stroke-linecap="round"/><path d="M50 22v26M50 26h10M50 34h7" stroke="#7a4a20" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="20" r="5" fill="none" stroke="#7a4a20" stroke-width="4"/></svg><h2>${G.B('Isi kotak', 'Inside the box')}</h2><p>${G.B('Cap perunggu: kunci di atas ombak. Hanya kantor pelabuhan yang memakainya.', 'A bronze seal: a key above the waves. Only the harbour office uses it.')}</p><p>${G.B('Di bawahnya, segumpal lilin lebah selebar telapak tangan. Di permukaannya tercetak lengkung gong.', 'Beneath it, a slab of beeswax as wide as a hand. Pressed into it: the curve of a gong.')}</p><div class="br"><button class="tb utama" data-k="x">${G.B('Tutup kotak', 'Close the box')}</button></div>`); f.pose({});
-    await kata(W, 'Lilin. Mereka menyumbat gongnya dengan lilin, lalu mengambilnya lagi.', 'Wax. They choked the gong with wax, then took it away again.', { ek: 'heran' }); await G.bukti('cap'); await G.bukti('lilin');
-    await kata(W, 'Aku melihat perahu tanpa lampu pergi dari kaki menara. Kukira itu temanmu.', 'I saw a boat with no lights leave the foot of the tower. I took it for your friend’s.', { ek: 'tekad' }); await G.bukti('perahu');
-    await kata(F, 'Aku tidak punya teman. Tapi pembeliku menunggu di dermaga besar.', 'I do not have friends. But my buyer is waiting at the great dock.');
-    await kata(W, 'Berarti ke sana. Aku ikut. Dan aku berjalan di belakangmu.', 'Then that is where we go. I am coming. And I walk behind you.', { ek: 'tekad' });
+    f.pose({}); await kata(W, 'Lilin. Mereka menyumbat gongnya dengan lilin, lalu mengambilnya lagi.', 'Wax. They choked the gong with wax, then took it away again.', { ek: 'heran', kam: ['dua', F] }); await G.bukti('cap'); await G.bukti('lilin');
+    await kata(W, 'Aku melihat perahu tanpa lampu pergi dari kaki menara. Kukira itu temanmu.', 'I saw a boat with no lights leave the foot of the tower. I took it for your friend’s.', { ek: 'tekad', kam: ['wajah', F] }); await G.bukti('perahu');
+    await kata(F, 'Aku tidak punya teman. Tapi pembeliku menunggu di dermaga besar.', 'I do not have friends. But my buyer is waiting at the great dock.', { kam: ['wajah', W] });
+    await kata(W, 'Berarti ke sana. Aku ikut. Dan aku berjalan di belakangmu.', 'Then that is where we go. I am coming. And I walk behind you.', { ek: 'tekad', kam: ['bahu', F] });
     G.J.duelM = menang; G.S0.remove(kt);
   },
   // 2 ─ halaman gudang, pertarungan kedua
