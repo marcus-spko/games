@@ -1,9 +1,9 @@
 // Bab 2, "Buku Besar": siang sampai subuh sesudah malam gong bisu. Finn mencari bukti di kantor pelabuhan bersama Bram, kawan lama yang dulu ia tinggalkan. Tiap bagian bisa dimulai sendiri.
-import * as G from './app.js?v=11';
-import * as S from './susup.js?v=11';
-import { jalur, bolehInjak } from './dunia.js?v=11';
-import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=11';
-import { T } from './mesin.js?v=11'; import { B } from '../juragan-3d/bahasa.js?v=11';
+import * as G from './app.js?v=12';
+import * as S from './susup.js?v=12';
+import { jalur, bolehInjak } from './dunia.js?v=12';
+import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=12';
+import { T } from './mesin.js?v=12'; import { B } from '../juragan-3d/bahasa.js?v=12';
 const M = 'bram', OZ = 0.7; // OZ = medan pertarungan di kamar Harrow digeser ke depan meja
 const bubar = (...sisa) => { for (const k of Object.keys(G.AKTOR)) if (!sisa.includes(k)) pergi(k); };
 const berdua = (x, z = 0, a = 1.4) => { const f = orang(F, x, z, a), b = orang(M, x - 1.5, z - 0.5, a); G.R.lead = f; G.R.teman = b; G.kamJelajah(x, z, true); return [f, b]; };
