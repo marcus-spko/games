@@ -8,7 +8,7 @@ function nada(f, t, d, v, type = 'sine', to = 0) { const o = c.createOscillator(
 function desis(t, d, v, f, to = 0, q = 0.8, type = 'bandpass') { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = nb; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 0.6); s.stop(t + d + 0.02); }
 const SL = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760]; // pentatonik
 // tanda bicara: satu nada lembut per tokoh, bukan tiruan suara manusia (dr. Marcus: suara buatan terdengar seperti robot)
-const NADA = { finn: 440, wren: 523, nan: 392, pip: 659, kapten: 294, rowan: 330 };
+const NADA = { finn: 440, wren: 523, nan: 392, pip: 659, kapten: 294, bram: 262, jaga: 349, rowan: 330 };
 function gumam(siapa) { const t = c.currentTime; if (siapa === 'ringer') { nada(73, t, 1.4, 0.16, 'sine', 69); nada(110, t, 0.9, 0.05); return; } const f = NADA[siapa] || 440; nada(f, t, 0.22, 0.045, 'triangle'); nada(f * 2, t, 0.12, 0.018); }
 export const bunyi = {
   gumam,
@@ -26,6 +26,8 @@ export const bunyi = {
   sembuh: () => { const t = c.currentTime; [659, 784, 988, 1319].forEach((f, i) => nada(f, t + i * 0.07, 0.35, 0.09, 'triangle')); },
   gong: (v = 1) => { const t = c.currentTime; for (const [f, l, k] of [[73, 3.6, 0.5], [74.2, 3.3, 0.35], [147, 2.0, 0.2], [201, 1.3, 0.12], [331, 0.7, 0.07]]) nada(f, t, l, k * v); desis(t, 0.3, 0.16 * v, 320, 120, 0.7, 'lowpass'); },
   tegang: () => { const t = c.currentTime; nada(92, t, 1.0, 0.2, 'sawtooth', 138); nada(98, t, 1.0, 0.14, 'sawtooth', 146); },
+  koin: () => { const t = c.currentTime; nada(2350, t, 0.10, 0.10, 'triangle'); nada(3140, t + 0.06, 0.22, 0.08, 'triangle'); nada(2350, t + 0.20, 0.10, 0.05, 'triangle'); },
+  alarm: () => { const t = c.currentTime; for (const [f, d] of [[659, 0], [831, 0.09], [988, 0.18]]) nada(f, t + d, 0.28, 0.12, 'square'); },
   menang: () => { const t = c.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => nada(f, t + i * 0.09, 0.5, 0.13, 'triangle')); },
   kalah: () => { const t = c.currentTime; [392, 330, 262, 196].forEach((f, i) => nada(f, t + i * 0.2, 0.5, 0.12, 'triangle')); },
   unite: () => { const t = c.currentTime; nada(262, t, 0.5, 0.12, 'sawtooth', 1047); [784, 1047, 1568].forEach((f, i) => nada(f, t + 0.35 + i * 0.05, 0.6, 0.12, 'triangle')); },
