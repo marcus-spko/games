@@ -10,8 +10,10 @@ const KANTOR_L = [[0.2, 16.7, -2.6, 3.1], [16.7, 17.4, -0.7, 0.7], [17.4, 30.8, 
 // balai kota (tools/blender/gong/balai.py). Halaman: alun-alun rendah, tangga, teras 1,2 m. Ruang sidang: lantai 0, panggung hakim. Atap: balok kuda-kuda setinggi 3,5 m di atas ruang sidang yang sama
 const HAL_L = [[-0.9, 6.2, -2.4, 3.3], [6.0, 8.4, -1.6, 1.8], [8.3, 16.8, -2.4, 3.3]], HAL_H = [[3.4, -1.55, 1.15], [16.2, 2.55, 1.0], [6.08, -1.86, 0.45], [6.08, 2.06, 0.45], [9.2, 2.75, 0.65], [10.1, 2.9, 0.5], [13.9, 2.85, 0.5], [14.8, 2.85, 0.5], [15.6, -2.4, 0.7], [16.7, -2.4, 0.7], [16.4, -1.4, 0.5], [15.6, -1.45, 0.4]];
 const SID_L = [[17.3, 29.8, -0.8, 3.1], [29.7, 33.7, 1.0, 3.1]], SID_H = [[17.7, 2.6, 0.6], [29.3, 2.7, 0.55]];
+// sel bawah tanah (tools/blender/gong/sel.py): pos jaga, tiga sel, ruang barang bukti. GERBANG menutup ruang bukti, PINTU_SEL menutup sel Rowan
+const SEL_L = [[-0.2, 12.25, -0.85, 3.1], [1.6, 5.0, -1.8, -0.7], [8.2, 9.8, -3.2, -1.25], [8.55, 9.45, -1.6, -0.6], [10.25, 11.5, -3.2, -1.25], [10.55, 11.45, -1.6, -0.6], [12.0, 12.9, -0.05, 1.25], [12.65, 17.9, -2.4, 3.1]], SEL_H = [[3.55, -1.35, 0.55], [0.35, 2.65, 0.6], [1.35, 2.9, 0.45], [11.5, -0.5, 0.15], [14.7, -0.75, 0.6], [15.35, -0.75, 0.6], [16.0, -0.75, 0.6], [13.2, 2.55, 0.65], [14.05, 2.75, 0.5], [17.5, 2.6, 0.6], [17.55, 1.55, 0.5], [16.6, 2.85, 0.35], [15.2, 2.95, 0.45], [17.75, 0.15, 0.55]], GERBANG = [12.4, 0.57, 0.7], PINTU_SEL = [9.0, -1.05, 0.5];
 export const ATAP_L = [[18.4, 25.1, -2.6, -1.9], [27.4, 33.6, -2.6, -1.9], [21.4, 31.1, -0.1, 0.6], [18.4, 22.1, 1.4, 2.1], [24.4, 33.6, 1.4, 2.1], [18.4, 19.1, -2.6, 2.1], [21.4, 22.1, -0.1, 2.1], [24.4, 25.1, -2.6, 0.6], [27.4, 28.1, -2.6, 0.6], [30.4, 31.1, -0.1, 2.1], [32.9, 33.6, -2.6, 2.1]], TA = 3.5, RAPUH = [[21.75, 1.0], [30.75, 1.0]]; // RAPUH = papan yang berderit; jalan ketukan memilih memutar
-const PETA_T = { kota: [KOTA_L, KOTA_H], kantor: [KANTOR_L, KANTOR_H], halaman: [HAL_L, HAL_H], sidang: [SID_L, SID_H], atap: [ATAP_L, []] }; let DN = 'kota'; export const tempatKini = () => DN;
+const PETA_T = { kota: [KOTA_L, KOTA_H], kantor: [KANTOR_L, KANTOR_H], halaman: [HAL_L, HAL_H], sidang: [SID_L, SID_H], atap: [ATAP_L, []], sel: [SEL_L, SEL_H] }; let DN = 'kota'; export const tempatKini = () => DN;
 // tinggi lantai di suatu titik; tapak() = tinggi anak tangga yang diinjak telapak
 export const tinggi = (x, z) => (DN === 'halaman' ? 1.2 * Math.max(0, Math.min(1, (x - 6.05) / 2.1)) : DN === 'atap' ? TA : DN === 'sidang' ? (x > 30.15 ? 0.5 : x > 29.72 ? 0.25 : 0) : 0);
 export const tapak = (x, z) => (DN === 'halaman' && x > 6.2 && x < 8.2 ? 0.2 * Math.ceil((x - 6.2) / 0.3334) : tinggi(x, z));
@@ -31,4 +33,4 @@ export function jalur(x, z, tx, tz) { // jalan terpendek di atas dermaga, lalu t
 }
 
 // berpindah tempat; di kantor pintu kamar Harrow terkunci sampai dibuka
-export function aturTempat(n, terkunci = false) { DN = n; [LANTAI, HALANG] = PETA_T[n]; if (n === 'kantor' && terkunci) HALANG = [...HALANG, PINTU]; isiPeta(); }
+export function aturTempat(n, terkunci = false) { DN = n; [LANTAI, HALANG] = PETA_T[n]; if (n === 'kantor' && terkunci) HALANG = [...HALANG, PINTU]; if (n === 'sel') HALANG = [...HALANG, ...(terkunci & 1 ? [GERBANG] : []), ...(terkunci & 2 ? [PINTU_SEL] : [])]; /* 1 = gerbang ruang bukti, 2 = pintu sel Rowan */ isiPeta(); }

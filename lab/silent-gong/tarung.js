@@ -14,11 +14,11 @@ export const MONSTER = {
   ringer: { nm: 'The Drowned Ringer', hp: 214, atk: 16, def: 5, spd: 9, bos: 1 },
   sipir: { nm: 'The Warden', hp: 232, atk: 17, def: 6, spd: 7, bos: 1, zirah: 3 }, // zirah besi: selama masih ada, pukulan biasa tinggal separuh. Jurus dan duet memecahnya
 };
-export const LAGA = { 1: ['mist', 'mist'], 2: ['mist', 'hound', 'mist'], 3: ['shell', 'hound', 'mist'], 4: ['ringer'], 5: ['mist', 'mist'], 6: ['hound'], 11: ['mist', 'mist'], 12: ['hound', 'mist', 'mist'], 13: ['shell', 'hound', 'hound'], 14: ['mist', 'mist', 'mist'], 21: ['shell', 'mist', 'mist'], 22: ['hound', 'mist', 'hound'], 23: ['sipir'] }; // 21-23 = bab 3 // 11-14 = bab 2 bersama Bram // 5 dan 6 = monster di jalan, boleh dilewati
+export const LAGA = { 1: ['mist', 'mist'], 2: ['mist', 'hound', 'mist'], 3: ['shell', 'hound', 'mist'], 4: ['ringer'], 5: ['mist', 'mist'], 6: ['hound'], 11: ['mist', 'mist'], 12: ['hound', 'mist', 'mist'], 13: ['shell', 'hound', 'hound'], 14: ['mist', 'mist', 'mist'], 21: ['shell', 'mist', 'mist'], 22: ['hound', 'mist', 'hound'], 24: ['hound', 'shell', 'mist'], 23: ['sipir'] }; // 21-23 = bab 3 // 11-14 = bab 2 bersama Bram // 5 dan 6 = monster di jalan, boleh dilewati
 // musuh dikuatkan mengikuti level pemain yang HANYA mengikuti cerita, jadi rasanya tetap seperti sebelum ada level
-export const KUAT = { 1: [1, 1], 2: [1.06, 1.05], 3: [1.12, 1.10], 4: [1.16, 1.10], 5: [1, 1], 6: [1, 1.05], 11: [1.32, 1.30], 12: [1.44, 1.38], 13: [1.44, 1.36], 14: [1.24, 1.20], 21: [1.50, 1.46], 22: [1.60, 1.50], 23: [1.62, 1.44] };
+export const KUAT = { 1: [1, 1], 2: [1.06, 1.05], 3: [1.12, 1.10], 4: [1.16, 1.10], 5: [1, 1], 6: [1, 1.05], 11: [1.32, 1.30], 12: [1.44, 1.38], 13: [1.44, 1.36], 14: [1.24, 1.20], 21: [1.50, 1.46], 22: [1.60, 1.50], 24: [1.54, 1.46], 23: [1.62, 1.44] };
 // ---------- level: satu level untuk seluruh rombongan ----------
-export const butuh = (lv) => 40 + 15 * lv, EXP = { 1: 60, 2: 75, 3: 85, 4: 70, 5: 16, 6: 17, pip: 33, 11: 70, 12: 100, 13: 120, 14: 95, gudang: 40, 21: 120, 22: 130, 23: 190, atap: 60, bohong: 15 }, BATAS = 10, TIAP = { hp: 4, atk: 1 };
+export const butuh = (lv) => 40 + 15 * lv, EXP = { 1: 60, 2: 75, 3: 85, 4: 70, 5: 16, 6: 17, pip: 33, 11: 70, 12: 100, 13: 120, 14: 95, gudang: 40, 21: 120, 22: 130, 24: 90, 23: 190, atap: 60, bohong: 15 }, BATAS = 10, TIAP = { hp: 4, atk: 1 };
 export const PILIHAN = { 2: ['bekal', 'tebal', 'jeli'], 4: ['duet', 'tajam', 'racik'], 6: ['bekal', 'tebal', 'jeli', 'duet', 'tajam', 'racik'], 8: ['bekal', 'tebal', 'jeli', 'duet', 'tajam', 'racik'], 10: ['bekal', 'tebal', 'jeli', 'duet', 'tajam', 'racik'] }; // level 6, 8, dan 10: tiga dari yang belum dipilih
 // menambah EXP; mengembalikan daftar level baru yang dicapai
 export function dapat(J, n) { const L = []; if (J.lv >= BATAS) return L; J.exp += n; while (J.lv < BATAS && J.exp >= butuh(J.lv)) { J.exp -= butuh(J.lv); J.lv++; L.push(J.lv); } if (J.lv >= BATAS) J.exp = 0; return L; }

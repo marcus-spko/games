@@ -1,11 +1,11 @@
 """Cahaya hasil panggang kota_penuh.py dibersihkan lalu disimpan untuk HP. python3 susun_kota.py [waktu...]   nilai = akar(cahaya * EK / 8)"""
 import sys, os, shutil, subprocess, cv2, numpy as np
-I = os.environ.get('OUT', '/tmp/gg'); O = os.path.dirname(os.path.abspath(__file__)) + '/../../../lab/silent-gong/img'; os.makedirs(O, exist_ok=True); EK = dict(malam=2.1, sore=1., subuh=1.25, siang=.8, dalam=3.0, pagi=.85, terang=1.15, padam=2.4); B = ('menara', 'pasar', 'gudang', 'besar', 'jauhA', 'jauhB'); W = sys.argv[1:] or ('sore', 'malam', 'subuh'); GT = os.environ.get('GLTF', '/tmp/npx/node_modules/.bin/gltf-transform')
+I = os.environ.get('OUT', '/tmp/gg'); O = os.path.dirname(os.path.abspath(__file__)) + '/../../../lab/silent-gong/img'; os.makedirs(O, exist_ok=True); EK = dict(malam=2.1, sore=1., subuh=1.25, siang=.8, dalam=3.0, pagi=.85, terang=1.15, padam=2.4, sel=2.6); B = ('menara', 'pasar', 'gudang', 'besar', 'jauhA', 'jauhB'); W = sys.argv[1:] or ('sore', 'malam', 'subuh'); GT = os.environ.get('GLTF', '/tmp/npx/node_modules/.bin/gltf-transform')
 if 'dalam' in W: # kantor pelabuhan (kantor.py panggang): jala, warna, lampu, lalu cahayanya dengan pembersihan yang sama
     B = ('arsip', 'ruang')
     for n in B: cv2.imwrite(f'{O}/kota_{n}.webp', cv2.resize(cv2.imread(f'{I}/kk_{n}_c.png'), (2048, 2048), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 80]); os.path.exists(f'{I}/kk_{n}_dalam.npy') and shutil.copy(f'{I}/kk_{n}_dalam.npy', f'{I}/kp_{n}_dalam.npy')
     shutil.copy(f'{I}/kk_lampu.json', O + '/lampu_kantor.json'); print(subprocess.run([GT, 'meshopt', f'{I}/kk_kantor.glb', O + '/kantor.glb', '--level', 'medium'], capture_output=True, text=True).stdout[-160:])
-for tp, bg, wk in (('halaman', ('halaman', 'jauhC'), ('pagi',)), ('sidang', ('sidang', 'kuda'), ('terang', 'padam'))): # balai kota (balai.py panggang)
+for tp, bg, wk in (('halaman', ('halaman', 'jauhC'), ('pagi',)), ('sidang', ('sidang', 'kuda'), ('terang', 'padam')), ('sel', ('lorong', 'simpan'), ('sel',))): # balai kota (balai.py panggang)
     if tp in W:
         for n in bg: q = 1024 if n == 'jauhC' else 2048; cv2.imwrite(f'{O}/kota_{n}.webp', cv2.resize(cv2.imread(f'{I}/bl_{n}_c.png'), (q, q), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 80])
         shutil.copy(f'{I}/bl_lampu_{tp}.json', f'{O}/lampu_{tp}.json'); print(subprocess.run([GT, 'meshopt', f'{I}/bl_{tp}.glb', f'{O}/{tp}.glb', '--level', 'medium'], capture_output=True, text=True).stdout[-160:]); B = bg; W = [w for w in W if w != tp] + list(wk)

@@ -3,7 +3,7 @@ export const JARI = 0.95, LAMA = { biasa: 0.48, sulit: 0.32 }, LAJU = 2.5; // ja
 // tiang kuda-kuda: berdiri diam di sini, cahaya lewat tanpa melihatmu
 export const TIANG = [[18.75, -2.25], [24.75, -2.25], [27.75, -2.25], [33.25, -2.25], [33.25, 0.0], [20.0, 1.75], [32.0, -2.25], [25.2, 1.75]]; // dan di ketiga tempat menguping
 // papan rapuh: berderit bila diinjak, dan pantulan terdekat datang memeriksa
-export { RAPUH } from './dunia.js?v=12'; import { RAPUH } from './dunia.js?v=12'; export const RR = 0.40; // jalan pintas yang berderit; jalan memutar aman dari bunyi
+export { RAPUH } from './dunia.js?v=13'; import { RAPUH } from './dunia.js?v=13'; export const RR = 0.40; // jalan pintas yang berderit; jalan memutar aman dari bunyi
 export const MULAI = [18.75, -2.25], DENGAR = [[20.0, 1.75], [32.0, -2.25]], AKHIR = [25.2, 1.75]; // dua tempat menguping (urutannya bebas), lalu tempat bersembunyi di atas mimbar saksi
 const JALUR = {
   a: { L: [[20.6, -2.25, 0.4], [24.75, -2.1, 0.7], [24.4, 0.25, 0.2], [21.75, 0.4, 0.5], [19.6, 1.75, 0.8], [18.9, -0.2, 0.2]], mulai: 2 },

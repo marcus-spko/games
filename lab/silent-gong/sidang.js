@@ -1,4 +1,4 @@
-// Sidang Rowan (Finn bab 3): empat kesaksian, masing-masing berisi satu kebohongan. Hanya data dan aturan, tanpa gambar, supaya bisa diperiksa: tiap kebohongan selalu bisa dipatahkan dengan bukti yang pasti dimiliki pemain.
+// Sidang Rowan (Finn bab 3): lima kesaksian. Empat berisi satu kebohongan, dan satu (Wren) jujur tetapi belum lengkap. Hanya data dan aturan, tanpa gambar, supaya bisa diperiksa: tiap kebohongan selalu bisa dipatahkan dengan bukti yang pasti dimiliki pemain.
 // kal: [Indonesia, English]; bohong: nomor kalimat yang bohong; bukti: yang mematahkannya (yang pertama paling kuat); salah: tanggapan Wren untuk kalimat jujur
 export const KESAKSIAN = [
   { siapa: 'jaga', bohong: 1, bukti: ['cangkir', 'teh'],
@@ -9,6 +9,10 @@ export const KESAKSIAN = [
     kal: [['Aku menjaga pelabuhan ini dua puluh tahun.', 'I have guarded this harbour for twenty years.'], ['Gong itu ditemukan bersih. Tidak ada apa pun di dalamnya.', 'The gong was found clean. There was nothing inside it.'], ['Kantorku tidak pernah membeli lilin. Untuk apa?', 'My office has never bought wax. Whatever for?']],
     salah: ['Itu benar, dan tidak menolong Rowan. Cari yang lain.', 'That is true, and it does not help Rowan. Look for another.'],
     patah: [['Di sini tertulis pembelian lilin lebah, dengan cap kantor Anda.', 'It says here: beeswax, bought under your office’s own seal.'], ['…Kertas itu dicuri dari mejaku.', '…That paper was stolen from my desk.']], jawab: 'kapten' },
+  { siapa: 'wren', jujur: 1, bohong: 1, bukti: ['garis'], // Wren tidak berbohong: yang dicari kalimat jujur yang belum lengkap
+    kal: [['Malam itu aku di atap, menghadap menara.', 'That night I was on the roof, facing the tower.'], ['Rowan tertidur di posnya, dan gongnya tidak dibunyikan.', 'Rowan was asleep at his post, and the gong was not rung.'], ['Kabut datang sesudah perahu tanpa lampu itu pergi.', 'The fog came after the boat without lights had left.']],
+    salah: ['(Kalimat itu sudah lengkap. Bukan itu yang memberatkannya.)', '(That line is complete already. It is not the one that hurts him.)'],
+    patah: [['Ada satu hal lagi. Rowan sudah tertidur sebelum pintu menara dibuka. Orang lain yang membukanya.', 'There is one thing more. Rowan was already asleep before the tower door was opened. Someone else opened it.'], ['…Jadi aku tidak lalai. Aku disingkirkan.', '…Then I did not fail. I was put out of the way.']], jawab: 'rowan' },
   { siapa: 'lyra', bohong: 0, bukti: ['surat', 'kata'],
     kal: [['Mantra di gong itu utuh. Tidak ada kata yang berubah.', 'The spell on the gong is whole. No word of it has changed.'], ['Mantranya ditulis dua ratus tahun lalu, dalam satu malam.', 'It was written two hundred years ago, in a single night.'], ['Hanya orang perguruan mantra yang bisa membacanya.', 'Only people from the spell school can read it.']],
     salah: ['Ia tidak berbohong soal itu. Lihat tangannya, ia tenang.', 'She is not lying about that. Look at her hands. They are steady.'],
@@ -21,3 +25,8 @@ export const KESAKSIAN = [
 export const SABAR = { biasa: 3, sulit: 2 };
 // hasil: 'jujur' = kalimatnya benar, 'lemah' = kalimatnya bohong tetapi buktinya tidak cocok, 'patah' = kebohongannya terbongkar
 export const periksa = (n, kal, bukti) => (kal !== KESAKSIAN[n].bohong ? 'jujur' : KESAKSIAN[n].bukti.includes(bukti) ? 'patah' : 'lemah');
+
+// garis waktu: lima kejadian yang harus diurutkan dari tiga catatan di ruang barang bukti
+export const GARIS = [['teh', 'Teh dari kantor diantar ke menara', 'Tea from the office is brought to the tower'], ['tidur', 'Rowan tidak lagi menjawab panggilan', 'Rowan no longer answers when called'], ['pintu', 'Pintu menara dibuka dengan kunci', 'The tower door is opened with a key'], ['perahu', 'Perahu kantor pergi tanpa lampu', 'The office boat leaves without lights'], ['kabut', 'Kabut masuk, dan gongnya diam', 'The fog comes in, and the gong is silent']];
+// catatan: tiap baris menyebut urutan sebagian saja. Bersama-sama hanya ada satu urutan yang cocok
+export const CATATAN = { jaga: ['teh', 'tidur'], pintu: ['tidur', 'pintu', 'perahu'], fajar: ['perahu', 'kabut'] };
