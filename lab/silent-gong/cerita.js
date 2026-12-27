@@ -1,7 +1,7 @@
 // Cerita uji main: satu malam di Port Saffron. Tiap bagian bisa dimulai sendiri, jadi simpanan cukup mencatat nomor bagiannya.
-import * as G from './app.js?v=9';
-import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, siap, kotakB, laga, liar, kata, jeda } from './panggung.js?v=9';
-import { bab2 } from './cerita2.js?v=9';
+import * as G from './app.js?v=10';
+import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, siap, kotakB, laga, liar, kata, jeda } from './panggung.js?v=10';
+import { bab2 } from './cerita2.js?v=10';
 
 const BAGIAN = [
   // 0 ─ menara, pasar, pertarungan pertama
@@ -17,7 +17,7 @@ const BAGIAN = [
     await kata(F, 'Pembelinya menunggu di dermaga besar. Katanya jangan dibuka. Tentu saja.', 'The buyer waits at the great dock. He said not to open it. Of course he did.');
     f.arahT = 0.2; await jeda(0.5); kamDua(-28.9, 0.5, 5.4); await kata(F, '…Kenapa sepi sekali?', '…Why is it so quiet?', { ek: 'heran' });
     G.MS.putar('jelajah'); const m = [monster('mist', -11.1, -1.15), monster('mist', -10.5, 0.95)];
-    await G.jelajah({ tuju: [-13.5, 0], teks: G.B('Bawa kotak ke dermaga besar', 'Bring the box to the great dock'), ket: G.B('Geser lingkaran di kiri bawah untuk berjalan', 'Slide the circle at the lower left to walk'), picu: (x) => x > -15.6 });
+    await G.jelajah({ tuju: [-13.5, 0], tunjuk: [-13.5, 0, G.B('Pasar Terapung', 'The Floating Market')], teks: G.B('Bawa kotak ke dermaga besar', 'Bring the box to the great dock'), ket: G.B('Geser lingkaran di kiri bawah untuk berjalan', 'Slide the circle at the lower left to walk'), picu: (x) => x > -15.6 });
     G.kamera([-12.6, 0.9, 0], [-13.2, 3.0, 9.4], 3); f.pose({ lx: -0.15 }); f.ek = 'takut'; G.waktu('malam', 0.55, 14); G.bunyi('geram'); await kata(F, 'Kabut… punya mata?', 'The fog… has eyes?', { ek: 'takut' });
     await kata(W, 'Menunduk!', 'Get down!', { ek: 'marah', nama: '???' });
     const w = orang(W, -17.6, -2.2, 1.4); G.bunyi('panah'); w.pose(G.POSE.lompat); await G.anim(0.7, (t) => { w.akar.position.set(-18.2 + 2.0 * t, 2.3 * (1 - t) + 2.0 * t * (1 - t), -2.4 + 1.6 * t); }); w.akar.position.y = 0; w.pose({}); G.bunyi('luka');
@@ -64,7 +64,7 @@ const BAGIAN = [
     const npcN = { x: 4.3, z: -2.3, sosok: nan, nama: 'Nan Tamsin', t: 1.7, aksi: async () => { if (J.pip === 2) await kata('nan', 'Makan dulu sebelum mati. Itu saja nasihatku.', 'Eat before you die. That is all the advice I have.', { ek: 'senang' }); else { await kata('nan', 'Tiga puluh tahun aku jualan mi di sini. Baru malam ini gongnya diam.', 'Thirty years I have sold noodles here. Tonight is the first the gong has missed.', { ek: 'heran' }); await kata('nan', 'Kapten Harrow lewat tadi, sebelum matahari terbenam. Buru-buru. Bajunya bau lilin.', 'Captain Harrow came by before sunset. In a hurry. Smelled of candle wax.', { ek: 'biasa' }); J.lilin = 1; await G.bukti('bau'); } } };
     const npcD = { x: 4.9, z: 7.6, y: 0.3, t: 0.9, nama: G.B('Dermaga kecil', 'Small jetty'), r: 99, diam: 1, mati: () => J.pip !== 1 || G.AKTOR[F].akar.position.z > 4.4, aksi: async () => { await G.jalanKe(G.AKTOR[F], 4.9, 6.0, 4.9); } }; const lr = liar(6, 11.0, 1.5), npc = [...(lr ? [lr] : []), npcP, npcN, npcD, ...PR.map((p) => ({ ...p, mati: () => p.k === 'b' && J.pip >= 1.5, aksi: ambil }))]; if (J.pip === 1.5) J.pip = 1; if (J.pip === 1) { npcP.nama = 'Pip'; npcP.seru = false; }
     if (!awal) await kata(W, 'Itu Nan Tamsin, dan cucunya. Mereka belum mengungsi.', 'That is Nan Tamsin, and her grandson. They have not left yet.', { ek: 'heran' });
-    await G.jelajah({ tuju: [19, 0], teks: G.B('Pergi ke dermaga besar', 'Go to the great dock'), ket: J.pip === 1 ? G.B('Sampingan: cari lentera Pip di dermaga kecil', 'Side quest: find Pip’s lantern at the small jetty') : J.pip === 2 ? G.B('Lanjut ke timur', 'Head east') : G.B('Ada yang tampak butuh bantuan (boleh dilewati)', 'Someone looks like they need help (optional)'), npc, picu: (x) => x > 17.6 }); lr?.buang();
+    await G.jelajah({ tuju: [19, 0], tunjuk: [21, 0, G.B('Dermaga Besar', 'The Great Dock')], teks: G.B('Pergi ke dermaga besar', 'Go to the great dock'), ket: J.pip === 1 ? G.B('Sampingan: cari lentera Pip di dermaga kecil', 'Side quest: find Pip’s lantern at the small jetty') : J.pip === 2 ? G.B('Lanjut ke timur', 'Head east') : G.B('Ada yang tampak butuh bantuan (boleh dilewati)', 'Someone looks like they need help (optional)'), npc, picu: (x) => x > 17.6 }); lr?.buang();
     pergi('nan'); pergi('pip');
   },
   // 4 ─ dermaga besar, pertarungan ketiga, lalu sebuah pilihan

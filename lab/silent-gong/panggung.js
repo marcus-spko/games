@@ -1,5 +1,5 @@
 // Alat bersama untuk menulis adegan: menaruh orang, kamera berdua, pertarungan yang diulang bila kalah. Dipakai cerita.js dan cerita2.js.
-import * as G from './app.js?v=9';
+import * as G from './app.js?v=10';
 export const F = 'finn', W = 'wren', C = 'kapten';
 let kabut = 0.35; export const setKabut = (v, d = 2) => { const a = kabut; kabut = v; return G.anim(d, (t) => { const k = a + (v - a) * t; G.kabut(k); }); };
 export const orang = (j, x, z, a = 0) => { let o = G.AKTOR[j]; if (!o) { o = G.AKTOR[j] = new G.Sosok(j); G.masuk(o); } o.akar.visible = true; o.akar.position.y = 0; o.taruh(x, z, a); o.pose({}); o.ek = 'biasa'; o.jt = 0; return o; };
