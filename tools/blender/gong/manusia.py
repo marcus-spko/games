@@ -110,7 +110,7 @@ def kulitnya(nama, F_, raut=False):
     I_ = sorted({i for f in F_ for i in f}); M2 = {o: n for n, o in enumerate(I_)}; v = P[I_]; W = WB[I_].copy(); W[W < .03] = 0; W /= W.sum(1, keepdims=True); o = benda(nama, v, [[M2[i] for i in f] for f in F_], KU, NT, W=W); a_ = o.data.color_attributes.new('warna', 'FLOAT_COLOR', 'POINT'); a_.data.foreach_set('color', np.c_[np.clip(warnaKulit(v, BIB[I_], PPI[I_], HDG[I_]), 0, 1), np.ones(len(v))].astype(np.float32).ravel())
     if raut: DELTA[nama] = {k: D[I_] for k, D in EKS.items()}
     return o, v, F_, I_
-sy = {'wren': .035, 'nan': .10, 'pip': .095}.get(N, .035 if WNT else .05); lb_ = {'wren': .11, 'nan': .11, 'pip': .13}.get(N, .11 if WNT else .15) * KC_
+sy = {'wren': .035, 'nan': .10, 'pip': .095}.get(N, DATA.get('kulitLeher', .035 if WNT else .05)); lb_ = {'wren': .11, 'nan': .11, 'pip': .13}.get(N, .11 if WNT else .15) * KC_
 _, VK, _, IK = kulitnya('muka', [f for f in Fb if min(P[i][1] for i in f) > lh - sy * KC_ and max(abs(P[i][0]) for i in f) < lb_], True); lgT = {'nan': .02, 'pip': .02}.get(N, 0); kulitnya('tgn', [f for f in Fb if (min(HT[i] for i in f) > .6 if lgT else min(TG[i] for i in f) > .3)])
 BV = BVHTree.FromPolygons([Vector(v) for v in P], [f for f in Fb if min(P[i][1] for i in f) > lh - .05]); depanZ = lambda x, y: (lambda h: h[0][2] if h[0] else ME_[2])(BV.ray_cast(Vector((x, y, 1)), Vector((0, 0, -1)))); TK = cKDTree(VK)
 def ikut(nama, v): # benda di wajah (alis, kumis) ikut bergerak bersama kulit terdekat

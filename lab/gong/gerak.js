@@ -81,7 +81,7 @@ export function jalan(id, f, j) {
   const o = { pinggul: [0.03 * u + 0.12 * lr, -0.10 * s * u, 0], perut: [0.03 * u, 0.08 * s * u, 0], dada: [0.03 * u + 0.06 * lr, 0.13 * s * u, 0], kepala: [-0.05 * u - 0.12 * lr, -0.10 * s * u, 0],
     pahaL: [-A * s - 0.10 * u, 0, 0], pahaR: [A * s - 0.10 * u, 0, 0], betisL: [u * 0.12 + A * (1.15 + 0.75 * lr) * tk(c), 0, 0], betisR: [u * 0.12 + A * (1.15 + 0.75 * lr) * tk(-c), 0, 0], kakiL: [A * (0.35 * -s - 0.30 * tk(c)) + 0.05 * u, 0, 0], kakiR: [A * (0.35 * s - 0.30 * tk(-c)) + 0.05 * u, 0, 0],
     lenganL: [ay * s, 0, 0], lenganR: [-ay * s, 0, 0], hastaL: [-0.18 * u - 1.0 * lr, 0, 0], hastaR: [-0.18 * u - 1.0 * lr, 0, 0], syal1: [0.30 * u + 0.45 * lr, 0, 0.05 * s], syal2: [0.18 * u + 0.25 * lr + 0.08 * c, 0, 0.06 * s], rambut1: [0.10 * u + 0.20 * lr, 0, 0.05 * s], rambut2: [0.06 * u + 0.10 * lr + 0.05 * c, 0, 0.06 * s] };
-  if (t === 'lyra') { o.lenganR = [-ay * 0.25 * s, 0, 0]; o.hastaR = [0, 0, 0]; } if (t === 'wren') { o.lenganL = [ay * 0.45 * s, 0, 0]; o.hastaL = [-0.10 * u - 0.35 * lr, 0, 0]; }
+  if (t === 'lyra') { o.lenganR = [-ay * 0.25 * s, 0, 0]; o.hastaR = [0, 0, 0]; o.rambut1 = [-0.06 * u - 0.08 * lr, 0, 0.05 * s]; o.rambut2 = [-0.05 * u - 0.06 * lr, 0, 0.07 * s]; } // kepangnya di depan dada, jadi berayun menjauhi badan if (t === 'wren') { o.lenganL = [ay * 0.45 * s, 0, 0]; o.hastaL = [-0.10 * u - 0.35 * lr, 0, 0]; }
   if (lr > 0) o.udara = 0.05 * lr * Math.abs(c); return gabung(d, o);
 }
 
