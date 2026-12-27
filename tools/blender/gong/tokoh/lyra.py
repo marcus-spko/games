@@ -1,9 +1,10 @@
 # Lyra, Juru Mantra dari perguruan di hutan bakau. Dijalankan dari manusia.py: python3 manusia.py lyra [lihat|panggang]
 # Siluet pembeda: rambut hitam berkepang satu di depan bahu kanan, jubah nila berlengan lebar, tongkat akar bakau lebih tinggi dari badannya.
-DATA = dict(wanita=True, genggam=(.42, 1.), dahi=.060, kulitLeher=.085, cfg=dict(tinggi=1.62, bentuk=[(.80, M_ + 'asian-female-young'), (.20, M_ + 'african-female-young'), (.75, U_ + 'female-young-averagemuscle-averageweight'), (.25, U_ + 'female-young-averagemuscle-minweight'), (.22, M_ + 'proportions/female-young-averagemuscle-averageweight-idealproportions'), (.55, 'head/head-oval'), (.45, 'chin/chin-width-decr'), (.15, 'chin/chin-height-decr'), (.40, 'mouth/mouth-upperlip-volume-incr'), (.45, 'mouth/mouth-lowerlip-volume-incr'), (.20, 'nose/nose-width3-decr'), (.25, 'nose/nose-scale-horiz-decr'), (.15, 'nose/nose-scale-vert-decr')],
-    ganda=[(1.05, 'eyes/*-eye-scale-incr'), (.55, 'cheek/*-cheek-bones-incr'), (.30, 'eyes/*-eye-corner2-up')], kulit=(.315, .150, .080), rambut=('#07070b', '#23232f'), iris=(.045, .030, .020), jenggot=0, alis='#0e0c10', lebat=.45))
+DATA = dict(wanita=True, genggam=(.42, 1.), dahi=.060, kulitLeher=.085, cfg=dict(tinggi=1.62, bentuk=[(.80, M_ + 'asian-female-young'), (.20, M_ + 'african-female-young'), (.85, U_ + 'female-young-averagemuscle-averageweight'), (.15, U_ + 'female-young-averagemuscle-minweight'), (.22, M_ + 'proportions/female-young-averagemuscle-averageweight-idealproportions'),
+    (.38, 'head/head-round'), (.28, 'chin/chin-height-decr'), (.55, 'chin/chin-width-decr'), (.30, 'nose/nose-scale-vert-decr'), (.15, 'nose/nose-width3-decr'), (.25, 'nose/nose-curve-concave'), (.45, 'mouth/mouth-upperlip-volume-incr'), (.45, 'mouth/mouth-lowerlip-volume-incr'), (.35, 'mouth/mouth-scale-horiz-decr'), (.50, 'mouth/mouth-cupidsbow-incr')], # Lyra: bulan. Muka bulat, mata bundar besar, bibir penuh kecil, alis melengkung tinggi, tahi lalat di bawah mata kiri
+    ganda=[(.95, 'eyes/*-eye-scale-incr'), (-.12, 'eyes/*-eye-height2-incr'), (.40, 'eyes/*-eye-corner2-down'), (.18, 'cheek/*-cheek-volume-incr')], kulit=(.275, .125, .066), rambut=('#07070b', '#23232f'), iris=(.045, .026, .016), jenggot=0, alis='#0e0c10', lebat=.42, alisb=dict(naik=-.30, lengkung=1.35, tebal=.60, panjang=.85), rona=.6, tanda=[('tahi', (.043, -.024), .0021)]))
 
-def rambut_(): # satu kepang tebal di depan bahu kanan (selendang ada di bahu kiri), poni rata; RAMBUT=bob untuk potongan lama sebatas dagu
+def rambut_(): # satu kepang ramping di depan bahu kanan (selendang ada di bahu kiri), poni rata; RAMBUT=bob untuk potongan lama sebatas dagu
     global TWR
     if os.environ.get('RAMBUT') == 'bob': return bob_()
     m = -1
@@ -13,14 +14,14 @@ def rambut_(): # satu kepang tebal di depan bahu kanan (selendang ada di bahu ki
     for i in range(110): u = U(-.86, .86); lewatAtas(u, U(28, 62), U(186, 204), U(.007, .012), U(.006, .012), U(.008, .016))
     for i in range(100): az = U(-54, 54); sisir(az, U(58, 80), U(5, 11) + abs(az) * .05, U(-5, 5), U(.010, .020), U(.006, .010), n=9, off=U(.007, .012)) # poni
     for i in range(34): s_ = r.choice((-1, 1)); jurai(s_ * U(46, 60), s_ * U(66, 78), U(30, 48), U(-22, -10), U(.09, .15), U(.005, .008), .008, .018, n1=8, n2=8, omb=.003, luar=.018, fa=i) # untai di depan telinga
-    q0 = KC + arh(D_(m * 150), D_(-26)) * 1.12; q1 = J('r-shoulder') * .55 + nk * .45 + A(0, .055, -.030); q2 = nk + A(m * .098, -.05, .115); q3 = nk + A(m * .092, -.37, .135); ts = np.linspace(0, 1, 90); PZ = dorong([(1 - t) ** 3 * q0 + 3 * (1 - t) ** 2 * t * q1 + 3 * (1 - t) * t * t * q2 + t ** 3 * q3 for t in ts], .084)
+    q0 = KC + arh(D_(m * 150), D_(-26)) * 1.12; q1 = J('r-shoulder') * .55 + nk * .45 + A(0, .055, -.030); q2 = nk + A(m * .098, -.05, .115); q3 = nk + A(m * .092, -.37, .135); ts = np.linspace(0, 1, 90); PZ = dorong([(1 - t) ** 3 * q0 + 3 * (1 - t) ** 2 * t * q1 + 3 * (1 - t) * t * t * q2 + t ** 3 * q3 for t in ts], .068)
     PZ = np.stack([np.convolve(np.pad(PZ[:, k], 4, 'edge'), np.ones(9) / 9, 'valid') for k in range(3)], 1); DZ = np.gradient(PZ, axis=0); DZ /= np.linalg.norm(DZ, axis=1, keepdims=True); globals()['PZ_'] = PZ
     for k in range(3):
         for hl in range(6):
             Q = []
-            for t, c, d in zip(ts, PZ, DZ): u = np.cross(d, A(1, 0, .3)); u /= np.linalg.norm(u); v_ = np.cross(d, u); f_ = t * 21 + k * 2.0944; rr = .0215 * (1 - .38 * t) * (.75 + .25 * min(1, t * 6)); Q.append(A(*c) + u * rr * .80 * math.sin(2 * f_) + v_ * rr * 1.35 * math.sin(f_) + (u * math.cos(hl * 1.047) + v_ * math.sin(hl * 1.047)) * .0085 * (1 - .3 * t))
-            lokan(Q, .0115, .8, 6, runcing=16)
-    for a_ in [A(*PZ[-1]) + A(U(-.006, .006), 0, U(-.006, .006)) for _ in range(20)]: lokan([a_, a_ + A(U(-.010, .010), -.040, U(-.004, .010)), a_ + A(U(-.016, .016), -.085, U(-.006, .012))], .008, .5)
+            for t, c, d in zip(ts, PZ, DZ): u = np.cross(d, A(1, 0, .3)); u /= np.linalg.norm(u); v_ = np.cross(d, u); f_ = t * 30 + k * 2.0944; rr = .0140 * (1 - .32 * t) * (.75 + .25 * min(1, t * 6)); Q.append(A(*c) + u * rr * .80 * math.sin(2 * f_) + v_ * rr * 1.35 * math.sin(f_) + (u * math.cos(hl * 1.047) + v_ * math.sin(hl * 1.047)) * .0056 * (1 - .3 * t))
+            lokan(Q, .0078, .8, 6, runcing=16)
+    for a_ in [A(*PZ[-1]) + A(U(-.006, .006), 0, U(-.006, .006)) for _ in range(20)]: lokan([a_, a_ + A(U(-.007, .007), -.035, U(-.003, .007)), a_ + A(U(-.011, .011), -.075, U(-.004, .009))], .006, .5)
     TULANG['rambut1'] = (A(*PZ[45]), A(*PZ[68]), 'dada'); TULANG['rambut2'] = (A(*PZ[68]), A(*PZ[-1]), 'rambut1')
     v = np.array(Vh); y = v[:, 1]; W_ = np.zeros((len(v), 4)); a1, a2, a3 = (PZ[45][1], PZ[68][1], PZ[-1][1]); kp_ = lm(nk[1] + .005, nk[1] + .095, y); sisa = 1 - kp_; bl = ((v[:, 2] > nk[2]) & (np.linalg.norm(v[:, None, ::2] - PZ[None, ::3, ::2], axis=2).min(1) < .07)).astype(float); g = lm(a1 + .02, a2, y) * bl; g2 = lm(a2 + .06, a3, y) * bl
     W_[:, 0], W_[:, 1], W_[:, 2], W_[:, 3] = kp_, sisa * (1 - g), sisa * (g - g2 * g), sisa * g * g2; TWR = (['kepala', 'dada', 'rambut1', 'rambut2'], W_)
@@ -69,7 +70,7 @@ def busana_():
     HL = lambda p: np.hypot(p[:, 0] / (RX + .031), (p[:, 2] - KC[2]) / (RZ + .031)); yk = ME_[1] + .072
     bentuk('mahkota', lambda p: np.maximum(np.abs(HL(p) - 1) * .085 - .0035, np.abs(p[:, 1] - yk - .10 * np.clip(KC[2] - p[:, 2], -.1, .1) * .6) - .0055), PRG, ['kepala'], .0038, 3000); zt = KC[2] + RZ + .031; bentuk('permata', ell((0, yk - .010, zt + .002), (.007, .011, .006)), KCA, ['kepala'], .0032, 300)
     if 'PZ_' in globals(): # gelang perunggu di ujung kepang
-        for nm, k, r0, tl in (('cincin1', 86, .0185, 'rambut2'), ('cincin2', 58, .0225, 'rambut1')): c1, d1 = PZ_[k], PZ_[min(89, k + 3)] - PZ_[k - 3]; d1 = d1 / np.linalg.norm(d1); bentuk(nm, cap(A(*(c1 - d1 * .007)), A(*(c1 + d1 * .007)), r0 * 1.12), PRG, [tl], .0036, 700)
+        for nm, k, r0, tl in (('cincin1', 86, .0125, 'rambut2'), ('cincin2', 58, .0155, 'rambut1')): c1, d1 = PZ_[k], PZ_[min(89, k + 3)] - PZ_[k - 3]; d1 = d1 / np.linalg.norm(d1); bentuk(nm, cap(A(*(c1 - d1 * .007)), A(*(c1 + d1 * .007)), r0 * 1.12), PRG, [tl], .0036, 700)
     # tongkat akar bakau: digenggam tangan kanan; ujung atasnya cakar akar yang memegang gong kecil dan kaca bercahaya
     pj, ax, sm, pl, mid = HD['R']; c0 = (mid + pj) / 2 + ax * .030 + pl * .030; fw = sm; g_ = lambda t: ax * (.010 * math.sin(t * 7.) + .006 * math.sin(t * 17.)) + pl * (.008 * math.sin(t * 9. + 1.)); TT = np.linspace(-.93, .62, 34); nl = g_(0.); PT = [c0 + fw * t + (g_(t) - nl) * min(1, abs(t) * 6) for t in TT]
     bentuk('tongkat', G(.006, *[cap(a_, b_, .0145 + .0030 * math.sin(t * 23) + .004 * max(0, t - .3), .0145 + .0030 * math.sin((t + .047) * 23) + .004 * max(0, t - .25)) for t, a_, b_ in zip(TT, PT, PT[1:])]), AKR, ['tanganR'], .0050, 5200)
