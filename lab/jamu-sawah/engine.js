@@ -18,7 +18,7 @@ export function buildLevel(no = 6, sulit = false) {
   J([2, 0], (q) => q.rice(1.6, 0.45, 7, 0.95));
   P([1], 0, 'pematang', (q) => q.rice(1.2, 0.5, 2)); G(2.6); P([3], 0.4, 'pematang', (q) => { q.torch(1.2); q.celeng(3, 6.4); q.sign(3.4, 'kerbau'); q.rice(3, 0.5, 3); });
   J([3, 1], (q) => q.kerbau([5, 10.9], 0.8));
-  P([3, 2], 0, 'ladang', (q) => { q.torch(1.2); q.sign(2.6, 'orang'); q.rice(2.6, 0.5, 3); q.pot(6); q.orang(8, 16.4); }); G(2.7);
+  P([3, 2], 0, 'ladang', (q) => { q.torch(1.2); q.sign(2.6, 'orang'); q.rice(2.6, 0.5, 3); q.pot(6); if (SU) q.tapel(4.6); q.orang(8, 16.4); }); G(2.7);
   P([1], 0.5, 'pematang', (q) => q.rice(1.2, 0.5, 2)); G(2.7); P([2, 0], -0.3, 'pematang', (q) => { q.torch(1); q.rice(1.6, 0.5, 2); q.tapel(4.8); });
   J([3, 3], (q) => q.kerbau([4.4, 9.5, 14.6, 19.6], 0.8));
   P(SU ? [3] : [2], 0, 'pematang', (q) => { q.torch(1.2); q.pot(2.4); if (SU) q.tapel(5.4); else q.rice(3.4, 0.5, 3); }); G(2.7);

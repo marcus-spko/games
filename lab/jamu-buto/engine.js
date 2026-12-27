@@ -23,7 +23,7 @@ export function buildLevel(no = 9, sulit = false, goyang = 'sedang') { const SU 
   P([1], 10.4, 0.44, 'tengkuk', (q) => { q.torch(1.1); q.rice(2, 0.5, 2); }); G(2.6); P(SU ? [2, 0] : [1], 10.9, 0.56, 'tengkuk', (q) => { if (SU) q.tapel(4.6); }); G(2.6); P([1], 11.4, 0.60, 'tengkuk'); G(2.6); P([1], 11.0, 0.60, 'tengkuk', (q) => { q.torch(1.1); q.pot(2.9); }); G(2.6);
   P([3, 1], 11.2, 0.28, 'kepala', (q) => { q.rice(2.4, 0.5, 4); q.bos(q.w - 5); if (SU) q.tapel(q.w - 1.8); L.end = q.x0 + q.w - 3.4; }); L.len = x; return L;
 }
-export function newGame(L = buildLevel(), mod = {}) { const s = D.newGame(L, mod); if (L.buto) { s.pijak = -1; s.usir = 0; s.dini = 0; s.jatuhDi = []; s.kena = { celeng: 0, ketapel: 0 }; s.tLuka = 0; s.jam = 0; gerak(s, 0); s.L.plats.forEach((q) => { q.dy = 0; }); } return s; }
+export function newGame(L = buildLevel(), mod = {}) { const s = D.newGame(L, mod); if (L.buto) { s.nyawa = s.nyawaAwal = L.sulit ? 3 : 5; s.K = { ...s.K, nyawa: s.nyawa }; s.pijak = -1; s.usir = 0; s.dini = 0; s.jatuhDi = []; s.kena = { celeng: 0, ketapel: 0 }; s.tLuka = 0; s.jam = 0; gerak(s, 0); s.L.plats.forEach((q) => { q.dy = 0; }); } return s; }
 const ayun = (L, q, t) => q.A * L.g * Math.sin((t / B.langkah) * 2 * Math.PI - q.xm * B.k);
 export function tanganY(r, t) { const [a, b, c, d] = B.tangan, u = (t + r.fase) % (a + b + c + d); return u < a ? [r.y0, 'bawah', a - u] : u < a + b ? [r.y0 + (r.y1 - r.y0) * mulus((u - a) / b), 'naik', 0] : u < a + b + c ? [r.y1, 'atas', a + b + c - u] : [r.y1 + (r.y0 - r.y1) * mulus((u - a - b - c) / d), 'turun', 0]; }
 // semua yang menempel di tubuh Buto ikut bergerak
