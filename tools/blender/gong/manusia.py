@@ -19,6 +19,10 @@ CFG = {
  'pip': dict(tinggi=1.16, bentuk=[(.85, M_ + 'asian-male-child'), (.15, M_ + 'caucasian-male-child'), (1.0, U_ + 'male-child-averagemuscle-averageweight'), (.35, 'head/head-round')], ganda=[(.75, 'eyes/*-eye-scale-incr'), (.35, 'cheek/*-cheek-volume-incr')], kulit=(.37, .175, .095), rambut=('#0f0908', '#38241a'), iris=(.08, .040, .016), jenggot=0, alis='#1c1210', lebat=.8),
  'ringer': dict(tinggi=2.62, bentuk=[(.85, M_ + 'asian-male-old'), (.15, M_ + 'caucasian-male-old'), (.75, U_ + 'male-old-averagemuscle-minweight'), (.25, U_ + 'male-old-averagemuscle-averageweight'), (.5, 'head/head-invertedtriangular')], ganda=[(-.5, 'cheek/*-cheek-volume-incr'), (.9, 'cheek/*-cheek-bones-incr'), (.9, 'eyes/*-eye-bag-incr'), (.3, 'eyes/*-eye-scale-incr')], kulit=(.115, .175, .170), rambut=('#0c1512', '#33463c'), iris=(.30, .85, .95), jenggot=0, alis='#1c2a26', lebat=1.4),
 }
+SINI = os.path.dirname(os.path.abspath(__file__)); LUAR = os.path.exists(f'{SINI}/tokoh/{N}.py') # tokoh baru: satu berkas di tokoh/ berisi DATA, rambut_(), busana_(); berkas ini tidak perlu diubah
+DATA = {}
+if LUAR: exec(compile(open(f'{SINI}/tokoh/{N}.py').read(), f'tokoh/{N}.py', 'exec')); CFG[N] = DATA['cfg']
+WNT = N == 'wren' or bool(DATA.get('wanita')) # wajah dan rambut halus
 C = CFG[N]; tua = N in ('kapten', 'nan', 'ringer'); KC_ = C['tinggi'] / 1.60; alat.RES = KC_ if N == 'ringer' else 1. # skala ukuran pakaian
 # ---------- badan ----------
 V, Gp, g = [], {}, None
@@ -53,7 +57,7 @@ for b, q in W8.items():
     dsr, s = (b[:-2], b[-1]) if b[-2:] in ('.L', '.R') else (b, ''); k = next((k for k, L in KEL.items() if any(dsr == x or (x in ('metacarpal', 'finger', 'toe') and dsr.startswith(x)) for x in L)), 'kepala'); k = k if k in NT else k + s; q = np.array(q); np.add.at(WB[:, NT.index(k)], q[:, 0].astype(int), q[:, 1])
 WB /= np.maximum(WB.sum(1, keepdims=True), 1e-6)
 def rotm(a, t): a = a / np.linalg.norm(a); K_ = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]]); return np.eye(3) + math.sin(t) * K_ + (1 - math.cos(t)) * K_ @ K_
-HD = {}; GENG = dict(finn=(.45, 1.), wren=(1., .40), rowan=(.6, 1.), kapten=(.4, .4), nan=(.35, .35), pip=(.35, .35), ringer=(.7, 1.))[N]
+HD = {}; GENG = dict(finn=(.45, 1.), wren=(1., .40), rowan=(.6, 1.), kapten=(.4, .4), nan=(.35, .35), pip=(.35, .35), ringer=(.7, 1.), **({N: DATA['genggam']} if LUAR else {}))[N]
 for s, lip in (('L', GENG[0]), ('R', GENG[1])): # jari digenggam sebagian
     l = s.lower(); pj = J(f'{l}-hand'); mid = J(f'{l}-finger-3-1'); ax = mid - pj; ax /= np.linalg.norm(ax); sm = J(f'{l}-finger-2-1') - J(f'{l}-finger-5-1'); sm -= ax * (sm @ ax); sm /= np.linalg.norm(sm); pl = np.cross(ax, sm); pl = -pl if pl[0] * pj[0] > 0 else pl; HD[s] = [pj, ax, sm, pl, mid]; Q = P.copy()
     for a_ in range(1, 6):
@@ -98,7 +102,7 @@ KU = B('kulit', .5, 0, .45); at = KU.n('VertexColor'); at.layer_name = 'warna'; 
 if tua: kr = KU.bising(30, 5, .65, KU.koor((.5, .5, 2.2)), 1.5); KU.relief(kr, .55, .0035); KU.lapis(tuple(x * .5 for x in C['kulit']) + (1,), KU.peta(kr, .46, .36, 0, .35))
 KU.kasar(KU.peta(n1, .3, .7, .44, .60)); KU.b.inputs['Subsurface Weight'].default_value = .12; KU.b.inputs['Subsurface Scale'].default_value = .012
 def warnaKulit(p, bib, ppi, hdg):
-    k = np.array(C['kulit']); c = np.tile(k, (len(p), 1)); wn = N in ('wren', 'nan', 'pip'); c += (ppi[:, None] * (.62 if wn else .5) + hdg[:, None] * .5) * np.array([.09, -.012, -.006]); bw = k * np.array([.95, .50, .62]) if N == 'wren' else k * np.array([.76, .52, .77]); c = c * (1 - bib[:, None]) + bib[:, None] * bw; y, z = p[:, 1] - ME_[1], p[:, 2]
+    k = np.array(C['kulit']); c = np.tile(k, (len(p), 1)); wn = WNT or N in ('nan', 'pip'); c += (ppi[:, None] * C.get('rona', 1) * (.62 if wn else .5) + hdg[:, None] * .5) * np.array([.09, -.012, -.006]); bw = k * np.array([.95, .50, .62]) if WNT else k * np.array([.76, .52, .77]); c = c * (1 - bib[:, None]) + bib[:, None] * bw; y, z = p[:, 1] - ME_[1], p[:, 2]
     if C['jenggot']: jg = np.clip((-.048 * KC_ - y) / .02, 0, 1) * np.clip((z - (ME_[2] - .085)) / .03, 0, 1) * np.clip((.13 * KC_ + y) / .02, 0, 1) * (1 - bib); c = c * (1 - C['jenggot'] * jg[:, None]) + C['jenggot'] * jg[:, None] * k * np.array([.28, .5, .9])
     return c
 DELTA = {} # nama benda → {ekspresi: geseran titik}
@@ -106,9 +110,19 @@ def kulitnya(nama, F_, raut=False):
     I_ = sorted({i for f in F_ for i in f}); M2 = {o: n for n, o in enumerate(I_)}; v = P[I_]; W = WB[I_].copy(); W[W < .03] = 0; W /= W.sum(1, keepdims=True); o = benda(nama, v, [[M2[i] for i in f] for f in F_], KU, NT, W=W); a_ = o.data.color_attributes.new('warna', 'FLOAT_COLOR', 'POINT'); a_.data.foreach_set('color', np.c_[np.clip(warnaKulit(v, BIB[I_], PPI[I_], HDG[I_]), 0, 1), np.ones(len(v))].astype(np.float32).ravel())
     if raut: DELTA[nama] = {k: D[I_] for k, D in EKS.items()}
     return o, v, F_, I_
-sy = {'wren': .035, 'nan': .10, 'pip': .095}.get(N, .05); lb_ = {'wren': .11, 'nan': .11, 'pip': .13}.get(N, .15) * KC_
+sy = {'wren': .035, 'nan': .10, 'pip': .095}.get(N, DATA.get('kulitLeher', .035 if WNT else .05)); lb_ = {'wren': .11, 'nan': .11, 'pip': .13}.get(N, .11 if WNT else .15) * KC_
 _, VK, _, IK = kulitnya('muka', [f for f in Fb if min(P[i][1] for i in f) > lh - sy * KC_ and max(abs(P[i][0]) for i in f) < lb_], True); lgT = {'nan': .02, 'pip': .02}.get(N, 0); kulitnya('tgn', [f for f in Fb if (min(HT[i] for i in f) > .6 if lgT else min(TG[i] for i in f) > .3)])
 BV = BVHTree.FromPolygons([Vector(v) for v in P], [f for f in Fb if min(P[i][1] for i in f) > lh - .05]); depanZ = lambda x, y: (lambda h: h[0][2] if h[0] else ME_[2])(BV.ray_cast(Vector((x, y, 1)), Vector((0, 0, -1)))); TK = cKDTree(VK)
+def noda(c_, uk, putar_=0.): # topeng lonjong lembut di kulit: 1 di pusat, 0 di tepi; c_ dalam sumbu tokoh, uk = setengah panjang, tinggi, dalam
+    m1 = KU.koor(rot=(0, math.radians(putar_), 0)); n_ = m1.node; q = Vector(ke(A(*c_))); from_ = n_.inputs['Rotation'].default_value.to_matrix() @ q; n_.inputs['Location'].default_value = -from_; m2 = KU.n('Mapping'); m2.inputs['Scale'].default_value = (1 / uk[0], 1 / uk[2], 1 / uk[1]); KU.L.new(m1, m2.inputs[0]); L_ = KU.n('VectorMath'); L_.operation = 'LENGTH'; KU.L.new(m2.outputs[0], L_.inputs[0]); return KU.peta(L_.outputs['Value'], .55, 1., 1, 0)
+for td in C.get('tanda', ()):
+    kk_ = C['kulit']
+    if td[0] == 'bintik': # bintik matahari melintang di hidung dan pipi
+        y0 = ME_[1] - .026; mt = noda((0, y0, depanZ(0, y0) - .010), (.058, .021, .060)); b1 = KU.peta(KU.sel(330), .30, .16, 0, 1); b2 = KU.peta(KU.sel(210), .24, .12, 0, 1); f_ = KU.hit('MULTIPLY', KU.hit('MAXIMUM', b1, b2), KU.hit('MULTIPLY', mt, KU.peta(KU.bising(90, 2), .38, .60, .15, .85))); KU.lapis((kk_[0] * .50, kk_[1] * .30, kk_[2] * .22, 1), f_)
+    if td[0] in ('luka', 'tahi'): # luka: (x, y dari mata), setengah panjang, setengah lebar, derajat · tahi: (x, y), jari-jari
+        x, y = td[1][0], ME_[1] + td[1][1]; z = depanZ(x, y)
+        if td[0] == 'tahi': KU.lapis((.030, .012, .008, 1), noda((x, y, z), (td[2], td[2], td[2])))
+        else: f_ = noda((x, y, z), (td[2], td[3], .02), td[4]); KU.lapis((min(1, kk_[0] * 1.55), min(1, kk_[1] * 1.55), min(1, kk_[2] * 1.75), 1), f_); KU.relief(f_, .5, .0012)
 def ikut(nama, v): # benda di wajah (alis, kumis) ikut bergerak bersama kulit terdekat
     d_, i_ = TK.query(v, k=3); w = 1 / (d_ + 5e-4) ** 2; w /= w.sum(1, keepdims=True); DELTA[nama] = {k: np.einsum('ij,ijk->ik', w, D[IK][i_]) for k, D in EKS.items() if k != 'kedip'}
 EM = B('bolamata', .06, 0, .6); tx = EM.n('VertexColor'); tx.layer_name = 'warna'; EM.warna(tx.outputs[0]); BL = B('bulu', .7).warna(lin(C['alis'])); BLM = B('bulumata', .7).warna(lin('#14100e')); GGI = B('gigi', .25, 0, .5).warna(lin('#cfc3ac')); LDH = B('lidah', .3, 0, .5).warna((.25, .05, .045, 1)); W1 = lambda n, k: np.tile(np.eye(len(k))[0], (n, 1))
@@ -126,7 +140,7 @@ Vh, Fh, Ch, LK, HELAI = [], [], [], [], {}; KC = J('head') + A(0, .062 * KC_, .0
 def lokan(P_, w0, tb=.35, n=6, pusat=None, runcing=3.0):
     P_ = np.array(P_); k0 = len(Vh); m = len(P_); LK.append((m, n)); acak = r.random(); ps = KC if pusat is None else pusat
     for j, p in enumerate(P_):
-        t = j / (m - 1); d = P_[min(j + 1, m - 1)] - P_[max(j - 1, 0)]; d /= np.linalg.norm(d) + 1e-9; lu = p - ps; lu -= d * (lu @ d); lu /= np.linalg.norm(lu) + 1e-9; sp = np.cross(d, lu); w = w0 * (.55 + .45 * math.sin(min(1, t * 1.6 + .25) * 1.57)) * (1 - t ** runcing) * (min(1, .25 + t * 8) if N == 'wren' else 1) + .0004
+        t = j / (m - 1); d = P_[min(j + 1, m - 1)] - P_[max(j - 1, 0)]; d /= np.linalg.norm(d) + 1e-9; lu = p - ps; lu -= d * (lu @ d); lu /= np.linalg.norm(lu) + 1e-9; sp = np.cross(d, lu); w = w0 * (.55 + .45 * math.sin(min(1, t * 1.6 + .25) * 1.57)) * (1 - t ** runcing) * (min(1, .25 + t * 8) if WNT else 1) + .0004
         for i in range(n): e = i / n * 6.28318; Vh.append(p + sp * math.cos(e) * w + lu * math.sin(e) * w * tb); Ch.append((i / n, t, acak))
     for j in range(m - 1): Fh.extend([(k0 + j * n + i, k0 + j * n + (i + 1) % n, k0 + (j + 1) * n + (i + 1) % n, k0 + (j + 1) * n + i) for i in range(n)])
 def tumpah(nama, m=None, tul=('kepala',), k=.05, raut=False, W=None):
@@ -134,8 +148,8 @@ def tumpah(nama, m=None, tul=('kepala',), k=.05, raut=False, W=None):
 arh = lambda az, e: A(math.sin(az) * math.cos(e) * RX, math.sin(e) * RY, math.cos(az) * math.cos(e) * RZ)
 def sisir(az, e0, e1, sapu, ang, w, n=9, off=.006, jatuh=0): lokan([KC + arh(D_(az + sapu * t ** 1.3), D_(e0 + (e1 - e0) * t)) * (1 + (off + ang * math.sin(min(1, t * 1.25) * 3.14 * .62)) / RX) + A(0, -jatuh * t * t, 0) for t in np.linspace(0, 1, n)], w * KC_)
 def lewatAtas(u, t0, t1, w, off=.006, ang=.012, n=11, geser_=0): lokan([KC + A(RX * u * (1 - .35 * max(0, (t - .55)) * 2 * (abs(u) > 0)), RY * math.sin(D_(t0 + (t1 - t0) * t)) * math.sqrt(1 - u * u * .8), RZ * math.cos(D_(t0 + (t1 - t0) * t)) * math.sqrt(1 - u * u * .5)) * (1 + (off + ang * math.sin(3.14 * t)) / RX) + A(geser_ * t, 0, 0) for t in np.linspace(0, 1, n)], w * KC_) # disisir dari dahi melewati ubun-ubun ke belakang
-U = r.uniform; dahi = {'finn': .068, 'wren': .072, 'rowan': .058, 'kapten': .062, 'nan': .060, 'pip': .046, 'ringer': .066}[N] * KC_
-topi = lambda p: np.maximum(np.maximum(tubuh(p) - .005, np.abs(p[:, 0]) - RX), np.maximum(-(p[:, 1] - (ME_[1] + np.where(p[:, 2] > KC[2] + .01, dahi - .20 * np.abs(p[:, 0]) * (np.abs(p[:, 0]) > .045), (-.010 if N == 'wren' else -.045) * KC_))), -.2 - p[:, 1])); hr = lin(C['rambut'][0]); TPI = B('topi', .7).warna(tuple(x * .8 for x in hr[:3]) + (1,)); pakai('topi', topi, TPI, .007, 1500)
+U = r.uniform; dahi = {'finn': .068, 'wren': .072, 'rowan': .058, 'kapten': .062, 'nan': .060, 'pip': .046, 'ringer': .066, **({N: DATA['dahi']} if LUAR else {})}[N] * KC_
+topi = lambda p: np.maximum(np.maximum(tubuh(p) - .005, np.abs(p[:, 0]) - RX), np.maximum(-(p[:, 1] - (ME_[1] + np.where(p[:, 2] > KC[2] + .01, dahi - .20 * np.abs(p[:, 0]) * (np.abs(p[:, 0]) > .045), (-.010 if WNT else -.045) * KC_))), -.2 - p[:, 1])); hr = lin(C['rambut'][0]); TPI = B('topi', .7).warna(tuple(x * .8 for x in hr[:3]) + (1,)); pakai('topi', topi, TPI, .007, 1500)
 if N == 'finn':
     for i in range(120): az = U(62, 298); sisir(az, U(50, 86), (U(-52, -30) if 120 < az < 240 else U(-14, 4)), U(-14, 14), U(.002, .012), U(.009, .015), off=U(.002, .012))
     for i in range(60): sisir(U(-75, 285), U(70, 92), U(14, 34), U(-20, 26), U(.010, .026), U(.010, .016), off=.012)
@@ -205,12 +219,13 @@ if N == 'pip': # potongan mangkuk
     for i in range(190): az = U(-180, 180); sisir(az, U(70, 90), (U(6, 13) if abs(az) < 62 else U(-16, -8) if abs(az) < 120 else U(-34, -24)), U(-12, 12), U(.010, .020), U(.010, .016), off=U(.004, .010))
 if N == 'ringer': # rambut basah menjuntai dan janggut rumput laut
     for i in range(120): az = r.choice((-1, 1)) * U(48, 180); sisir(az, U(20, 60), U(-60, -30), U(-10, 10), U(.004, .020), U(.006, .012), n=11, off=U(.003, .012), jatuh=U(.03, .20) * KC_)
-tumpah('rambut', tul=TWR[0] if N == 'wren' else ('kepala',), W=TWR[1] if N == 'wren' else None)
-# alis
-nal = int(80 * C['lebat'])
+TWR = globals().get('TWR'); LUAR and rambut_(); tumpah('rambut', tul=TWR[0] if TWR else ('kepala',), W=TWR[1] if TWR else None)
+# alis: bentuknya dari C['alisb']: naik (ujung luar naik), lengkung, tebal, turun (meter), panjang, belah (sisi, letak) untuk bekas luka
+AB = dict(naik=0., lengkung=1., tebal=1., turun=0., panjang=1., belah=None); AB.update(C.get('alisb', {})); nal = int(80 * C['lebat'])
 for s in (1, -1):
     for i in range(nal):
-        t = i / (nal - 1); x = s * (.013 + .046 * t) * KC_ ** .6; y = ME_[1] + (.0215 + .0085 * math.sin(min(1, t * 1.15) * 1.9) - .006 * t * t) * KC_ ** .6 + r.uniform(-.0034, .0034) * (1 - .6 * t) * (1.35 if C['lebat'] > 1.2 else .7 if N == 'wren' else 1); an = 1.0 - 1.0 * t + r.uniform(-.2, .2); Q = []
+        t = i / (nal - 1); x = s * (.013 + .046 * AB['panjang'] * t) * KC_ ** .6; y = ME_[1] - AB['turun'] + (.0215 + .0085 * AB['lengkung'] * math.sin(min(1, t * 1.15) * 1.9) - .006 * t * t + AB['naik'] * .013 * (t - .25)) * KC_ ** .6 + r.uniform(-.0034, .0034) * AB['tebal'] * (1 - .6 * t) * (1.35 if C['lebat'] > 1.2 else .7 if WNT else 1); an = 1.0 - 1.0 * t + r.uniform(-.2, .2) + AB['naik'] * .35; Q = []
+        if AB['belah'] and s == AB['belah'][0] and abs(t - AB['belah'][1]) < .055: continue
         for w in (0, .5, 1): xx, yy = x + s * math.cos(an) * w * .010, y + math.sin(an) * w * .008; Q.append((xx, yy, depanZ(xx, yy) + .0006 + (.0012 + .0025 * (N == 'kapten')) * w))
         lokan(Q, .0008, .7, 3)
 tumpah('alis', BL, raut=True)
@@ -229,6 +244,7 @@ if N == 'ringer':
         p = P[r.choice(bw)]; L_ = U(.16, .42) * KC_; sw = U(-.03, .03); lokan([p + A(sw * t + .012 * math.sin(t * 9 + t_), -L_ * t, (.045 * math.sin(min(1, t * 2.2) * 1.57) + .012 * math.sin(t * 7 + t_)) * KC_) for t in np.linspace(0, 1, 12)], U(.005, .012) * KC_, .25, 5, runcing=5)
     tumpah('janggut', raut=True)
 exec(open(os.path.dirname(os.path.abspath(__file__)) + '/busana.py').read())
+LUAR and busana_()
 print('segitiga', sum(len(p.vertices) - 2 for o in OBJ for p in o.data.polygons), {o.name: len(o.data.polygons) for o in OBJ if len(o.data.polygons) > 4000}, flush=True)
 if __name__ == '__main__':
     md = sys.argv[2] if len(sys.argv) > 2 else 'lihat'
