@@ -3,14 +3,24 @@
 Kumpulan game browser untuk dimainkan bersama, tatap muka, di HP masing-masing.
 Alamat: https://marcus-spko.github.io/games/
 
-| Game | Status |
-|---|---|
-| The Undercover Samurai (3–8 pemain) | Prototipe v0.2.0 |
-| Ninja Penyusup, dulu Pasien Nol (4–8 pemain, ala Werewolf: ninja membunuh, narasi + kabar pasar + Fitnah) | Prototipe v0.4.0 (20 Des 2026) |
-| Kartu Kilat (1–8 pemain, bot, main solo offline, Mode Tim) | Prototipe v0.1.0 |
-| Tembak Kapal (1–4 pemain, bot, main solo offline, Mode Seru = jurus per kapal, Mode Tim 2v2) | Prototipe v0.2.0 (20 Des 2026) |
-| Catur Berempat (1–4 pemain: Bebas, Tim 2v2, klasik 8×8 untuk 2 pemain; jam catur; bot; solo offline; ID/EN) | Prototipe v0.1.0 |
-| Benteng Samurai / Samurai Fortress (lawan bot Mudah/Sulit tanpa internet, atau 1 lawan 1 online; 3D layar terbelah, ID/EN) | Prototipe v0.3.0 (PvP 20 Des 2026), di beranda sejak 20 Des 2026 |
+Diperbarui 27 Des 2026.
+
+| Game | Folder | Status |
+|---|---|---|
+| Jamu Run (1 pemain, tanpa internet) | `lab/kejar-tuyul/` | Bab 1 di beranda (5 level, Biasa/Sulit). Bab 2 "Jejak Buto" sedang diuji: `lab/jamu-buto/` (Level 9) dan `lab/jamu-sawah/` (Level 6) |
+| The Silent Gong (RPG, 1 pemain) | `lab/silent-gong/` | Uji 13, belum di beranda. Buku tokoh: `lab/gong/` |
+| Juragan Klinik 3D (1–4 pemain) | `lab/juragan-3d/` | Versi utama di beranda. Versi lama untuk 5–6 pemain dan statistik grup: `juragan-klinik/` |
+| Benteng Samurai (lawan bot tanpa internet, atau 1 lawan 1 online; 3D) | `benteng-samurai/` | Prototipe v0.3.1. Berikutnya: mode 4 pemain dan peningkatan gambar |
+| Warung Makan Oma (1 pemain, tanpa internet) | `warung-oma/` | Prototipe v0.3 |
+| The Undercover Samurai (3–8 pemain) | `undercover/` | Prototipe v0.2.0 |
+| Ninja Penyusup, dulu Pasien Nol (4–8 pemain, ala Werewolf) | `pasien-nol/` | Prototipe v0.4.0 |
+| Kartu Kilat (1–8 pemain, bot, Mode Tim) | `kartu-kilat/` | Prototipe v0.1.0 |
+| Tembak Kapal (1–4 pemain, bot, jurus per kapal, Tim 2v2) | `tembak-kapal/` | Prototipe v0.2.0 |
+| Catur Berempat (1–4 pemain: Bebas, Tim 2v2, klasik) | `catur-berempat/` | Prototipe v0.1.0 |
+| Ronda Malam | `lab/ronda-malam/`, `lab/ronda-malam-3d/` | Disimpan, belum dilanjutkan |
+| Imun Wars | `lab/td-3d/`, `lab/td-3d-v2/` | Disimpan, belum dilanjutkan |
+
+Aturan kerja untuk Claude ada di `CLAUDE.md`.
 
 ## Isi folder
 
@@ -25,8 +35,7 @@ Alamat: https://marcus-spko.github.io/games/
 | `lab/diorama-3d/` | Uji coba 3D low-poly (Three.js r171 disalin ke `vendor/`, lisensi MIT), tidak ditautkan dari beranda |
 | `lab/td-3d/` | Uji beban 3D tower defence tema Imun Wars (InstancedMesh, 40–160 musuh, 30 menara, fps rata-rata & terendah), memakai Three.js dari `lab/diorama-3d/vendor/` (termasuk GLTFLoader r171) |
 | `lab/td-3d-v2/` | Imun Wars gaya kartun: karakter besar berwajah, garis tepi hitam (inverted hull), bayangan toon 3 tingkat, karakter condong ke kamera, papan petak catur; uji kejelasan + fps |
-| `lab/benteng-samurai-3d/` | Uji semua tokoh Benteng Samurai dari Blender: samurai, pemanah, ninja, oni, pagar bambu, sawah, pagoda 3 lantai (`models/*.glb` + `benteng-samurai.blend`); penjaga & penyerang InstancedMesh + toon + garis tepi; ketuk pagoda untuk uji runtuh per lantai; kamera Tegak/Miring/Galeri |
-| `benteng-samurai/` | Benteng Samurai: `engine.js` (dua papan, beras, 6 kartu, kirim pasukan, Hujan Panah, pagoda menembak, menang-kalah + babak penentuan, bot Mudah/Sulit; Sulit mengingat jalur yang sering diserbu dan dapat bonus beras saat pagodanya roboh), `app.js` (dua papan 3D layar terbelah: papan lawan di atas membesar saat memilih jalur kiriman; mutu gambar Hemat/Tinggi/Maks; teks ID/EN lewat `js/i18n.js`), `models/*.glb` (salinan dari lab), `sync.js` (PvP: langkah tetap, perintah berjadwal ±0,5 dtk, sidik jari & salin keadaan), `pvp.js` (room, lobby, sambungan Firebase, putus sambung 60 dtk, peringkat grup `groups/{kode}/bs`) |
+| `benteng-samurai/` | Benteng Samurai: `engine.js` (dua papan, beras, 6 kartu, kirim pasukan, Hujan Panah, pagoda menembak, menang-kalah + babak penentuan, bot Mudah/Sulit; Sulit mengingat jalur yang sering diserbu dan dapat bonus beras saat pagodanya roboh), `app.js` (dua papan 3D layar terbelah: papan lawan di atas membesar saat memilih jalur kiriman; mutu gambar Hemat/Tinggi/Maks; teks ID/EN lewat `js/i18n.js`), `models/*.glb` (sumber: `tools/blender/benteng-samurai.blend`), `sync.js` (PvP: langkah tetap, perintah berjadwal ±0,5 dtk, sidik jari & salin keadaan), `pvp.js` (room, lobby, sambungan Firebase, putus sambung 60 dtk, peringkat grup `groups/{kode}/bs`) |
 | `tools/blender/` | Skrip pembuat model di Blender: `mwg_build.py` (pustaka), `run.py` (pemuat), `units/*.py` (satu berkas per tokoh). Dijalankan lewat Blender MCP di laptop dr. Marcus |
 | `catur-berempat/` | Catur Berempat: `engine.js` (aturan papan silang + klasik, jam, bot), `app.js` (online + solo, dua bahasa) |
 | `js/i18n.js` | Pilihan bahasa ID/EN per HP (`mwg_lang`) |
@@ -38,7 +47,7 @@ Alamat: https://marcus-spko.github.io/games/
 | `js/qrcode.mjs` | qrcode-generator 2.0.4 (MIT, Kazuhiko Arase) |
 | `database.rules.json` | Aturan keamanan Realtime Database (ditempel ke konsol Firebase → Realtime Database → Rules) |
 | `sw.js`, `manifest.webmanifest` | Bisa dipasang di layar utama HP; hanya berlaku di folder `/games/` |
-| `tests/` | Uji otomatis aturan game: `node --test tests/engine.test.mjs tests/pasien-nol.test.mjs tests/kartu-kilat.test.mjs tests/tembak-kapal.test.mjs tests/catur-berempat.test.mjs tests/juragan-klinik.test.mjs tests/warung-oma.test.mjs tests/benteng-samurai.test.mjs` |
+| `tests/` | Uji otomatis aturan game: `node --test tests/*.test.mjs`. GitHub menjalankannya di setiap push (`.github/workflows/tes.yml`) |
 
 ## Catatan
 
