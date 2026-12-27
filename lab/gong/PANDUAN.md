@@ -5,7 +5,7 @@ Halaman lihat: `lab/gong/` · data: `tokoh.json` · gerak: `gerak.js` · badan d
 ## Aturan gambar
 1. **Badan dan wajah** dari data MakeHuman (CC0) lewat `tools/blender/gong/manusia.py`. Proporsi nyata, bukan kartun. Tinggi dalam meter, sesuai `tokoh.json`.
 2. **Siluet dulu.** Tokoh harus dikenali dari bayangan hitamnya. Satu ciri besar per tokoh (syal, busur, jubah, tongkat, topi). Ciri yang sudah dipakai tidak diulang.
-3. **Wajah tidak boleh kembar.** Tiap tokoh punya bentuk muka, mata, hidung, alis, dan satu tanda kulit sendiri, tertulis di `wajah` pada `tokoh.json` dan diatur di `CFG` (`bentuk`, `ganda`, `alisb`, `rona`, `tanda`). Jangan mencampur rata-rata Asia dan Eropa begitu saja: itu yang dulu membuat semua mirip. Bandingkan selalu berjajar dengan tokoh lain sebelum dipanggang.
+3. **Wajah.** Wajah tokoh sekarang dipertahankan (keputusan dr. Marcus, 27 Des 2026). Versi yang lebih berbeda pernah dibuat dan ada di riwayat git (commit `63e263f`). Untuk tokoh baru, pilih bentuk muka, hidung, alis, dan satu tanda kulit yang belum dipakai (`bentuk`, `ganda`, `alisb`, `rona`, `tanda`) dan bandingkan berjajar.
 4. **Warna:** satu warna utama per tokoh, kain agak kusam, satu aksen terang. Warna utama yang sudah terpakai: hijau tua (Finn, Wren), merah tua dan baja (Rowan), biru laut (Kapten), merah bata (Nan), kuning tua (Pip), nila (Lyra).
 5. **Bahan:** kain berserat dan sedikit kotor, kulit tergores di tepi, logam tidak mengilap penuh. Tidak ada warna polos.
 6. **Nusantara lewat benda:** motif batik rekaan, selendang, stagen, lontar, gong, akar bakau. Tidak memakai motif larangan, lambang kerajaan, tokoh sejarah, atau benda suci yang nyata.
