@@ -26,6 +26,8 @@ export const bunyi = {
   sembuh: () => { const t = c.currentTime; [659, 784, 988, 1319].forEach((f, i) => nada(f, t + i * 0.07, 0.35, 0.09, 'triangle')); },
   gong: (v = 1) => { const t = c.currentTime; for (const [f, l, k] of [[73, 3.6, 0.5], [74.2, 3.3, 0.35], [147, 2.0, 0.2], [201, 1.3, 0.12], [331, 0.7, 0.07]]) nada(f, t, l, k * v); desis(t, 0.3, 0.16 * v, 320, 120, 0.7, 'lowpass'); },
   tegang: () => { const t = c.currentTime; nada(92, t, 1.0, 0.2, 'sawtooth', 138); nada(98, t, 1.0, 0.14, 'sawtooth', 146); },
+  kwek: () => { const t = c.currentTime; for (const d of [0, 0.17]) { nada(430, t + d, 0.10, 0.07, 'sawtooth', 300); desis(t + d, 0.09, 0.10, 1150, 700, 3.5); } },
+  duk: () => { const t = c.currentTime; nada(96, t, 0.28, 0.30, 'sine', 60); desis(t, 0.10, 0.10, 360, 140, 0.7, 'lowpass'); },
   koin: () => { const t = c.currentTime; nada(2350, t, 0.10, 0.10, 'triangle'); nada(3140, t + 0.06, 0.22, 0.08, 'triangle'); nada(2350, t + 0.20, 0.10, 0.05, 'triangle'); },
   derit: () => { const t = c.currentTime; nada(210, t, 0.15, 0.04, 'sawtooth', 330); nada(330, t + 0.14, 0.16, 0.05, 'sawtooth', 190); nada(180, t + 0.30, 0.18, 0.035, 'sawtooth', 300); },
   alarm: () => { const t = c.currentTime; for (const [f, d] of [[659, 0], [831, 0.09], [988, 0.18]]) nada(f, t + d, 0.28, 0.12, 'square'); },

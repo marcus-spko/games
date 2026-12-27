@@ -1,16 +1,20 @@
 // Menyusup: penjaga berkeliling, cahaya lentera, dan kecurigaan. Murni hitungan tanpa gambar, supaya bisa diperiksa komputer apakah selalu ada jalan lolos.
 export const JANGKAU = 4.4, SUDUT = 0.64, LAJU_FINN = 2.5; // jangkauan lentera (m), setengah sudutnya (radian), laju mengendap (m/dtk)
 // tumpukan yang menghalangi cahaya [x, z, jari-jari]
-export const TUTUP = [[4.0, 1.25, 0.62], [4.9, 1.1, 0.78], [5.7, 1.2, 0.52], [9.15, 1.0, 0.80], [8.6, 1.1, 0.48], [9.5, 1.5, 0.56], [13.2, 0.95, 0.80], [14.15, 1.1, 0.64]];
-export const RUANG = [0.2, 16.8, -2.9, 3.2];
+const TUTUP_ARSIP = [[4.0, 1.25, 0.62], [4.9, 1.1, 0.78], [5.7, 1.2, 0.52], [9.15, 1.0, 0.80], [8.6, 1.1, 0.48], [9.5, 1.5, 0.56], [13.2, 0.95, 0.80], [14.15, 1.1, 0.64]];
+// dermaga besar pada malam hari (bab 2): tumpukan peti yang ditaruh game, dan kait tempat kunci pintu belakang tergantung
+export const PETI_D = [[21.4, 0.7, 0.80], [24.2, -1.3, 0.85], [26.4, 1.75, 0.80], [28.7, -0.35, 0.85]], KUNCI_D = [31.3, 0.9];
+export let TUTUP = TUTUP_ARSIP, RUANG = [0.2, 16.8, -2.9, 3.2]; export const aturRuang = (n) => { if (n === 'dermaga') { TUTUP = PETI_D; RUANG = [18.1, 33.4, -3.6, 3.6]; } else { TUTUP = TUTUP_ARSIP; RUANG = [0.2, 16.8, -2.9, 3.2]; } };
 // keliling: titik-titik, dan berapa lama berhenti di tiap titik
 const KELILING = {
   a: { L: [[2.5, -1.2, 0.9], [7.0, -1.2, 0.3], [7.0, 2.45, 0.9], [2.5, 2.45, 0.3]], mulai: 0 },
   b: { L: [[11.3, 2.45, 0.9], [11.3, -1.2, 0.3], [15.6, -1.2, 0.9], [15.6, 2.45, 0.3]], mulai: 3 },
+  da: { L: [[20.1, -1.5, 0.9], [25.4, 0.6, 0.3], [24.6, 2.6, 0.9], [20.1, 2.3, 0.3]], mulai: 1 }, db: { L: [[27.0, 0.6, 0.9], [27.0, -2.5, 0.3], [30.2, -2.3, 1.0], [30.2, 2.3, 0.4]], mulai: 2 }, dc: { L: [[22.8, -2.6, 0.9], [26.6, -2.6, 0.2], [26.6, 0.15, 0.9], [22.8, 0.15, 0.2]], mulai: 0 }, // dermaga: dc hanya ada bila penjaga muda tidak membantu
   c: { L: [[10.7, 2.6, 1.0], [10.7, -0.6, 0.2], [7.7, -0.6, 1.0], [10.7, -0.6, 0.2]], mulai: 0 }, // penjaga tambahan: memotong ruang tengah
 };
-export const penjagaBaru = (k, laju = 1.2) => { const q = KELILING[k], [x, z] = q.L[q.mulai], n = q.L[(q.mulai + 1) % q.L.length]; return { k, L: q.L, i: q.mulai, x, z, a: Math.atan2(n[0] - x, n[1] - z), diam: 0.6, laju, curiga: 0, tuju: null, jalan: 0 }; };
+export const penjagaBaru = (k, laju = 1.2, awal = KELILING[k].mulai) => { const q = KELILING[k], [x, z] = q.L[awal], n = q.L[(awal + 1) % q.L.length]; return { k, L: q.L, i: awal, x, z, a: Math.atan2(n[0] - x, n[1] - z), diam: 0.6, laju, curiga: 0, tuju: null, jalan: 0 }; };
 export const susunan = (tambahan, bantu = 0, sulit = false) => ['a', 'b', ...(tambahan ? ['c'] : [])].map((k) => penjagaBaru(k, bantu ? 0.95 : sulit ? 1.3 : 1.2)); // bantu = sesudah tiga kali ketahuan
+export const susunanD = (tambahan, bantu = 0, sulit = false, pulang = false) => ['da', 'db', ...(tambahan ? ['dc'] : [])].map((k) => penjagaBaru(k, bantu ? 0.95 : sulit ? 1.3 : 1.2, k === 'db' && pulang ? 0 : undefined)); // pulang = mengulang sesudah kunci diambil: penjaga di dekat tiang mulai dari ujung yang jauh
 const beda = (a, b) => ((a - b + Math.PI * 5) % (Math.PI * 2)) - Math.PI;
 // satu langkah waktu seorang penjaga; tuju = titik suara koin yang sedang diperiksa
 export function langkah(p, dt) {
