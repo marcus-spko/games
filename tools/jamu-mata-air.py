@@ -1,7 +1,7 @@
 """Membuat halaman uji Level 8 (lab/jamu-mata-air) dari Jamu Run yang tayang: python3 tools/jamu-mata-air.py
 app.js dan tampil.js dibuat dari lab/kejar-tuyul/app.js dan jaga.js. Tiap tambalan diperiksa supaya tidak diam-diam gagal."""
-import re, os
-D = os.path.dirname(os.path.abspath(__file__)) + '/../lab/'; V = 'v=2'; s = ''
+import re, os, jamu_bab2 as B2
+D = os.path.dirname(os.path.abspath(__file__)) + '/../lab/'; V = B2.V; s = ''
 def R(a, b, n=1):
     global s; assert s.count(a) == n, (a[:90], s.count(a)); s = s.replace(a, b)
 # ---------- tampil.js: gambar level jaga ----------
@@ -71,7 +71,7 @@ s = open(D + 'kejar-tuyul/app.js').read(); h = open(D + 'kejar-tuyul/index.html'
 R("import * as E from './engine.js?v=12'", "import * as E from '../kejar-tuyul/engine.js?v=12'"); R("import { buatJaga } from './jaga.js?v=12';", f"import {{ buatJaga }} from './tampil.js?{V}';"); s = re.sub(r"from '\./(bunyi|musik|bahasa|simpan|jaga|film|jaga-engine)\.js", r"from '../kejar-tuyul/\1.js", s); assert "from './bunyi" not in s
 R("'karung', 'mahkota'];", "'karung', 'mahkota', ...['arena8', 'pancuran', 'batu8', 'ucil_j', 'ketapel_j', 'sumbat_j'].map((n) => '../../jamu-mata-air/img/' + n)];"); R("I[n] = im; $('ov')", "I[n.split('/').pop()] = im; $('ov')")
 R("let VH = 8.8,", f"Object.assign(M, await (await fetch('../jamu-mata-air/img/meta.json?{V}')).json());\nlet VH = 8.8,")
-R("jr_maju", "ja_maju", 2); R("level = 1, pakai = false;", "level = 8, pakai = false; F.potret = false;"); R("if (!Q.get('uji')) setTimeout(() => simpanDiHP(12", "if (false) setTimeout(() => simpanDiHP(12"); R("'uji 8'", "'uji Level 8'")
+R("jr_maju", "ja_maju", 2); R("level = 1, pakai = false;", "level = 8, pakai = false; F.potret = false;"); R("if (!Q.get('uji')) setTimeout(() => simpanDiHP(13", "if (false) setTimeout(() => simpanDiHP(13"); R("'v13'", f"'v{V[2:]}'")
 R("const diJaga = () => level === 3 ||", "const diJaga = () => level === 8 || level === 3 ||"); R("mode === 'jaga' || (mode === 'end' && diJaga() && jg.s && !layarJudul)", "mode === 'jaga' || mode === 'title' || (mode === 'end' && diJaga() && jg.s && !layarJudul)", 2)
 R("  if (mode === 'jaga') { if (!paused) jg.update(dt);", "  if (mode === 'title' || (mode === 'end' && !layarJudul)) { jg.putarT(dt); T += dt; return; }\n  if (mode === 'jaga') { if (!paused) jg.update(dt);")
 R("selesai: selesaiJaga });", "selesai: selesaiJaga, judul: () => mode === 'title' });"); R("<small>Di level lari: ${K[k].k}</small>", "")
@@ -89,8 +89,8 @@ a, b = s.index("function title() {"), s.index("// latar menu: Bu Sari dari dekat
   show(`<div class="babak m9"><small>Uji Level 8 · bukan bagian dari game yang tayang</small><h2>Jaga Mata Air</h2><p>Alirkan air sampai desa. <b>Tuyul menyumbat dua pancuran dengan batu: halau mereka, buang batunya. Tabrak Si Sumbat dengan Jamu saat batunya terangkat.</b> Ucil menjaga sisi yang kamu tinggalkan.${maju.sulit ? ' Sulit: 3:20, musuh lebih banyak dan cepat.' : ' Biasa: 3:30.'}</p><div class="row"><button data-a="mulai9">Mulai</button><button class="g" data-a="tingkat">Tingkat: <b style="color:${maju.sulit ? '#ff9a7a' : '#ffd36b'}">${maju.sulit ? 'Sulit' : 'Biasa'}</b></button><button class="g" data-a="atur" aria-label="Pengaturan">⚙</button></div><a href="../jamu-bambu/">Ke uji Level 7</a></div>`); $('ov').classList.remove('dim'); }
 """ + s[b:]
 i = s.index("title(); requestAnimationFrame(loop);"); assert i > 0
-open(D + 'jamu-mata-air/app.js', 'w').write("// DIBUAT OTOMATIS oleh tools/jamu-mata-air.py dari lab/kejar-tuyul/app.js. Ubah skripnya, bukan berkas ini.\n" + s)
+s = B2.naskah(s, 8); open(D + 'jamu-mata-air/app.js', 'w').write("// DIBUAT OTOMATIS oleh tools/jamu-mata-air.py dari lab/kejar-tuyul/app.js. Ubah skripnya, bukan berkas ini.\n" + s)
 def H(a, b):
     global h; assert h.count(a) == 1, (a, h.count(a)); h = h.replace(a, b)
-H('<title>Jamu Run </title>', '<title>Jamu Run · uji Level 8</title>'); H('<meta charset="utf-8">', '<meta charset="utf-8"><base href="../kejar-tuyul/">'); H('src="app.js?v=12"', f'src="../jamu-mata-air/app.js?{V}"')
-gaya = re.search(r'\n?H\(\'</style></head>\', """(.*?)</style></head>"""\)', open(os.path.dirname(os.path.abspath(__file__)) + '/jamu-buto.py').read(), re.S).group(1); H('</style></head>', gaya + '@media (max-height: 420px), (max-width: 420px) { .h9 .rasa button { min-height: 36px; } .h9 { gap: 3px !important; padding: 7px 18px 8px !important; } .h9 #hasil textarea { height: 34px; } .h9 .row button { min-height: 42px; } .h9 p small { display: none; } }</style></head>'); open(D + 'jamu-mata-air/index.html', 'w').write(h); print('jadi', n1 // 1024, '+', len(s) // 1024, 'KB')
+H('<title>Jamu Run </title>', '<title>Jamu Run · uji Level 8</title>'); H('<meta charset="utf-8">', '<meta charset="utf-8"><base href="../kejar-tuyul/">'); H('src="app.js?v=13"', f'src="../jamu-mata-air/app.js?{V}"')
+gaya = re.search(r'\n?H\(\'</style></head>\', """(.*?)</style></head>"""\)', open(os.path.dirname(os.path.abspath(__file__)) + '/jamu-buto.py').read(), re.S).group(1); H('</style></head>', gaya + '@media (max-height: 420px), (max-width: 420px) { .h9 .rasa button { min-height: 36px; } .h9 { gap: 3px !important; padding: 7px 18px 8px !important; } .h9 #hasil textarea { height: 34px; } .h9 .row button { min-height: 42px; } .h9 p small { display: none; } }</style></head>'); h = B2.halaman(h, 8); open(D + 'jamu-mata-air/index.html', 'w').write(h); print('jadi', n1 // 1024, '+', len(s) // 1024, 'KB')

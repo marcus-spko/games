@@ -1,12 +1,12 @@
 """Membuat halaman uji Level 9 (lab/jamu-buto) dari Jamu Run yang tayang: python3 tools/jamu-buto.py
 Tampilan, tombol, dan bunyi disalin dari lab/kejar-tuyul/app.js lalu ditambal; tiap tambalan diperiksa supaya salah satu tidak diam-diam gagal."""
-import re, os
-D = os.path.dirname(os.path.abspath(__file__)) + '/../lab/'; s = open(D + 'kejar-tuyul/app.js').read(); h = open(D + 'kejar-tuyul/index.html').read(); V = 'v=3'
+import re, os, jamu_bab2 as B2
+D = os.path.dirname(os.path.abspath(__file__)) + '/../lab/'; s = open(D + 'kejar-tuyul/app.js').read(); h = open(D + 'kejar-tuyul/index.html').read(); V = B2.V
 def R(a, b, n=1):
     global s; assert s.count(a) == n, (a[:80], s.count(a)); s = s.replace(a, b)
 R("import * as E from './engine.js?v=12'", f"import * as E from './engine.js?{V}'"); s = re.sub(r"from '\./(bunyi|musik|bahasa|simpan|jaga|film|jaga-engine)\.js", r"from '../kejar-tuyul/\1.js", s); assert "from './bunyi" not in s
 R("'karung', 'mahkota'];", "'karung', 'mahkota', ...['k0', 'k1', 'k2', 'k3', 'tangan', 'kepala'].map((n) => '../../jamu-buto/img/' + n)];"); R("I[n] = im; $('ov')", "I[n.split('/').pop()] = im; $('ov')")
-R("jr_maju", "jb_maju", 2); R("level = 1, pakai = false;", "level = 9, pakai = false; F.potret = false;"); R("if (!Q.get('uji')) setTimeout(() => simpanDiHP(12", "if (false) setTimeout(() => simpanDiHP(12"); R("'uji 8'", "'uji Level 9'")
+R("jr_maju", "jb_maju", 2); R("level = 1, pakai = false;", "level = 9, pakai = false; F.potret = false;"); R("if (!Q.get('uji')) setTimeout(() => simpanDiHP(13", "if (false) setTimeout(() => simpanDiHP(13"); R("'v13'", f"'v{V[2:]}'")
 # latar: Buto berjalan, jadi latar bergeser walau pemain diam
 R("let x = -((cam.x * U * f) % w); if (x > 0) x -= w; x -= w * 0.12;", "let x = -(((cam.x + F.jalan) * U * f) % w); if (x > 0) x -= w; x -= w * 0.12;"); R("let x = -(((cam.x * U * f) + T * v * U) % w)", "let x = -((((cam.x + F.jalan) * U * f) + T * v * U) % w)"); R("hentiR: 0 };", "hentiR: 0, jalan: 0 };")
 R("if (s.L.pasar) { bianglala();", "if (s.L.pasar && !s.L.buto) { bianglala();"); R("if (!s.L.pasar) two((t) => layer('d', t), k); else untaian();", "if (!s.L.pasar) two((t) => layer('d', t), k); else if (!s.L.buto) untaian();")
@@ -56,9 +56,9 @@ R("if (level === 5) mulaiBabak(babak); else main(level); }", "if (level === 9) g
 a, b = s.index("function title() {"), s.index("// latar menu: Bu Sari dari dekat"); s = s[:a] + r"""function title() { mode = 'title'; layarJudul = false; paused = false; suasana(false); MS.putar('menu'); s = E.newGame(E.buildLevel(9, !!maju.sulit, maju.goyang || 'sedang')); F.sembunyi = true; F.zoom = F.zt = 1; const A = s.L.plats.at(-1); cam.x = A.x + A.w - 4; cam.y = A.y0 - 0.6; s.tu.x = A.x + A.w - 5.4; s.tu.taunt = true; for (const k of ['hud', 'ctl', 'hati', 'krtu']) $(k).classList.add('hide'); $('kali').classList.remove('ada');
   show(`<div class="babak m9"><small>Uji Level 9 · bukan bagian dari game yang tayang</small><h2>Punggung Buto</h2><p>Tiga tuyul menusuk punggung Buto. Naik lewat tangannya, lalu <b>tabrak tiap tuyul dengan Jamu saat ia pusing</b>. ${maju.sulit ? 'Sulit: 3 nyawa, 3 celeng, 4 tuyul berketapel, waktu lebih pendek.' : '5 nyawa. Kulit merah ikut bergerak, batu tidak.'}</p><div class="row"><button data-a="mulai9">Mulai</button><button class="g" data-a="tingkat">Tingkat: <b style="color:${maju.sulit ? '#ff9a7a' : '#ffd36b'}">${maju.sulit ? 'Sulit' : 'Biasa'}</b></button><button class="g" data-a="goyang">Goyangan: <b style="color:#ffd36b">${maju.goyang || 'sedang'}</b></button><button class="g" data-a="atur" aria-label="Pengaturan">⚙</button></div><a href="../kejar-tuyul/">Ke Jamu Run</a></div>`); }
 """ + s[b:]
-open(D + 'jamu-buto/app.js', 'w').write("// DIBUAT OTOMATIS oleh tools/jamu-buto.py dari lab/kejar-tuyul/app.js. Ubah skripnya, bukan berkas ini.\n" + s)
+s = B2.naskah(s, 9); open(D + 'jamu-buto/app.js', 'w').write("// DIBUAT OTOMATIS oleh tools/jamu-buto.py dari lab/kejar-tuyul/app.js. Ubah skripnya, bukan berkas ini.\n" + s)
 def H(a, b):
     global h; assert h.count(a) == 1, (a, h.count(a)); h = h.replace(a, b)
-H('<title>Jamu Run </title>', '<title>Jamu Run · uji Level 9</title>'); H('<meta charset="utf-8">', '<meta charset="utf-8"><base href="../kejar-tuyul/">'); H('src="app.js?v=12"', f'src="../jamu-buto/app.js?{V}"')
+H('<title>Jamu Run </title>', '<title>Jamu Run · uji Level 9</title>'); H('<meta charset="utf-8">', '<meta charset="utf-8"><base href="../kejar-tuyul/">'); H('src="app.js?v=13"', f'src="../jamu-buto/app.js?{V}"')
 H('</style></head>', """.rasa { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; } .rasa span { font: 700 14px system-ui; min-width: 170px; text-align: right; } .ov .rasa button { min-height: 44px; padding: 0 14px; font-size: 14px; } .ov .rasa .pilih { background: #ffb03a; color: #2a1604; } .h9 h2 { margin: 0; } .h9 { gap: 5px !important; padding: 10px 20px 12px !important; } .h9 #hasil { flex-direction: row; flex-wrap: wrap; justify-content: center; } .h9 #hasil small { width: 100%; font-size: 12px; } .h9 #hasil textarea { flex: 1; min-width: 200px; height: 44px; font-size: 11px; padding: 5px 8px; } .h9 #hasil button { min-height: 44px; } .m9 { max-width: min(560px, calc(var(--w) * .6)); margin-right: auto; margin-left: calc(var(--w) * .03); } .m9 .row { gap: 8px; } .ov .m9 button { padding: 0 13px; font-size: 14.5px; } .persegi .m9 { max-width: calc(var(--w) * .88); margin: 0 auto; } .persegi .rasa span { min-width: 100%; text-align: center; }
-</style></head>"""); open(D + 'jamu-buto/index.html', 'w').write(h); print('jadi', len(s) // 1024, 'KB')
+</style></head>"""); h = B2.halaman(h, 9); open(D + 'jamu-buto/index.html', 'w').write(h); print('jadi', len(s) // 1024, 'KB')
