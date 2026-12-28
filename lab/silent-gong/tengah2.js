@@ -1,10 +1,10 @@
 // Finn bab 2, bagian tambahan: mencari jejak di pasar pada siang hari, dan lantai dua kantor Harrow pada malam hari. Dipakai cerita2.js.
-import * as G from './app.js?v=15';
-import { F, C, setKabut, orang, pergi, hadap, kata, jeda } from './panggung.js?v=15';
-import { bubar, ket } from './cerita2.js?v=15';
-import { tahanGagal } from './awal1.js?v=15';
-import { JEJAK, PALSU, MALAM_, POLA } from './petunjuk2.js?v=15';
-import { T } from './mesin.js?v=15'; import { B } from '../juragan-3d/bahasa.js?v=15';
+import * as G from './app.js?v=16';
+import { F, C, setKabut, orang, pergi, hadap, kata, jeda } from './panggung.js?v=16';
+import { bubar, ket } from './cerita2.js?v=16';
+import { tahanGagal } from './awal1.js?v=16';
+import { JEJAK, PALSU, MALAM_, POLA } from './petunjuk2.js?v=16';
+import { T } from './mesin.js?v=16'; import { B } from '../juragan-3d/bahasa.js?v=16';
 const lantaiCakram = (warna, r) => { const m = new T.Mesh(new T.CircleGeometry(r, 18).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: warna, roughness: 0.25, transparent: true, opacity: 0, depthWrite: false })); m.renderOrder = 3; m.position.y = 0.022; return m; };
 
 // ---------- tetesan lilin: terlihat hanya dari dekat, dan ada dua jejak lain yang menyesatkan ----------
@@ -32,7 +32,7 @@ export async function lantaiDua() {
     const npc = [
       N(3.6, -0.15, 'meja', B('Meja makan', 'Dinner table'), 1, [['(Tiga piring, tiga cangkir. Dua kursi berdebu. Yang satu lagi dipakai tiap malam.)', '(Three plates, three cups. Two chairs are dusty. The other one is used every night.)'], ['(“Tiga mangkuk”, kata Nan. Ia membeli makan malam untuk orang yang tidak pernah datang.)', '(“Three bowls,” Nan said. He buys dinner for people who never come.)', 'sakit']], [[3.6, 0.85, -1.7], [2.9, 1.75, 1.3]]),
       N(1.3, -2.2, 'rak', B('Potret dan kerang', 'Portrait and shells'), 0, [['(Seorang perempuan yang sedang tertawa. Seorang anak yang bergerak waktu dilukis, jadi mukanya kabur.)', '(A woman, laughing. A child who moved while they painted her, so her face is a blur.)'], ['(Kerang-kerangnya diberi tanggal. Yang terakhir tiga tahun lalu.)', '(The shells have dates on them. The last one is three years old.)', 'sakit']], [[1.25, 1.75, -3.1], [1.1, 1.8, -0.7]]),
-      N(10.35, -1.35, 'tidur', B('Tempat tidur kecil', 'The little bed'), 1, [['(Seprainya baru dicuci. Ada batu hangat di bawah selimut.)', '(Fresh sheets. There is a warm stone under the blanket.)'], ['(Seseorang menghangatkan tempat tidur ini. Malam ini.)', '(Someone warmed this bed. Tonight.)', 'takut']], [[10.4, 0.75, -2.3], [9.7, 1.65, 0.5]]),
+      N(10.35, -1.35, 'tidur', B('Tempat tidur kecil', 'The little bed'), 1, [['(Seprainya baru dicuci. Ada batu hangat di bawah selimut.)', '(Fresh sheets. There is a warm stone under the blanket.)'], ['(Seseorang menghangatkan tempat tidur ini. Malam ini.)', '(Someone warmed this bed. Tonight.)', 'takut']], [[10.3, 0.95, -2.0], [9.7, 2.0, 2.1]]),
       N(9.35, -0.6, 'bebek', B('Bebek kayu', 'Wooden duck'), 0, [['(Bebek kayu beroda. Rodanya sering dipakai. Dulu.)', '(A wooden duck on wheels. The wheels have seen a lot of use. Once.)'], ['(Rowan akan suka orang ini. Itu bagian yang paling buruk.)', '(Rowan would have liked this man. That is the worst part.)', 'sakit']], [[9.35, 0.25, -0.95], [9.0, 0.9, 1.1]]),
       N(14.1, -1.55, 'teropong', B('Teropong', 'Telescope'), 0, [['(Diarahkan ke laut, bukan ke pelabuhan. Ke titik yang sama, sampai kakinya meninggalkan bekas di lantai.)', '(Aimed at the sea, not at the harbour. At one single spot, for so long that its feet have marked the floor.)']], [[14.2, 1.1, -2.3], [12.9, 1.6, 0.3]]),
       N(12.0, -1.95, 'bagan', B('Bagan di dinding', 'Chart on the wall'), 1, [['(Bukan peta laut. Ini catatan. Malam demi malam, berminggu-minggu.)', '(This is no sea chart. It is a record. Night after night, for weeks.)']], [[12.0, 1.75, -3.1], [11.6, 1.75, -0.6]], { r: 1.6, lanjut: async () => { if (!J.bukti.includes('bagan')) { await bacaBagan(); await kata(F, '(Makin tebal lilinnya, makin jelas suaranya. Ia mencobanya sedikit demi sedikit, dan tidak seorang pun sadar gongnya makin pelan.)', '(The thicker the wax, the clearer the voices. He tried it little by little, and no one noticed the gong was getting softer.)', { ek: 'takut' }); await kata(F, '(Lalu ia butuh satu malam yang benar-benar diam.)', '(And then he needed one night of real silence.)', { ek: 'tekad' }); await G.bukti('bagan'); G.simpan(); } } }),
@@ -43,7 +43,7 @@ export async function lantaiDua() {
   }
   await dalamLemari(f); await G.gelap(false);
   const kr = await G.pilihan([['Dengarkan kerangnya', 'Listen to the shell', 'dengar', B('Hanya sebentar', 'Only for a moment')], ['Biarkan', 'Leave it', 'biar', B('Itu bukan milikmu', 'It is not yours')]]); J.kerang = kr;
-  if (kr === 'dengar') { await G.jalanKe(f, 13.0, -1.35, 2.6); f.arahT = 2.3; f.pose({ lx: 0.35, hz: 0.35, ax: -0.9 }, 8); G.kamera([13.3, 1.05, -1.6], [12.5, 1.4, 0.4], 3, true); await kata(F, '(Laut. Hanya laut.)', '(The sea. Only the sea.)', { ek: 'biasa' }); G.MS.putar(null); await jeda(1.1); G.bunyi('duk'); await kata(F, '(…Lalu laut itu menarik napas, seperti orang yang mau bicara.)', '(…And then the sea breathed in, like someone about to speak.)', { ek: 'takut' }); f.pose({ hx: -0.15, ax: -0.9, bx: -0.9 }, 22); await jeda(0.4); }
+  if (kr === 'dengar') { await G.jalanKe(f, 13.0, -1.35, 2.6); f.arahT = 2.3; f.pose({ lx: 0.35, hz: 0.35, ax: -0.9 }, 8); G.kamera([13.2, 1.2, -1.6], [12.4, 1.6, 1.1], 3, true); await kata(F, '(Laut. Hanya laut.)', '(The sea. Only the sea.)', { ek: 'biasa' }); G.MS.putar(null); await jeda(1.1); G.bunyi('duk'); await kata(F, '(…Lalu laut itu menarik napas, seperti orang yang mau bicara.)', '(…And then the sea breathed in, like someone about to speak.)', { ek: 'takut' }); f.pose({ hx: -0.15, ax: -0.9, bx: -0.9 }, 22); await jeda(0.4); }
   else await kata(F, '(Aku mencuri dari orang yang punya. Yang ini tidak punya apa-apa lagi.)', '(I steal from people who have something. This one has nothing left.)', { ek: 'sakit' });
   f.pose({}); await kata(F, '(Aku datang mencari penjahat. Yang kutemukan seorang ayah.)', '(I came looking for a villain. I found a father.)', { ek: 'sakit' }); await kata(F, '(Rowan tetap dibius. Kotanya tetap hampir hilang. Dua-duanya benar, dan itu yang menyebalkan.)', '(Rowan was still drugged. The city was still almost lost. Both things are true, and that is the annoying part.)', { ek: 'tekad' }); await G.gelap(true);
 }

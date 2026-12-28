@@ -14,7 +14,7 @@ const KELILING = {
 };
 export const penjagaBaru = (k, laju = 1.2, awal = KELILING[k].mulai) => { const q = KELILING[k], [x, z] = q.L[awal], n = q.L[(awal + 1) % q.L.length]; return { k, L: q.L, i: awal, x, z, a: Math.atan2(n[0] - x, n[1] - z), diam: 0.6, laju, curiga: 0, tuju: null, jalan: 0 }; };
 export const susunan = (tambahan, bantu = 0, sulit = false) => ['a', 'b', ...(tambahan ? ['c'] : [])].map((k) => penjagaBaru(k, bantu ? 0.95 : sulit ? 1.3 : 1.2)); // bantu = sesudah tiga kali ketahuan
-export const susunanD = (tambahan, bantu = 0, sulit = false, pulang = false) => ['da', 'db', ...(tambahan ? ['dc'] : [])].map((k) => penjagaBaru(k, bantu ? 0.95 : sulit ? 1.3 : 1.2, k === 'db' && pulang ? 0 : undefined)); // pulang = mengulang sesudah kunci diambil: penjaga di dekat tiang mulai dari ujung yang jauh
+export const susunanD = (tambahan, bantu = 0, sulit = false, pulang = false) => ['da', 'db', ...(tambahan ? ['dc'] : [])].map((k) => penjagaBaru(k, bantu ? 1.0 : sulit ? 1.65 : 1.5, k === 'db' && pulang ? 0 : undefined)); // pulang = mengulang sesudah kunci diambil: penjaga di dekat tiang mulai dari ujung yang jauh
 const beda = (a, b) => ((a - b + Math.PI * 5) % (Math.PI * 2)) - Math.PI;
 // satu langkah waktu seorang penjaga; tuju = titik suara koin yang sedang diperiksa
 export function langkah(p, dt) {

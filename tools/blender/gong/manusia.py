@@ -46,10 +46,10 @@ SK = C['tinggi'] / (P[[i for f in Gp['body'] for i in f]][:, 1].max() - J0('grou
 X_ = 'expression/units/asian/'; two = lambda a: [X_ + a.replace('*', 'left'), X_ + a.replace('*', 'right')]
 EKS = {k: sum(w * sum(tgt(q) for q in (two(n) if '*' in n else [n if '/' in n else X_ + n])) for w, n in L) * SK for k, L in dict(
     kedip=[(1.0, 'eye-*-closure')],
-    marah=[(1.15, 'eyebrows-*-down'), (.35, 'eye-*-slit'), (.6, 'nose-compression'), (.55, 'mouth-compression'), (.35, 'mouth-depression')],
-    takut=[(1.1, 'eyebrows-*-inner-up'), (.5, 'eyebrows-*-up'), (.95, 'eye-*-opened-up'), (.12, 'mouth-open'), (.55, 'mouth-depression-retraction')],
-    heran=[(1.15, 'eyebrows-*-up'), (.4, 'eyebrows-*-extern-up'), (.6, 'eye-*-opened-up'), (.20, 'mouth-open')],
-    senang=[(1.0, 'mouth-corner-puller'), (.30, 'eye-*-slit'), (.25, 'eyebrows-*-extern-up'), (.12, 'mouth-open')],
+    marah=[(.90, 'eyebrows-*-down'), (-.30, 'eyebrows-*-extern-up'), (.35, 'eye-*-slit'), (.6, 'nose-compression'), (.55, 'mouth-compression'), (.35, 'mouth-depression')],
+    takut=[(.75, 'eyebrows-*-inner-up'), (.20, 'eyebrows-*-up'), (.75, 'eye-*-opened-up'), (.12, 'mouth-open'), (.55, 'mouth-depression-retraction')],
+    heran=[(.60, 'eyebrows-*-up'), (.45, 'eye-*-opened-up'), (.20, 'mouth-open')],
+    senang=[(1.0, 'mouth-corner-puller'), (.30, 'eye-*-slit'), (.12, 'eyebrows-*-up'), (.12, 'mouth-open')],
     bicara=[(.50, 'mouth-open'), (.15, 'mouth-protusion')]).items()}
 W8 = json.load(open(MH + '/rigs/default_weights.mhw'))['weights']; KEL = {'pinggul': 'root pelvis spine05'.split(), 'perut': 'spine04 spine03'.split(), 'dada': 'spine02 spine01 breast clavicle shoulder01'.split(), 'leher': 'neck01 neck02 neck03'.split(), 'lengan': 'upperarm01 upperarm02'.split(), 'hasta': 'lowerarm01 lowerarm02'.split(), 'tangan': ['wrist', 'metacarpal', 'finger'], 'paha': 'upperleg01 upperleg02'.split(), 'betis': 'lowerleg01 lowerleg02'.split(), 'kaki': ['foot', 'toe']}
 NT = ['pinggul', 'perut', 'dada', 'leher', 'kepala'] + [k + s for k in ('lengan', 'hasta', 'tangan', 'paha', 'betis', 'kaki') for s in 'LR']; WB = np.zeros((len(P), len(NT)))
@@ -223,11 +223,13 @@ if N == 'ringer': # rambut basah menjuntai dan janggut rumput laut
 TWR = globals().get('TWR'); LUAR and rambut_(); tumpah('rambut', tul=TWR[0] if TWR else ('kepala',), W=TWR[1] if TWR else None)
 # alis: bentuknya dari C['alisb']: naik (ujung luar naik), lengkung, tebal, turun (meter), panjang, belah (sisi, letak) untuk bekas luka
 AB = dict(naik=0., lengkung=1., tebal=1., turun=0., panjang=1., belah=None); AB.update(C.get('alisb', {})); nal = int(80 * C['lebat'])
+# punggung alis yang wajar: pangkal di atas sudut dalam mata, puncak di dua pertiga panjang, lalu ekornya turun ke sudut luar mata. Dulu ekornya naik sampai pelipis (dikoreksi dr. Marcus, 28 Des 2026)
+ALK = lambda t: (.0040 + .0008 * WNT) * math.sin(min(1, t / .64) * 1.5708) if t < .64 else (.0040 + .0008 * WNT) - (.0078 - .0010 * WNT) * ((t - .64) / .36) ** 1.5
 for s in (1, -1):
     for i in range(nal):
-        t = i / (nal - 1); x = s * (.013 + .046 * AB['panjang'] * t) * KC_ ** .6; y = ME_[1] - AB['turun'] + (.0215 + .0085 * AB['lengkung'] * math.sin(min(1, t * 1.15) * 1.9) - .006 * t * t + AB['naik'] * .013 * (t - .25)) * KC_ ** .6 + r.uniform(-.0034, .0034) * AB['tebal'] * (1 - .6 * t) * (1.35 if C['lebat'] > 1.2 else .7 if WNT else 1); an = 1.0 - 1.0 * t + r.uniform(-.2, .2) + AB['naik'] * .35; Q = []
+        t = i / (nal - 1); x = s * (.0125 + .0345 * AB['panjang'] * t) * KC_ ** .6; y = ME_[1] - AB['turun'] + (.0158 + AB['lengkung'] * ALK(t) + AB['naik'] * .010 * (t - .25)) * KC_ ** .6 + r.uniform(-.0030, .0030) * AB['tebal'] * (1 - .72 * t * t) * (1.25 if C['lebat'] > 1.2 else .7 if WNT else 1); an = 1.05 - 1.55 * min(1, t * 1.25) + .15 * max(0, t - .8) + r.uniform(-.16, .16) + AB['naik'] * .25; pj = 1 - .35 * t; Q = []
         if AB['belah'] and s == AB['belah'][0] and abs(t - AB['belah'][1]) < .055: continue
-        for w in (0, .5, 1): xx, yy = x + s * math.cos(an) * w * .010, y + math.sin(an) * w * .008; Q.append((xx, yy, depanZ(xx, yy) + .0006 + (.0012 + .0025 * (N == 'kapten')) * w))
+        for w in (0, .5, 1): xx, yy = x + s * math.cos(an) * w * .0092 * pj, y + math.sin(an) * w * .0072 * pj; Q.append((xx, yy, depanZ(xx, yy) + .0006 + (.0012 + .0025 * (N == 'kapten')) * w))
         lokan(Q, .0008, .7, 3)
 tumpah('alis', BL, raut=True)
 JB = N == 'kapten' or DATA.get('janggut'); LJ = 1. if N == 'kapten' else DATA.get('janggut', 1.) # panjang janggut

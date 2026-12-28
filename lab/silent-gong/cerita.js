@@ -1,9 +1,9 @@
 // Cerita uji main: satu malam di Port Saffron. Tiap bagian bisa dimulai sendiri, jadi simpanan cukup mencatat nomor bagiannya.
-import * as G from './app.js?v=15';
-import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, siap, kotakB, laga, liar, kata, jeda } from './panggung.js?v=15';
-import { bab2, bubar } from './cerita2.js?v=15';
-import { bab3 } from './cerita3.js?v=15';
-import { siang, menara, atapKota } from './awal1.js?v=15'; import { lenteraKabut, pasangLentera, buangLentera } from './malam.js?v=15';
+import * as G from './app.js?v=16';
+import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, siap, kotakB, laga, liar, kata, jeda } from './panggung.js?v=16';
+import { bab2, bubar } from './cerita2.js?v=16';
+import { bab3 } from './cerita3.js?v=16';
+import { siang, menara, atapKota } from './awal1.js?v=16'; import { lenteraKabut, pasangLentera, buangLentera } from './malam.js?v=16';
 
 const BAGIAN = [
   // 0 ─ tawaran dan persiapan · 1 ─ menara gong · 2 ─ kejar-kejaran di atap (awal1.js)
