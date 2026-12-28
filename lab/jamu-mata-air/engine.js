@@ -8,7 +8,7 @@ export const MUSUH = { tuyul: { hp: 3, v: 1.75, r: 0.38, xp: 1 }, celeng: { hp: 
 const ada = (s, k) => s.kartu[k] || 0, H = Math.hypot, jepit = (v, a, b) => Math.max(a, Math.min(b, v));
 export function baru(rnd = Math.random, sulit = false) {
   return { delapan: true, sulit, batas: sulit ? S8.batasSulit : S8.batas, t: 0, fase: 'main', it: 0, rnd, p: { x: 0, y: -2.2, vx: 0, vy: 0, dir: 1, jalan: 0, kena: 0, inv: 0, duduk: 0, kilat: 0, kx: 1, ky: 0 }, jamu: J.botol, air: 0, titik: TITIK.map((q, i) => ({ ...q, i, batu: 0, aliran: 1, bong: 0, sumbat: false })),
-    ucil: { x: 1.4, y: -1.6, dir: 1, jaga: 1, cd: 1, bong: 0, jalan: 0, tembak: 0, vx: 0, vy: 0 }, xp: 0, lv: 0, kartu: { kunyit: 1 }, pilih: null, m: [], bot: [], batu: [], peluru: [], padi: [], cd: { kunyit: 0.5, kentongan: 3, selendang: 0.8 }, api: 0, ev: [], jatuh: 0, tumpas: 0, dini: 0, usir: 0, ke: 0, bongkar: 0, mati2: 0, sp: { tuyul: 2.2, celeng: 9, kelelawar: 6, ketapel: 5 }, sisi: 0, id: 1 };
+    ucil: { x: 1.4, y: -1.6, dir: 1, jaga: 1, cd: 1, bong: 0, jalan: 0, tembak: 0, vx: 0, vy: 0 }, xp: 0, lv: 0, kartu: { kunyit: 1 }, pilih: null, m: [], bot: [], batu: [], peluru: [], padi: [], cd: { kunyit: 0.5, kentongan: 3, selendang: 0.8 }, api: 0, ev: [], jatuh: 0, tumpas: 0, ucilTumpas: 0, dini: 0, usir: 0, ke: 0, bongkar: 0, mati2: 0, sp: { tuyul: 2.2, celeng: 9, kelelawar: 6, ketapel: 5 }, sisi: 0, id: 1 };
 }
 export const sumbatKini = (s) => s.m.find((m) => m.j === 'sumbat' && !m.mati);
 export const terbuka = (m) => m.st === 'buka'; // hanya saat ia duduk dan batunya terangkat
@@ -72,7 +72,7 @@ function ucil(s, dt) {
   let b = null, r = S8.ucilJauh; for (const m of s.m) if (!m.mati && m.j !== 'sumbat') { const e = H(m.x - u.x, m.y - u.y) - (m.bawa ? 1.2 : 0); if (e < r) { r = e; b = m; } }
   u.cd -= dt; if (b) { if (d <= 0.6) u.dir = Math.sign(b.x - u.x) || 1; if (u.cd <= 0) { u.cd = S8.ucilTembak; u.tembak = 0.25; s.peluru.push({ x: u.x, y: u.y, m: b, t: 0, T: 0.12 + Math.max(0, r) * 0.045, x0: u.x, y0: u.y }); s.ev.push({ k: 'ucilTembak' }); } }
   else if (d <= 0.6 && q.batu > 0 && !q.sumbat) { u.kerja = true; if ((u.bong += dt) >= S8.ucilBongkar) { u.bong = 0; lepasBatu(s, q, 1); } }
-  for (const e of s.peluru) { e.t += dt; e.x = e.x0 + (e.m.x - e.x0) * e.t / e.T; e.y = e.y0 + (e.m.y - e.y0) * e.t / e.T; if (e.t >= e.T) { e.habis = true; if (!e.m.mati) { luka(s, e.m, S8.ucilLuka); s.ev.push({ k: 'kenaKetapel', x: e.m.x, y: e.m.y }); } } } s.peluru = s.peluru.filter((e) => !e.habis);
+  for (const e of s.peluru) { e.t += dt; e.x = e.x0 + (e.m.x - e.x0) * e.t / e.T; e.y = e.y0 + (e.m.y - e.y0) * e.t / e.T; if (e.t >= e.T) { e.habis = true; if (!e.m.mati) { luka(s, e.m, S8.ucilLuka); if (e.m.mati) s.ucilTumpas++; s.ev.push({ k: 'kenaKetapel', x: e.m.x, y: e.m.y, tumpas: !!e.m.mati, n: s.ucilTumpas }); } } } s.peluru = s.peluru.filter((e) => !e.habis);
 }
 function musuh(s, m, dt) {
   const { p } = s, b = MUSUH[m.j], SU = s.sulit, dp = H(p.x - m.x, p.y - m.y) || 0.01, tw = ada(s, 'temulawak'), rU = tw ? 1.7 + tw * 0.55 : 0; m.silau = Math.max(0, (m.silau || 0) - dt); m.api = Math.max(0, m.api - dt); let sl = 1;

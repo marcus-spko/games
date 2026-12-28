@@ -1,6 +1,6 @@
 // DIBUAT OTOMATIS oleh tools/jamu-mata-air.py dari lab/kejar-tuyul/jaga.js. Ubah skripnya, bukan berkas ini.
 // Jamu Run, level Jaga — tampilan. Kamera miring 35 derajat; gambar dari tools/blender/kejar/jaga_aset.py.
-import * as G from './engine.js?v=1';
+import * as G from './engine.js?v=2';
 export function buatJaga(D) { // D: alat bersama dari app.js
   const { X, I, M, spr, mk, GW, GC, GS, GD, GB, VIG, bun, sfx, buzz } = D; const SP = 0.5736, CP = 0.8192, VJ = 9.6; let s = null, U = 1, W = 1, H = 1, T = 0, cam = { x: 0, y: 0, sh: 0 }, P = [], beku = 0, joy = null, td = 0, akhir = 0, uji = {}, LM = null, tertunda = 0, hati = 0, sudahAkhir = false; const URUT = [...Array(20).keys()].sort((a, b) => ((a * 7) % 20) - ((b * 7) % 20));
   const GX = (x) => W / 2 + (x - cam.x) * U, GY = (y, z = 0) => H * 0.53 - ((y - cam.y) * SP + z * CP) * U;
@@ -16,7 +16,7 @@ export function buatJaga(D) { // D: alat bersama dari app.js
     case 'pasang': sfx('smash', 0.4, 0.1); tulis(`Batu ${e.n}/5`, e.x, e.y, e.n >= 4 ? '#ff8f7a' : '#ffd9a0', 1.1); percik(e.x, e.y, 0.4, 8, GB, 3); if (!uji.batu) { uji.batu = 1; kata('Batu menyumbat pancuran! Berdiri di dekatnya untuk membuangnya', 3.4); } break;
     case 'penuh': kata(`Pancuran ${e.i ? 'kanan' : 'kiri'} tersumbat!`, 2.2); sfx('bad', 0.7); buzz(60); cam.sh = Math.max(cam.sh, 0.2); break; case 'kering': kata('Tidak ada air mengalir! Air desa surut', 2.4); sfx('horn', 0.4); break;
     case 'bongkar': bun('langkah'); sfx('coin', 0.35, 0.05); for (let i = 0; i < e.n; i++) add({ im: 'batu8', x: e.x, y: e.y - 0.3, z: 0.6, vx: (Math.random() - 0.5) * 5, vy: -1.5 - Math.random() * 2, vz: 5 + Math.random() * 2, g: 14, s: 0.55, l: 0.9, a: 1.6 }); percik(e.x, e.y, 0.5, 7, GB, 3.4); if (e.habis) { bun('naik'); tulis('Lancar!', e.x, e.y, '#9ff0ff', 1.1); cincin(e.x, e.y, 2, '#9ff0ff', 0.5); } break;
-    case 'ucilTembak': sfx('draw', 0.16, 0.1); break; case 'kenaKetapel': percik(e.x, e.y, 0.5, 4, GW, 2.4, 9, 0.35, 0.16); break;
+    case 'ucilTembak': sfx('draw', 0.16, 0.1); break; case 'kenaKetapel': percik(e.x, e.y, 0.5, e.tumpas ? 9 : 4, GW, 2.4, 9, 0.35, 0.16); if (e.tumpas) { tulis(e.n % 10 ? 'Ucil!' : `Ucil: ${e.n} tuyul!`, e.x, e.y, '#a8ffc0', e.n % 10 ? 0.8 : 1.6); cincin(e.x, e.y, 1.1, '#8ff0a8', 0.35); } break;
     case 'ketapel': if (!uji.ketapel) { uji.ketapel = 1; kata('Awas ketapel hijau! Menyingkir dari garis merah', 3); } break; case 'bidikK': bun('bidik'); break; case 'tembakK': bun('tembak'); break;
     case 'sumbat': sfx('horn'); buzz(80); cam.sh = 0.3; kata(uji.sumbat ? 'Si Sumbat datang lagi!' : 'Si Sumbat datang! Ia akan menduduki pancuran', uji.sumbat ? 2 : 4.2); uji.sumbat = 1; break;
     case 'dudukS': bun('patah'); sfx('smash'); cam.sh = 0.45; buzz(90); percik(e.x, e.y, 0.3, 20, GB, 6); cincin(e.x, e.y, 2.6, '#9ff0ff', 0.5); kata('Ia menahan airnya! Tunggu batunya terangkat', 2.4); break;
