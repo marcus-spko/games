@@ -1,6 +1,6 @@
 from vid import *
 # nama, level, viewport, mulai (detik bot), lama, crop x0, lebar crop (css)
-SH=[('lari',10,900,620,19.2,3.9,20,583),('sulur',7,900,620,3.55,2.3,55,583),('kerbau',6,900,620,18.9,2.0,120,583),('tabrak',6,900,620,27.9,2.2,170,583),('buto',9,900,620,38.3,3.7,190,583),('raja',10,770,766,62.6,6.2,88,640)]
+SH=[('lari',10,900,620,19.2,3.9,20,583),('sulur',7,900,620,3.55,2.3,55,583),('kerbau',6,900,620,18.9,2.0,120,583),('tabrak',6,900,620,27.9,2.2,170,583),('buto',9,900,620,38.3,3.7,190,583),('raja',10,770,766,62.15,6.7,88,640)]
 if len(sys.argv)>1: SH=[q for q in SH if q[0] in sys.argv[1].split(',')]
 with sync_playwright() as p:
     b=p.chromium.launch(); LOG=json.load(open('/tmp/jb/bun.json')) if os.path.exists('/tmp/jb/bun.json') else {}

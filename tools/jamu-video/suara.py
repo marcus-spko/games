@@ -20,17 +20,16 @@ if r['sr']!=R:
 N=int(R*(AKHIR+.9)); m=np.zeros(N); bar=len(D['lari'])/16; tt=np.arange(N)/R
 def pasang(lagu,dari_bar,a,z,v=1,redup=.05):
     i=int(a*R); n=int((z-a)*R); y=np.take(D[lagu],np.arange(n)+int(dari_bar*bar),mode='wrap')*v; e=np.minimum(1,np.minimum(np.arange(n)/300,(n-np.arange(n))/(redup*R))); m[i:i+n]+=(y*e)[:N-i]
-pasang('lari',0,0,D0,1,.25)                       # musik berhenti saat Raja mengangkat batu
-pasang('lari',8,HIT,AKHIR-B*0.02,1.12,.1)         # masuk lagi tepat saat batu dipukul balik
+pasang('lari',1,0,AKHIR,1,.02)                    # satu lagu utuh, birama 1 sampai 15, tidak pernah berhenti
+from scipy.signal import butter,sosfilt
+i0,i1=int(D0*R),int(HIT*R); rendah=sosfilt(butter(2,650,'low',fs=R,output='sos'),m); k=np.zeros(N); L0=int(.35*R); k[i0:i0+L0]=np.linspace(0,1,L0); k[i0+L0:i1]=1-.55*np.linspace(0,1,i1-i0-L0)**2; k[i1:i1+int(.03*R)]=np.linspace(.45,0,int(.03*R)); m=m*(1-k)+rendah*1.25*k   # teredam selama Raja mengangkat batu, lalu terbuka lagi
 def gong(t0,v,f=72):
     i=int(t0*R); n=min(N-i,int(5*R)); t=np.arange(n)/R; y=sum(k*np.sin(2*np.pi*f*h*t)*np.exp(-t/d) for h,k,d in((1,1,2.0),(1.014,.7,1.8),(2.02,.35,1.1),(2.76,.2,.7)))*np.minimum(1,t/.012); m[i:i+n]+=v*y
-gong(0,.10); gong(HIT,.13); gong(E0,.12); gong(AKHIR-.02,.10,72)
-# dengung rendah dan detak jantung selama hening
-g=(tt>D0)&(tt<HIT); m+=g*.035*np.sin(2*np.pi*55*tt)*np.clip((tt-D0)/1.2,0,1)
-for k in range(3):
-    for dd,v in((0,.30),(.17,.2)):
-        a=D0+.62+k*.58+dd
-        if a<HIT-.05: i=int(a*R); t=np.arange(int(.2*R))/R; m[i:i+len(t)]+=v*np.sin(2*np.pi*(62*t-60*t*t))*np.exp(-t/.05)
+gong(0,.10); gong(HIT,.11); gong(E0,.12); gong(AKHIR-.02,.10,72)
+for j in range(12):                                # tabuhan makin rapat menuju pukulan
+    a=HIT-(12-j)*B/8
+    if j%2 and j<8: continue
+    i=int(a*R); t=np.arange(int(.22*R))/R; m[i:i+len(t)]+=(.10+.016*j)*np.sin(2*np.pi*(78*t-70*t*t))*np.exp(-t/.06)
 x=np.zeros(N); x[:min(N,len(D['x']))]=D['x'][:N]; y=m*.62+x*.85; y=np.tanh(y*1.25)/1.1; e=np.minimum(1,(N-np.arange(N))/(.7*R)); y*=e; y*=.89/np.abs(y).max()
 w=wave.open('/tmp/jb/ajakan.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((y*32767).astype('<i2').tobytes()); w.close()
-print('lama',N/R,'D0',round(D0,2),'HIT',round(HIT,2),'RAM',round(RAM,2),'E0',round(E0,2)); print('keras tiap detik',[round(float(np.sqrt((y[i*R:(i+1)*R]**2).mean())),3) for i in range(int(N/R))])
+print('lama',N/R,'D0',round(D0,2),'HIT',round(HIT,2),'RAM',round(RAM,2),'E0',round(E0,2)); q=[float(np.sqrt((y[int(t*R):int((t+.25)*R)]**2).mean())) for t in np.arange(0,AKHIR-.3,.25)]; print('paling pelan per 0,25 dtk',round(min(q),3),'di',round(q.index(min(q))*.25,2),'median',round(float(np.median(q)),3)); print('keras tiap detik',[round(float(np.sqrt((y[i*R:(i+1)*R]**2).mean())),3) for i in range(int(N/R))])
