@@ -19,6 +19,7 @@ export const bunyi = {
   tarik: () => { const t = c.currentTime; for (let i = 0; i < 4; i++) desis(t + i * 0.07, 0.03, 0.05, 900 + i * 220, 0, 4); },
   panah: () => { const t = c.currentTime; nada(640, t, 0.08, 0.14, 'triangle', 170); desis(t, 0.2, 0.16, 3000, 800); },
   tepat: (n = 0) => { const t = c.currentTime, k = 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][n] / 12); nada(1319 * k, t, 0.22, 0.14, 'triangle'); nada(1976 * k, t + 0.05, 0.3, 0.09); },
+  kotak: (n = 0) => { const t = c.currentTime, f = [784, 988, 1175, 1568][n]; nada(f, t, 0.9, 0.11); nada(f * 3.01, t, 0.35, 0.03); nada(f * 5.4, t, 0.12, 0.012); }, // kotak musik
   tahan: () => { const t = c.currentTime; nada(310, t, 0.12, 0.16, 'square', 240); desis(t, 0.08, 0.2, 1700, 900, 2); },
   luka: () => { const t = c.currentTime; nada(150, t, 0.2, 0.34, 'sine', 52); desis(t, 0.12, 0.26, 700, 200, 0.7, 'lowpass'); },
   geram: () => { const t = c.currentTime; nada(98, t, 0.5, 0.16, 'sawtooth', 72); desis(t, 0.45, 0.1, 420, 200); },

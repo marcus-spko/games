@@ -1,11 +1,11 @@
 // Finn bab 1, bagian awal: tawaran di siang hari, persiapan, menara gong saat senja, lalu kejar-kejaran di atap. Dipakai cerita.js.
-import * as G from './app.js?v=16';
-import { bubar, ket } from './cerita2.js?v=16';
-import { F, W, setKabut, orang, pergi, hadap, kamDua, kata, jeda } from './panggung.js?v=16';
-import { kejar, tahanLepas } from './aksi.js?v=16';
-import { bebek } from './bebek.js?v=16';
-import { deritG } from './dunia.js?v=16';
-import { T } from './mesin.js?v=16'; import { B } from '../juragan-3d/bahasa.js?v=16';
+import * as G from './app.js?v=17';
+import { bubar, ket } from './cerita2.js?v=17';
+import { F, W, setKabut, orang, pergi, hadap, kamDua, kata, jeda } from './panggung.js?v=17';
+import { kejar, tahanLepas } from './aksi.js?v=17';
+import { bebek } from './bebek.js?v=17';
+import { deritG } from './dunia.js?v=17';
+import { T } from './mesin.js?v=17'; import { B } from '../juragan-3d/bahasa.js?v=17';
 const R_ = 'rowan', X = 'anon', penjaga = (x, z, a) => { const o = G.masuk(new G.Sosok('jaga')); o.taruh(x, z, a); return o; }, dari = async (o, ...isi) => { G.AKTOR.jaga = o; await kata('jaga', ...isi); delete G.AKTOR.jaga; };
 
 // ---------- 0: pembuka, tawaran, persiapan ----------
