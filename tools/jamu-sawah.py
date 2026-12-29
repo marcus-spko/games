@@ -7,7 +7,7 @@ def R(a, b, n=1):
 R("import * as E from './engine.js?v=12'", f"import * as E from './engine.js?{V}'"); s = re.sub(r"from '\./(bunyi|musik|bahasa|simpan|jaga|film|jaga-engine)\.js", r"from '../kejar-tuyul/\1.js", s); assert "from './bunyi" not in s
 R("'karung', 'mahkota'];", "'karung', 'mahkota', 'cerita/lf_sawah', ...['q0', 'q1', 'q2', 'q3', 'l0', 'l1', 'l2', 'l3', 'kerbau', 'orang', 's_malam', 's_subuh'].map((n) => '../../jamu-sawah/img/' + n)];"); R("I[n] = im; $('ov')", "I[n.split('/').pop()] = im; $('ov')")
 R("let VH = 8.8,", f"Object.assign(M, await (await fetch('../jamu-sawah/img/meta.json?{V}')).json());\nlet VH = 8.8,")
-R("jr_maju", "js_maju", 2); R("level = 1, pakai = false;", "level = 6, pakai = false; F.potret = false;"); R("if (!Q.get('uji')) setTimeout(() => simpanDiHP(14", "if (false) setTimeout(() => simpanDiHP(14"); R("'v14'", f"'v{V[2:]}'")
+R("jr_maju", "js_maju", 2); R("level = 1, pakai = false;", "level = 6, pakai = false; F.potret = false;"); R("if (!Q.get('uji')) setTimeout(() => simpanDiHP(15", "if (false) setTimeout(() => simpanDiHP(15"); R("'v15'", f"'v{V[2:]}'")
 # senja yang makin gelap = sisa waktu
 R("const dawn = () => s.L.gerobak", "const dawn = () => s.L.sawah ? (mode === 'title' ? 1 : 1 - 0.8 * Math.min(1, Math.max(0, (s.t / s.batas - 0.2) / 0.7))) : s.L.gerobak")
 R("p: [0.36, 0.86, 0.72, -1.6] };", "p: [0.36, 0.86, 0.72, -1.6], s: [0.36, 0.86, 0.66, -1.6] };")
@@ -63,5 +63,5 @@ a, b = s.index("function title() {"), s.index("// latar menu: Bu Sari dari dekat
 os.makedirs(D + 'jamu-sawah', exist_ok=True); s = B2.naskah(s, 6); open(D + 'jamu-sawah/app.js', 'w').write("// DIBUAT OTOMATIS oleh tools/jamu-sawah.py dari lab/kejar-tuyul/app.js. Ubah skripnya, bukan berkas ini.\n" + s)
 def H(a, b):
     global h; assert h.count(a) == 1, (a, h.count(a)); h = h.replace(a, b)
-H('<title>Jamu Run </title>', '<title>Jamu Run · uji Level 6</title>'); H('<meta charset="utf-8">', '<meta charset="utf-8"><base href="../kejar-tuyul/">'); H('src="app.js?v=14"', f'src="../jamu-sawah/app.js?{V}"')
+H('<title>Jamu Run </title>', '<title>Jamu Run · uji Level 6</title>'); H('<meta charset="utf-8">', '<meta charset="utf-8"><base href="../kejar-tuyul/">'); H('src="app.js?v=15"', f'src="../jamu-sawah/app.js?{V}"')
 gaya = re.search(r'\n?H\(\'</style></head>\', """(.*?)</style></head>"""\)', open(os.path.dirname(os.path.abspath(__file__)) + '/jamu-buto.py').read(), re.S).group(1); H('</style></head>', gaya + '</style></head>'); h = B2.halaman(h, 6); open(D + 'jamu-sawah/index.html', 'w').write(h); print('jadi', len(s) // 1024, 'KB')
