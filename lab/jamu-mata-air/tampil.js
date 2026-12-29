@@ -1,6 +1,6 @@
 // DIBUAT OTOMATIS oleh tools/jamu-mata-air.py dari lab/kejar-tuyul/jaga.js. Ubah skripnya, bukan berkas ini.
 // Jamu Run, level Jaga — tampilan. Kamera miring 35 derajat; gambar dari tools/blender/kejar/jaga_aset.py.
-import * as G from './engine.js?v=14';
+import * as G from './engine.js?v=15';
 export function buatJaga(D) { // D: alat bersama dari app.js
   const { X, I, M, spr, mk, GW, GC, GS, GD, GB, VIG, bun, sfx, buzz } = D; const SP = 0.5736, CP = 0.8192, VJ = 9.6; let s = null, U = 1, W = 1, H = 1, T = 0, cam = { x: 0, y: 0, sh: 0 }, P = [], beku = 0, joy = null, td = 0, akhir = 0, uji = {}, LM = null, tertunda = 0, hati = 0, sudahAkhir = false; const URUT = [...Array(20).keys()].sort((a, b) => ((a * 7) % 20) - ((b * 7) % 20));
   const GX = (x) => W / 2 + (x - cam.x) * U, GY = (y, z = 0) => H * 0.53 - ((y - cam.y) * SP + z * CP) * U;

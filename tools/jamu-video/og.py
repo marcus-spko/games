@@ -1,0 +1,7 @@
+import cv2,base64
+from playwright.sync_api import sync_playwright
+exec(open('/tmp/jb/teks.py').read().split('CSS=')[0]); cap=cv2.VideoCapture('/home/claude/games/lab/kejar-tuyul/img/cerita/pembuka.mp4'); cap.set(1,int(6.85*24)); o,f=cap.read(); cv2.imwrite('/tmp/jb/og0.jpg',f,[1,95])
+H=f"<style>@font-face{{font-family:L;src:url({b(G+'lilita.woff2','font/woff2')})}}@font-face{{font-family:N;font-weight:200 1000;src:url({b(G+'nunito.woff2','font/woff2')})}}body{{margin:0;width:1200px;height:630px;background:linear-gradient(90deg,#1a0a20 0%,#1a0a20 13%,#1a0a20b0 36%,#1a0a2000 60%),url({b('/tmp/jb/og0.jpg','image/jpeg')});background-size:auto,auto 118%;background-position:0,150px 40%;background-repeat:no-repeat;background-color:#1a0a20;color:#fff}}h1{{position:absolute;left:56px;top:150px;margin:0;font:400 150px/.95 L;color:#ffd24a;-webkit-text-stroke:14px #3d1408;paint-order:stroke fill}}h1 span{{color:#fff1cf}}p{{position:absolute;left:60px;top:462px;margin:0;font:800 38px/1.3 N}}</style><h1>Jamu<br><span>Run</span></h1><p>10 level · gratis · main di browser</p>"
+with sync_playwright() as p:
+    br=p.chromium.launch(); pg=br.new_page(viewport={'width':1200,'height':630}); pg.set_content(H); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/jb/bagikan.jpg',type='jpeg',quality=84); br.close()
+a=cv2.imread('/tmp/jb/cv.jpg'); o=cv2.imread('/tmp/jb/bagikan.jpg'); import numpy as np; o=cv2.resize(o,(900,472)); q=np.zeros((472,a.shape[1],3),np.uint8); q[:,:900]=o; cv2.imwrite('/tmp/jb/cv2.jpg',np.vstack([a,q]))
