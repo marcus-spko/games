@@ -40,7 +40,7 @@ GitHub menjalankan tes yang sama di setiap push. Tanda merah tidak menahan situs
 
 ## Keputusan yang masih berlaku
 - Target masa libur (27 Des 2026): **Jamu Run Bab 2** dan **The Silent Gong**, keduanya jalan bersamaan.
-- Jamu Run tamat di Bab 2 (29 Des 2026): tidak ada Bab 3 dan tidak ada film antarlevel. Skrip video ajakan di `tools/jamu-video/`.
+- Jamu Run tamat di Bab 2 (29 Des 2026): tidak ada Bab 3 dan tidak ada film antarlevel, hanya film pembuka dan film penutup. Film penutup dibuat dengan `tools/blender/kejar/sinema_akhir*.py` (hitung di laptop, sekitar 9 jam). Skrip video ajakan di `tools/jamu-video/`.
 - Jamu Run ada di `lab/kejar-tuyul/` dan Juragan Klinik 3D di `lab/juragan-3d/`. Jangan dipindah: tautan, mode offline, dan simpanan pemain bergantung pada alamat itu.
 - The Silent Gong: gaya B (gelap realistis), wajah tokoh dipertahankan, tiap bab minimal 15 menit. Aturan gambar di `lab/gong/PANDUAN.md`.
 - Disimpan untuk nanti, jangan dihapus: Imun Wars (`lab/td-3d*`) dan Ronda Malam (`lab/ronda-malam*`).

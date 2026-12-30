@@ -7,7 +7,7 @@ Diperbarui 27 Des 2026.
 
 | Game | Folder | Status |
 |---|---|---|
-| Jamu Run (1 pemain, tanpa internet) | `lab/kejar-tuyul/` | Di beranda: 10 level, Biasa/Sulit. Bab 1 "Beras Desa" di `lab/kejar-tuyul/`; Bab 2 "Jejak Buto" satu halaman per level: `lab/jamu-sawah/` (6), `lab/jamu-bambu/` (7), `lab/jamu-mata-air/` (8), `lab/jamu-buto/` (9), `lab/jamu-raja/` (10) |
+| Jamu Run (1 pemain, tanpa internet) | `lab/kejar-tuyul/` | Di beranda: 10 level, Biasa/Sulit. Bab 1 "Beras Desa" di `lab/kejar-tuyul/`; Bab 2 "Jejak Buto" satu halaman per level: `lab/jamu-sawah/` (6), `lab/jamu-bambu/` (7), `lab/jamu-mata-air/` (8), `lab/jamu-buto/` (9), `lab/jamu-raja/` (10). Film pembuka (17 detik) dan penutup (13,5 detik, sesudah Level 10 menang) |
 | The Silent Gong (RPG, 1 pemain) | `lab/silent-gong/` | Uji 16, belum di beranda. Buku tokoh: `lab/gong/` |
 | Juragan Klinik 3D (1–4 pemain) | `lab/juragan-3d/` | Versi utama di beranda. Versi lama untuk 5–6 pemain dan statistik grup: `juragan-klinik/` |
 | Benteng Samurai (lawan bot tanpa internet, atau 1 lawan 1 online; 3D) | `benteng-samurai/` | Prototipe v0.3.1. Berikutnya: mode 4 pemain dan peningkatan gambar |
