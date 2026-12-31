@@ -19,6 +19,7 @@ Diperbarui 27 Des 2026.
 | Kartu Kilat (1–8 pemain, bot, Mode Tim) | `kartu-kilat/` | Prototipe v0.1.0 |
 | Tembak Kapal (1–4 pemain, bot, jurus per kapal, Tim 2v2) | `tembak-kapal/` | Prototipe v0.2.0 |
 | Catur Berempat (1–4 pemain: Bebas, Tim 2v2, klasik) | `catur-berempat/` | Prototipe v0.1.0 |
+| Adu Pulau (uji 3: 1 pemain lawan bot, atau 1 lawan 1 online) | `lab/adu-pulau/` | Halaman uji, belum ditautkan dari beranda. Aturan `engine.js` (sama persis di dua HP), sambungan `daring.js` (ruang Firebase, kode `ap`, tanpa perubahan aturan database), gambar `tools/blender/adu/` |
 | Ronda Malam | `lab/ronda-malam/`, `lab/ronda-malam-3d/` | Disimpan, belum dilanjutkan |
 | Imun Wars | `lab/td-3d/`, `lab/td-3d-v2/` | Disimpan, belum dilanjutkan |
 
