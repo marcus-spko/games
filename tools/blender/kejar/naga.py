@@ -91,10 +91,10 @@ def sayap(r, a, s_, buka=.75): # lengan sayap, tiga jari, selaput
             for j in range(m + 1): u, v_ = i / m, j / m; ed = p0 * (1 - u) + p1 * u; ed = ed + (w - ed) * .24 * math.sin(math.pi * u); V.append(tuple(w * (1 - v_) + ed * v_ + n([0, s_ * .10 * math.sin(math.pi * u) * math.sin(math.pi * v_ * .9), -.06 * math.sin(math.pi * u) * v_])))
         F += [(k + i * (m + 1) + j, k + i * (m + 1) + j + 1, k + (i + 1) * (m + 1) + j + 1, k + (i + 1) * (m + 1) + j) for i in range(m) for j in range(m)]
     k = len(V); m = 10; V += [tuple((a * (1 - v_) + tp[3] * v_) * (1 - u) + ((e if v_ < .0 else w) * (1 - v_) + tp[3] * v_) * u) for u in np.linspace(0, 1, m + 1) for v_ in np.linspace(0, 1, m + 1)]; F += [(k + i * (m + 1) + j, k + i * (m + 1) + j + 1, k + (i + 1) * (m + 1) + j + 1, k + (i + 1) * (m + 1) + j) for i in range(m) for j in range(m)]; me = mesh('slp', V, F); me.shade_smooth(); r(me, SYP)
-def nagaC(p=0., tb=False, **k):
-    r = Rig(-.46); r.L = []; w = lambda o: .08 * wave(p, 1, o); K = [(-4.0, 0, 1.55 + w(0)), (-3.5, 0, .95 + w(.1)), (-2.7, 0, .72 + w(.2)), (-1.7, 0, .92 + w(.3)), (-.7, 0, 1.02), (.35, 0, .95), (1.10, 0, 1.35), (1.50, 0, 2.02), (1.72, 0, 2.52)]; K = lintas(p, -4.0) if tb else K; J = lambda t: .05 + .24 * min(1, t / .35) + .38 * math.exp(-((t - .60) / .17) ** 2); P, TG, UP, RD = badan(r, K, J, WC, nu=12, baris=.19, amp=.05); duri(r, P, UP, TG, RD, TDC, .10, .95, .33, .26, .13)
+def nagaC(p=0., tb=False, KK=None, sy=None, **k):
+    r = Rig(-.46); r.L = []; w = lambda o: .08 * wave(p, 1, o); K = [(-4.0, 0, 1.55 + w(0)), (-3.5, 0, .95 + w(.1)), (-2.7, 0, .72 + w(.2)), (-1.7, 0, .92 + w(.3)), (-.7, 0, 1.02), (.35, 0, .95), (1.10, 0, 1.35), (1.50, 0, 2.02), (1.72, 0, 2.52)]; K = KK or (lintas(p, -4.0) if tb else K); J = lambda t: .05 + .24 * min(1, t / .35) + .38 * math.exp(-((t - .60) / .17) ** 2); P, TG, UP, RD = badan(r, K, J, WC, nu=12, baris=.19, amp=.05); duri(r, P, UP, TG, RD, TDC, .10, .95, .33, .26, .13)
     for x_, s_ in ((.50, -1), (.50, 1), (.72, -1), (.72, 1)): i = int(x_ * len(P)); a = P[i] + n([0, s_ * RD[i] * .70, -RD[i] * .40]); b_ = a + n([-.12, s_ * .18, -.42]); f = b_ + n([.26, s_ * .02, -.12]); r(sdf([cap(a, b_, .23, .15), cap(b_, f, .13, .13)] + [cap(f, f + n([.17, s_ * .08 * g, -.05]), .07, .045) for g in (-1, 0, 1)], .06, .014), KC); r(sdf([cap(f + n([.17, s_ * .08 * g, -.05]), f + n([.28, s_ * .10 * g, -.11]), .042, .010) for g in (-1, 0, 1)], .008, .010), TDC)
-    i = int(.50 * len(P)); [sayap(r, P[i] + UP[i] * RD[i] * .55 + n([0, s_ * RD[i] * .55, 0]), s_, .62 + .48 * wave(p) if tb else .80 + .25 * wave(p)) for s_ in (-1, 1)]; e = P[0]; r(sdf([cap(e, e + n([-.12, 0, .16]), .07, .08), cap(e + n([-.12, 0, .16]), e + n([-.02, 0, .56]), .10, .015), cap(e + n([-.12, 0, .16]), e + n([-.50, 0, .30]), .10, .015)], .07, .014), SYP); kepalaC(r, P[-1] + n([.14, 0, .36]), .03, **k); return r, kursi(P, UP, RD) if tb else n([.12, 0, 1.52])
+    i = int(.50 * len(P)); [sayap(r, P[i] + UP[i] * RD[i] * .55 + n([0, s_ * RD[i] * .55, 0]), s_, sy if sy is not None else .62 + .48 * wave(p) if tb else .80 + .25 * wave(p)) for s_ in (-1, 1)]; e = P[0]; r(sdf([cap(e, e + n([-.12, 0, .16]), .07, .08), cap(e + n([-.12, 0, .16]), e + n([-.02, 0, .56]), .10, .015), cap(e + n([-.12, 0, .16]), e + n([-.50, 0, .30]), .10, .015)], .07, .014), SYP); kepalaC(r, P[-1] + n([.14, 0, .36]), .03, **k); return r, kursi(P, UP, RD) if tb else n([.12, 0, 1.52])
 NAGA = dict(A=nagaA, B=nagaB, C=nagaC)
 def duduk(**k): return D(ph=.3, wind=.7, hip=.13, lean=10, bungkuk=3, nod=-4, toleh=-22, L=(74, 62, 8), R=(66, 56, 8), AL=(38, 52), AR=(52, 40), buka=.02, mulut=.05, senyum=.9, alis=.2)
 def naik(r, at, sk=1.28): # Bu Sari di punggung naga
@@ -112,6 +112,25 @@ if KJ == 'terbang': # 12 gambar satu gelombang, Bu Sari menunggang
     for g in PL:
         for i in range(12): p = i / 12; r, at = NAGA[g](p, True, buka=.18 + .10 * wave(p)); naik(r, at); shoot(f'naga/{g}/t{i:02d}', *BOX_T, PPU, SPP, 6); r.clear(); [bpy.data.objects.remove(l) for l in r.L]
         print('terbang', g, flush=True)
+BOX_D = (-4.9, 4.1, -.25, 5.0)
+def darat(p, hx, hz, tw=0., nf=.05, **k): # berdiri di tanah: kepala di (hx, hz), ekor mengibas
+    w = math.sin(6.2832 * p); K = [(-4.1, .5 * w, .55 + .10 * w), (-3.5, .3 * w, .30), (-2.7, .1 * w, .42), (-1.75, 0, .92 + nf * .5 * w), (-.75, 0, 1.12 + nf * w), (.30, 0, 1.10 + nf * w), (.98, 0, 1.38 + nf * w)]; K += [((.98 + hx) / 2 + .16 + tw, 0, (1.38 + hz) / 2 + .05), (hx, 0, hz)]; return nagaC(p, KK=K, sy=k.pop('sy', .30 + .04 * w), **k)
+DARAT = dict( # nama: (banyak gambar, fungsi 0..1)
+    diam=(8, lambda p: darat(p, 1.62, 2.55 + .05 * wave(p), buka=.12, lirik=(0, -.15))),
+    ancang=(5, lambda u: darat(u * .5, 1.62 - .75 * u, 2.55 + .42 * u, tw=.25 * u, buka=.15 + .35 * u, sy=.30 + .55 * u, nf=.05 + .16 * u, lirik=(0, -.2))),
+    sembur=(6, lambda p: darat(p, 2.15 + .05 * wave(p, 2), 1.55 + .05 * wave(p, 3), tw=-.10, buka=1.0, sy=.70 + .08 * wave(p, 2), lirik=(0, -.1))),
+    nganga=(8, lambda p: darat(p, 1.95, 1.78 + .10 * wave(p, 2), buka=.90 + .10 * wave(p, 2), lirik=(0, .30))),
+    telan=(6, lambda p: darat(p, 1.55, 2.75 + .12 * wave(p, 2), buka=.10 + .25 * max(0, wave(p, 2)), lirik=(0, .35), sy=.35 + .10 * wave(p, 2))))
+if KJ == 'darat':
+    cahaya()
+    for a in PL or DARAT:
+        m, f = DARAT[a]
+        for i in range(m): r, _ = f(i / (m - 1) if a == 'ancang' else i / m); shoot(f'naga/d_{a}{i}', *BOX_D, PPU, SPP, 6); r.clear(); [bpy.data.objects.remove(l) for l in r.L]
+        print('darat', a, flush=True)
+    if not PL:
+        for i in range(12): r, _ = nagaC(i / 12, True, buka=.35); shoot(f'naga/d_terbang{i:02d}', *BOX_T, PPU, SPP, 6); r.clear(); [bpy.data.objects.remove(l) for l in r.L]
+        MRH = mat('dgm', '#5a1a10', '#a83a24', scale=3.2, rough=.38, bump=.25, spec=.6); LMK = mat('dgl', '#e8c8a0', '#fff0d8', scale=5, rough=.4, bump=.1); TLG = mat('dgt', '#e0d2b4', '#fffaf0', scale=5, rough=.45, bump=.08); r = Rig(-.35) # daging sapi bertulang
+        r(sdf([ell((0, 0, .10), (.62, .34, .46)), ell((-.30, 0, .24), (.36, .30, .34)), ell((.28, .02, -.06), (.38, .30, .30))], .10, .014), MRH); r(sdf([ell((.02, .02, .13), (.66, .24, .49)), ell((-.32, .02, .27), (.39, .22, .37))], .10, .014), LMK); r(sdf([cap((.35, 0, -.10), (1.02, 0, -.42), .10, .09), ell((1.10, 0, -.36), (.14, .12, .12)), ell((1.02, 0, -.54), (.13, .12, .12))], .05, .012), TLG); shoot('naga/daging', -.95, 1.45, -.85, .95, 130, SPP, 5); r.clear()
 if KJ == 'raung': # mulut terbuka lebar, memanggil hujan meteor
     cahaya()
     for g in PL:
