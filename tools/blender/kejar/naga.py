@@ -112,6 +112,10 @@ if KJ == 'terbang': # 12 gambar satu gelombang, Bu Sari menunggang
     for g in PL:
         for i in range(12): p = i / 12; r, at = NAGA[g](p, True, buka=.18 + .10 * wave(p)); naik(r, at); shoot(f'naga/{g}/t{i:02d}', *BOX_T, PPU, SPP, 6); r.clear(); [bpy.data.objects.remove(l) for l in r.L]
         print('terbang', g, flush=True)
+if KJ == 'raung': # mulut terbuka lebar, memanggil hujan meteor
+    cahaya()
+    for g in PL:
+        for i in range(12): p = i / 12; r, at = NAGA[g](p, True, buka=.92 + .08 * wave(p, 3), lirik=(0, .25)); naik(r, at); shoot(f'naga/{g}r/t{i:02d}', *BOX_T, PPU, SPP, 6); r.clear(); [bpy.data.objects.remove(l) for l in r.L]
 if KJ == 'benda':
     cahaya(); AW = mat('awan', '#e8eef6', '#ffffff', scale=1.2, rough=1, bump=.0, spec=0); AW.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (1, .93, .86, 1); AW.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .22
     def awan(sd, w, m): rg = random.Random(sd); return sdf([ell((x := rg.uniform(-w, w), rg.uniform(-.5, .5), .35 * (1 - (x / w) ** 2) * rg.uniform(.2, 1.6)), (rr := rg.uniform(.38, .85) * (1.15 - .6 * abs(x) / w), rr, rr * .82)) for _ in range(m)], .10, .045)
