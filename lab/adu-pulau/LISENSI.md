@@ -1,0 +1,4 @@
+- Keenam tokoh, benda, dan latar dibuat sendiri dari kode di `tools/blender/adu/` (Blender) dan `app.js`. Tidak memakai aset dari luar.
+- Musik dan efek suara dibuat dari kode di `bunyi.js`.
+- Huruf Baloo 2: SIL Open Font License 1.1 (`font/OFL.txt`).
+- Kode QR: `js/qrcode.mjs` (MIT). Sambungan online: `js/firebase-*.js` (Apache-2.0).
