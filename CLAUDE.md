@@ -29,6 +29,7 @@ GitHub menjalankan tes yang sama di setiap push. Tanda merah tidak menahan situs
 - `lab/jamu-raja/app.js` ← `tools/jamu-raja.py`
 - `lab/jamu-ladang/app.js` ← `tools/jamu-ladang.py` (Level 11, masih halaman uji)
 - `lab/jamu-cakil/app.js` dan `index.html` ← `tools/jamu-cakil.py` (Level 12, masih halaman uji; jalankan juga bila `lab/jamu-naga/` berubah)
+- `lab/jamu-badai/app.js` dan `index.html` ← `tools/jamu-badai.py` (Level 13, masih halaman uji; jalankan sesudah `tools/jamu-cakil.py`)
 - Kelima level Bab 2 sekaligus: `python3 tools/jamu-bab2.py` (bagian bersama dan nomor versi `V` di `tools/jamu_bab2.py`). Jalankan juga setiap kali `lab/kejar-tuyul/app.js` atau `index.html` berubah.
 - Model dan gambar Blender ← `tools/blender/`. Sumber model Benteng Samurai: `tools/blender/benteng-samurai.blend`.
 
