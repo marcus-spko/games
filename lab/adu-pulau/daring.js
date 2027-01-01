@@ -1,4 +1,4 @@
-// Ruang online Adu Pulau (1 lawan 1), memakai ruang MW Games di Firebase yang sudah ada; tidak perlu mengubah aturan database.
+// Ruang online Gubrak! (adu-pulau) (1 lawan 1), memakai ruang MW Games di Firebase yang sudah ada; tidak perlu mengubah aturan database.
 // Tiap HP menulis hanya di catatannya sendiri (players/{uid}): langkah terakhir (m), arah bidikan (b), dan tanda siap.
 // HP penembak menghitung akhir giliran dan ikut mengirimkannya, jadi kedua HP selalu berakhir pada keadaan yang sama.
 import qrcode from '../../js/qrcode.mjs';
