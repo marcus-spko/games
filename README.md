@@ -3,7 +3,7 @@
 Kumpulan game browser untuk dimainkan bersama, tatap muka, di HP masing-masing.
 Alamat: https://marcus-spko.github.io/games/
 
-Diperbarui 27 Des 2026.
+Diperbarui 1 Jan 2027.
 
 | Game | Folder | Status |
 |---|---|---|
@@ -21,7 +21,7 @@ Diperbarui 27 Des 2026.
 | Kartu Kilat (1–8 pemain, bot, Mode Tim) | `kartu-kilat/` | Prototipe v0.1.0 |
 | Tembak Kapal (1–4 pemain, bot, jurus per kapal, Tim 2v2) | `tembak-kapal/` | Prototipe v0.2.0 |
 | Catur Berempat (1–4 pemain: Bebas, Tim 2v2, klasik) | `catur-berempat/` | Prototipe v0.1.0 |
-| Gubrak! / Kaboing! (uji 3: 1 pemain lawan bot, atau 1 lawan 1 online) | `lab/adu-pulau/` | Halaman uji, belum ditautkan dari beranda. Aturan `engine.js` (sama persis di dua HP), sambungan `daring.js` (ruang Firebase, kode `ap`, tanpa perubahan aturan database), gambar `tools/blender/adu/` |
+| Gubrak! / Kaboing! (1 pemain lawan bot, atau 1 lawan 1 online) | `gubrak/` | Di beranda, v0.3. Aturan `engine.js` (sama persis di dua HP), sambungan `daring.js` (ruang Firebase, kode `ap`, tanpa perubahan aturan database), gambar `tools/blender/adu/`. Alamat lama `lab/adu-pulau/` hanya mengalihkan |
 | Ronda Malam | `lab/ronda-malam/`, `lab/ronda-malam-3d/` | Disimpan, belum dilanjutkan |
 | Imun Wars | `lab/td-3d/`, `lab/td-3d-v2/` | Disimpan, belum dilanjutkan |
 
@@ -58,6 +58,6 @@ Aturan kerja untuk Claude ada di `CLAUDE.md`.
 
 - Bank kata Undercover: 347 pasangan Indonesia + 208 pasangan Inggris; sengaja tidak diperiksa dr. Marcus agar tetap bisa ikut main.
 - Semua game punya tombol ID/EN. Uji Inggris: jalankan skrip uji dengan `LANG_EN=1`; teks yang terlewat dilaporkan dari `window.__mwgMiss`.
-- Room setiap game ditandai `meta.game` (`uc` / `pn` / `kk` / `tk` / `cb` / `jk`); kode room satu game ditolak di game lain.
+- Room setiap game ditandai `meta.game` (`uc` / `pn` / `kk` / `tk` / `cb` / `jk` / `ap`); kode room satu game ditolak di game lain.
 - Semua data penyimpanan lokal memakai awalan `mwg_` agar tidak bertabrakan dengan SakuSKO/Guardians (satu alamat `marcus-spko.github.io`).
 - Mode uji tanpa internet: tambahkan `?mock=1` di alamat (data hanya tersimpan di browser itu).

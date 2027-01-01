@@ -52,6 +52,10 @@
     <span class="ico">🏃‍♀️</span>
     <span><b>Jamu Run</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="1 player, landscape. Run, jump and dash to win back the village rice from the Tuyul King. 10 levels in 2 chapters. Normal &amp; Hard. Works offline after the first visit (32 MB).">1 pemain, layar mendatar. Lari, lompat, dan melesat merebut kembali beras desa dari Raja Tuyul. 10 level dalam 2 bab. Biasa &amp; Sulit. Bisa tanpa internet setelah dibuka sekali (32 MB).</span></span>
   </a>
+  <a class="tile" id="t-gb" href="gubrak/">
+    <span class="ico">💥</span>
+    <span><b data-en="Kaboing!">Gubrak!</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="1–2 players, landscape. Take turns lobbing shots between floating islands. 6 fighters, 3 maps. Vs bot (works offline after the first visit) or one-on-one vs a friend online.">1–2 pemain, layar mendatar. Adu lempar bergiliran di pulau melayang. 6 tokoh, 3 peta. Lawan bot (bisa tanpa internet setelah dibuka sekali) atau 1 lawan 1 dengan teman secara online.</span></span>
+  </a>
   <a class="tile" id="t-cb" href="catur-berempat/">
     <span class="ico">♛</span>
     <span><b data-en="Four-Player Chess">Catur Berempat</b> <span class="badge gold" data-en="new">baru</span><br><span class="small muted" data-en="1–4 players. Free-for-all or 2-vs-2 teams; 2 players = classic chess. Add bots, or play solo offline.">1–4 pemain. Semua lawan semua atau tim 2 lawan 2; 2 pemain = catur klasik. Bisa ditemani bot, atau main solo tanpa internet.</span></span>
@@ -68,7 +72,7 @@
   const apply = () => { const l = getLang(); document.documentElement.lang = l; els.forEach(el => { el.innerHTML = l === 'en' ? el.dataset.en : el.dataset.id; }); btn.textContent = l === 'en' ? 'ID' : 'EN'; };
   btn.addEventListener('click', () => { try { localStorage.setItem(KEY, JSON.stringify(getLang() === 'en' ? 'id' : 'en')); } catch {} apply(); });
   addEventListener('online', upd); addEventListener('offline', upd); upd(); apply();
-  if (new URLSearchParams(location.search).get('mock') === '1') for (const [id, p] of [['t-uc', 'undercover'], ['t-pn', 'pasien-nol'], ['t-kk', 'kartu-kilat'], ['t-tk', 'tembak-kapal'], ['t-cb', 'catur-berempat'], ['t-jk', 'lab/juragan-3d'], ['t-jl', 'juragan-klinik'], ['t-wo', 'warung-oma']]) document.getElementById(id).href = p + '/?mock=1';
+  if (new URLSearchParams(location.search).get('mock') === '1') for (const [id, p] of [['t-uc', 'undercover'], ['t-pn', 'pasien-nol'], ['t-kk', 'kartu-kilat'], ['t-tk', 'tembak-kapal'], ['t-cb', 'catur-berempat'], ['t-jk', 'lab/juragan-3d'], ['t-jl', 'juragan-klinik'], ['t-wo', 'warung-oma'], ['t-gb', 'gubrak']]) document.getElementById(id).href = p + '/?mock=1';
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

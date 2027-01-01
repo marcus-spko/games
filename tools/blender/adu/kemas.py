@@ -1,8 +1,8 @@
 import os, sys
 from PIL import Image, ImageEnhance as X
 ID=sys.argv[1].split(',') if len(sys.argv)>1 else ['gulu','nimbo','moko','tando','lavo','bubu']
-# Jalankan di folder kerja yang berisi r/ (hasil semua.py dan benda.py); hasil masuk ke lab/adu-pulau/img
-R='r/';O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../lab/adu-pulau/img/')
+# Jalankan di folder kerja yang berisi r/ (hasil semua.py dan benda.py); hasil masuk ke gubrak/img
+R='r/';O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../gubrak/img/')
 def cerah(a,j,k): 
     al=a.getchannel('A'); b=X.Contrast(X.Color(a.convert('RGB')).enhance(j)).enhance(k); b.putalpha(al); return b
 for id in ID:

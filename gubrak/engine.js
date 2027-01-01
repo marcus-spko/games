@@ -1,4 +1,4 @@
-// Aturan main Gubrak! (adu-pulau). Tidak menyentuh layar, jadi bisa diuji otomatis dan dihitung sama persis di dua HP. Satuan: "langkah dunia"; y membesar ke bawah.
+// Aturan main Gubrak!. Tidak menyentuh layar, jadi bisa diuji otomatis dan dihitung sama persis di dua HP. Satuan: "langkah dunia"; y membesar ke bawah.
 // ISI = ultimate penuh. DORONG = kecepatan dorong ledakan biasa. GESEK = rem saat terseret di tanah.
 export const K = { W: 1300, H: 760, JATUH: 900, G: 420, VM: 830, SEL: 2, BADAN: 38, TENGAH: 46, HP: 100, BENSIN: 90, ISI: 100, GANTI: 4, ANGIN: 13, DORONG: 150, GESEK: 520, SEMBUR: 620 };
 const B = { r: 50, d: 30, berat: 1, dorong: 1 };

@@ -1,13 +1,13 @@
-// Ruang online Gubrak! (adu-pulau) (1 lawan 1), memakai ruang MW Games di Firebase yang sudah ada; tidak perlu mengubah aturan database.
+// Ruang online Gubrak! (1 lawan 1), memakai ruang MW Games di Firebase yang sudah ada; tidak perlu mengubah aturan database.
 // Tiap HP menulis hanya di catatannya sendiri (players/{uid}): langkah terakhir (m), arah bidikan (b), dan tanda siap.
 // HP penembak menghitung akhir giliran dan ikut mengirimkannya, jadi kedua HP selalu berakhir pada keadaan yang sama.
-import qrcode from '../../js/qrcode.mjs';
+import qrcode from '../js/qrcode.mjs';
 const GAME = 'ap', HARI = 86400000, TS = { '.sv': 'timestamp' }, HRF = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 export const D = { db: null, me: '', kode: '', meta: null, settings: null, game: null, players: null, tersambung: true };
 let lepas = [], ubah = () => {}, dt = 0; const R = (p = '') => `rooms/${D.kode}${p ? '/' + p : ''}`, galat = (k) => Object.assign(new Error(k), { kode: k });
 export const saatUbah = (f) => { ubah = f; };
 export const tuan = () => !!D.kode && D.meta?.host === D.me;
-export async function sambung() { if (D.db) return; const m = await import('../../js/db.js'); D.db = await m.connect(); D.me = D.db.uid; D.db.onConnection((v) => { D.tersambung = v; if (D.kode) ubah('sambungan'); }); }
+export async function sambung() { if (D.db) return; const m = await import('../js/db.js'); D.db = await m.connect(); D.me = D.db.uid; D.db.onConnection((v) => { D.tersambung = v; if (D.kode) ubah('sambungan'); }); }
 const basi = (m) => !m || D.db.now() - (m.createdAt || 0) > HARI;
 export async function buatRuang(nama, tk, peta) {
   await sambung(); let c = ''; for (let i = 0; i < 10 && !c; i++) { const x = Array.from({ length: 4 }, () => HRF[Math.floor(Math.random() * HRF.length)]).join(''); if (basi(await D.db.get(`rooms/${x}/meta`))) c = x; } if (!c) throw galat('kode');

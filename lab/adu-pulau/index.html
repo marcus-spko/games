@@ -1,63 +1,6 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>Gubrak!</title>
-<meta name="description" content="Duel lempar bergiliran di pulau melayang. Lawan bot tanpa internet, atau 1 lawan 1 dengan teman secara online.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="icon" href="../../icons/icon-192.png">
-<style>
-@font-face{font-family:'Baloo 2';font-weight:600;src:url(font/baloo600.woff2) format('woff2');font-display:swap}@font-face{font-family:'Baloo 2';font-weight:800;src:url(font/baloo800.woff2) format('woff2');font-display:swap}
-:root{--gelap:#14283a;--krem:#fff3dc;--jingga:#ff8a3c;--toska:#1f9d9a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#17485c;color:var(--krem);font:600 16px/1.35 "Baloo 2",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;color-scheme:dark}
-#stage{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.hud{position:absolute;pointer-events:none}.hud button{pointer-events:auto}
-.papan{background:rgba(16,34,50,.74);border-radius:14px}
-#atas{left:10px;right:10px;top:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.nyawa{width:min(31%,250px);padding:5px 10px 8px}.nyawa b{display:flex;justify-content:space-between;font-size:15px;line-height:1.3}.nyawa i{display:block;height:11px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.nyawa i u{display:block;height:100%;border-radius:9px;background:#ff9a3f;transition:width .35s}.nyawa.b i u{background:#54c8ff}.nyawa.b b{flex-direction:row-reverse}.nyawa.b i{transform:scaleX(-1)}
-.nyawa.aktif{box-shadow:0 0 0 3px rgba(255,243,220,.85)}
-#angin{padding:4px 16px 6px;text-align:center;font-size:13px;line-height:1.2}#angin b{display:block;font-size:20px;font-weight:800;white-space:nowrap}
-#kiri{left:12px;bottom:12px;display:flex;gap:8px;align-items:flex-end}#kanan{right:12px;bottom:12px;display:flex;gap:10px;align-items:flex-end}
-.bulat{width:54px;height:54px;border-radius:50%;background:rgba(16,34,50,.78);font-size:20px;font-weight:800;display:grid;place-items:center;line-height:1}
-.bulat:active{background:var(--toska)}.bulat[disabled]{opacity:.72}
-#ult{position:relative;width:96px;height:96px;border-radius:50%;padding:0;background:conic-gradient(#ffd36b calc(var(--isi)*1%),rgba(255,255,255,.2) 0);display:grid;place-items:center;transition:transform .2s}#ult>span{width:80px;height:80px;border-radius:50%;background:#14283a;display:grid;place-content:center;text-align:center;font-weight:800;font-size:12.5px;line-height:1.1}#ult>span b{font-size:20px;display:block}
-#ult.siap{transform:scale(1.14);transform-origin:100% 100%;background:#fff3dc;animation:denyut .8s infinite alternate}#ult.siap>span{background:#d93b1c;font-size:13px}#ult.pakai{animation:none;background:#fff}#ult.pakai>span b{font-size:15px}#ult.pakai>span{font-size:11.5px;background:#ffd36b;color:#3a1d08}@keyframes denyut{from{box-shadow:0 0 0 2px rgba(255,190,70,.9),0 0 10px #ff7a2c}to{box-shadow:0 0 0 9px rgba(255,190,70,.35),0 0 34px #ff7a2c}}
-#panah{position:absolute;right:122px;bottom:74px;background:#ffd36b;color:#3a1d08;font-weight:800;font-size:17px;padding:7px 14px;border-radius:12px;white-space:nowrap;animation:geser .5s infinite alternate}#panah::after{content:"";position:absolute;right:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-left-color:#ffd36b;border-right:0}@keyframes geser{to{transform:translateX(9px)}}
-#ajar{left:50%;top:66px;transform:translateX(-50%);width:min(78%,560px);padding:8px 14px;display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.25}#ajar span{flex:1}#ajar button{padding:8px 12px;min-height:42px;border-radius:12px;background:rgba(255,255,255,.18);font-size:14px}
-.pip{letter-spacing:2px;color:#ffd36b;margin:0 6px}
-#tenaga{left:50%;bottom:14px;transform:translateX(-50%);width:min(32%,290px);padding:6px 14px 10px;text-align:center;font-size:14px}#tenaga i{display:block;position:relative;height:14px;border-radius:9px;background:rgba(255,255,255,.2)}#tenaga u{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#ffd34d,#ff5a36)}#tenaga s{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:3px;background:#fff}
-#halus{left:10px;right:12px;bottom:12px;height:0;display:flex;gap:4px;align-items:flex-end}#halus .bulat{width:44px;height:44px;font-size:14px;flex:none}#tembak{position:absolute;right:110px;bottom:2px;width:96px;height:56px;border-radius:16px;background:var(--jingga);color:#321503;font-weight:800;font-size:16px}
-#pesan{left:0;right:0;top:27%;text-align:center;font-size:24px;font-weight:800;text-shadow:0 2px 0 rgba(10,30,44,.7),0 0 14px rgba(10,30,44,.6);opacity:0;transition:opacity .25s;padding:0 20px}
-#menu{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:10px 14px;background:rgba(12,34,50,.36);touch-action:pan-y}
-h1{margin:0;font-size:clamp(28px,8vmin,46px);line-height:1;font-weight:800;text-shadow:0 3px 0 rgba(10,30,44,.55)}
-#menu p{margin:0;text-align:center;max-width:620px;font-size:15px}
-.kartu{display:flex;gap:10px;justify-content:center;width:100%;max-width:860px}
-.kartu button{flex:1;max-width:240px;background:rgba(16,40,58,.80);border-radius:20px;padding:4px 10px 10px;display:flex;flex-direction:column;align-items:center;font-size:13.5px;line-height:1.25}.kartu button.pilih{background:#fff3dc;color:#17303f;box-shadow:0 0 0 4px var(--jingga)}.kartu canvas{position:static;width:min(100%,124px);height:auto;aspect-ratio:1}.kartu.peta canvas{width:100%;aspect-ratio:16/9;border-radius:14px}.kartu.peta button{max-width:none;padding:8px 8px 10px}.kartu b{font-size:20px;font-weight:800;line-height:1.1}
-@media(max-height:380px){.kartu canvas{width:84px}.kartu.peta canvas{width:82%}#menu{gap:6px;padding:6px 10px}#menu>p{display:none}}@media(max-width:720px){#menu .pil{padding:7px 9px;font-size:13.5px}.kartu button{padding:4px 6px 8px;font-size:12.5px}.utama{padding:8px 24px}}
-.baris{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.pil{padding:9px 16px;min-height:44px;border-radius:14px;background:rgba(16,40,58,.80);font-size:15px}.pil.pilih{background:#fff3dc;color:#17303f}.utama{background:var(--jingga);color:#321503;font-weight:800;font-size:20px;padding:9px 34px;min-height:50px;border-radius:18px}
-#menu .kotak{background:rgba(14,36,54,.93);border-radius:22px;padding:12px 18px;width:min(100%,720px);display:grid;gap:7px;justify-items:center}.dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;width:100%}.tanya{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-content:start;align-items:center;font-size:14.5px}.tanya .pil{padding:5px 11px;font-size:14px;background:rgba(255,255,255,.14)}.tanya .pil.pilih{background:#fff3dc}
-#salinan{width:100%;font:13px/1.35 system-ui;color:#17303f;background:#fff3dc;border:0;border-radius:10px;padding:8px;height:40px;font-size:11.5px;resize:none;user-select:text;-webkit-user-select:text}
-.skor{font-size:26px!important;font-weight:800}.baru{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:14px;padding:8px 14px}.baru img{width:52px;height:52px}.baru p{text-align:left!important}
-#hasil{padding:8px 14px!important;gap:5px!important;width:min(100%,820px)!important}#hasil h1{font-size:25px}#hasil .tanya .pil{min-height:38px}
-@media(max-height:345px){#hasil>p{display:none}#hasil .tanya .pil{min-height:32px;padding:2px 9px}#hasil .dua{gap:3px 10px}#hasil .baris .pil,#hasil .utama{min-height:40px;padding-block:4px}#salinan{height:26px}}
-.pip{font-style:normal}
-#jam{position:absolute;left:50%;top:62px;transform:translateX(-50%);min-width:44px;text-align:center;font-weight:800;font-size:18px;padding:1px 10px}#jam.gawat{background:#d93b1c}#jam.redup{opacity:.6}
-#putus{left:50%;top:44%;transform:translate(-50%,-50%);padding:12px 16px;display:grid;gap:10px;justify-items:center;text-align:center;width:min(86%,440px);background:rgba(16,34,50,.94);z-index:3}#putus button{background:var(--jingga);color:#321503;font-weight:800;border-radius:14px;padding:8px 18px;min-height:44px}
-.enam button{padding:2px 4px 6px!important}.enam canvas{width:min(100%,112px)!important}.enam b{font-size:17px!important}#menu p.ket{background:rgba(16,40,58,.82);border-radius:14px;padding:6px 14px;font-size:14.5px;line-height:1.3;max-width:760px}.utama.ol{background:#2fb4a8;color:#06282a}
-#menu.tegak{justify-content:flex-start;padding:max(14px,env(safe-area-inset-top)) 12px 24px}#menu .kotak.sempit{width:min(100%,430px);gap:9px;align-content:start}.kotak label{justify-self:start;font-size:15px}.kotak input{width:100%;font:600 18px/1.2 "Baloo 2",system-ui;color:#17303f;background:#fff3dc;border:0;border-radius:12px;padding:11px 14px;user-select:text;-webkit-user-select:text}.sejajar{display:flex;gap:8px;width:100%}.sejajar input{flex:1;text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800;font-size:22px}.kotak .pil:not(.pilih){background:rgba(255,255,255,.14)}.kotak .pil.terang{background:#2fb4a8;color:#06282a;font-weight:800}.lebar{width:100%}.utama[disabled]{opacity:.6}.galat{color:#ffd36b;min-height:20px}
-.kode{display:flex;gap:16px;align-items:center;justify-content:center;width:100%}.kode b{display:block;font-size:42px;line-height:1.05;letter-spacing:5px;color:#ffd36b;font-weight:800}.kode small{display:block}.qr{width:112px;height:112px;background:#fff;border-radius:12px;overflow:hidden;flex:none}.qr svg{display:block;width:100%;height:100%}
-.kursi{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;text-align:center}.kursi>div{display:grid;justify-items:center}.kursi canvas{position:static;width:104px;height:104px}.kursi span{font-weight:800;font-size:22px;color:#ffd36b}.kursi b{font-size:18px;overflow-wrap:anywhere;line-height:1.1}.kursi small{min-height:18px;opacity:.85}.kosong{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:rgba(255,255,255,.1)}
-.kecil6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%}.kecil6 button{background:rgba(255,255,255,.12);border-radius:12px;padding:2px 0 5px;font-size:13px;display:grid;justify-items:center;line-height:1.1}.kecil6 canvas{position:static;width:min(100%,56px);height:auto;aspect-ratio:1}.kecil6 .pilih{background:#fff3dc;color:#17303f;box-shadow:0 0 0 3px var(--jingga)}
-[hidden]{display:none!important}
-</style></head><body>
-<div id="stage"><canvas id="c"></canvas>
-<div id="papan" hidden>
-<div class="hud" id="atas"><div class="nyawa papan" id="n0"><b><span></span><span></span></b><i><u></u></i></div><div class="papan" id="angin"><span></span><b></b></div><div class="nyawa papan b" id="n1"><b><span></span><span></span></b><i><u></u></i></div></div>
-<div class="hud papan" id="jam" hidden></div><div class="hud papan" id="putus" hidden><span></span><button hidden></button></div><div class="hud" id="pesan" aria-live="polite"></div><div class="hud papan" id="ajar" hidden><span></span><button id="lewati"></button></div>
-<div class="hud" id="kiri"><button class="bulat" id="kr" aria-label="Jalan ke kiri">◀</button><button class="bulat" id="kn" aria-label="Jalan ke kanan">▶</button></div>
-<div class="hud papan" id="tenaga"><span></span><i><u></u><s></s></i></div>
-<div class="hud" id="halus" hidden><button class="bulat" data-h="s-">∠ −</button><button class="bulat" data-h="s+">∠ +</button><button class="bulat" data-h="t-">↔ −</button><button class="bulat" data-h="t+">↔ +</button><button id="tembak"></button></div>
-<div class="hud" id="kanan"><button class="bulat" id="jeda" aria-label="Menu">≡</button><button id="ult" aria-label="Ultimate"><span></span></button><div id="panah" hidden></div></div>
-</div><div id="menu"></div></div>
-<script type="module" src="./app.js?v=5"></script><script>if('serviceWorker' in navigator&&!/mock=1/.test(location.search))navigator.serviceWorker.register('../../sw.js').catch(()=>{});</script></body></html>
+<html lang="id"><head><meta charset="utf-8"><title>Gubrak!</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Alamat lama. Gubrak! pindah ke /games/gubrak/ (1 Jan 2027); tautan ruang (?room=) ikut diteruskan. -->
+<script>location.replace('../../gubrak/' + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=../../gubrak/"></noscript></head>
+<body><a href="../../gubrak/">Gubrak! pindah ke sini</a></body></html>
