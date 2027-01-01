@@ -34,6 +34,8 @@ export const bunyi = {
   alarm: () => { const t = c.currentTime; for (const [f, d] of [[659, 0], [831, 0.09], [988, 0.18]]) nada(f, t + d, 0.28, 0.12, 'square'); },
   menang: () => { const t = c.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => nada(f, t + i * 0.09, 0.5, 0.13, 'triangle')); },
   kalah: () => { const t = c.currentTime; [392, 330, 262, 196].forEach((f, i) => nada(f, t + i * 0.2, 0.5, 0.12, 'triangle')); },
+  kabut: () => { const t = c.currentTime; desis(t, 1.3, 0.05, 420, 900, 0.5); [[523, 0.35], [784, 0.75]].forEach(([f, d]) => { nada(f, t + d, 1.5, 0.05); nada(f * 2.01, t + d, 0.6, 0.014); }); }, // waktu berlalu: angin lembut dan dua denting tenang
+  lentera: () => { const t = c.currentTime; desis(t, 0.5, 0.05, 900, 300, 0.6); nada(196, t, 0.6, 0.05, 'triangle', 147); desis(t + 0.69, 0.14, 0.12, 1500, 300, 0.7); }, // lentera ditutup lalu ditiup
   unite: () => { const t = c.currentTime; nada(262, t, 0.5, 0.12, 'sawtooth', 1047); [784, 1047, 1568].forEach((f, i) => nada(f, t + 0.35 + i * 0.05, 0.6, 0.12, 'triangle')); },
 };
 export const b = (n, ...a) => { if (ok()) try { bunyi[n](...a); } catch { /* */ } };

@@ -1,9 +1,9 @@
 // Bab 3, "Sidang": pagi sesudah kantor pelabuhan. Mencari bukti di halaman balai kota yang bertingkat, menyusup di balok atap, mematahkan kebohongan saksi dari atas, lalu The Warden. Tiap bagian bisa dimulai sendiri.
-import * as G from './app.js?v=17';
-import * as AT from './atap.js?v=17';
-import { KESAKSIAN, SABAR, periksa, GARIS, CATATAN } from './sidang.js?v=17';
-import { bukaKunci } from './cerita2.js?v=17'; import { tahanGagal } from './awal1.js?v=17'; import { kembalikanPedang, gentingTerbuka } from './tambah3.js?v=17'; import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=17';
-import { T, lantaiKe } from './mesin.js?v=17'; import { B } from '../juragan-3d/bahasa.js?v=17';
+import * as G from './app.js?v=18';
+import * as AT from './atap.js?v=18';
+import { KESAKSIAN, SABAR, periksa, GARIS, CATATAN } from './sidang.js?v=18';
+import { bukaKunci } from './cerita2.js?v=18'; import { tahanGagal } from './awal1.js?v=18'; import { kembalikanPedang, gentingTerbuka } from './tambah3.js?v=18'; import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=18';
+import { T, lantaiKe } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
 const M = 'bram', R = 'rowan', L = 'lyra', P = 'sipir', TA = 3.5, V3 = (x, y, z) => new T.Vector3(x, y, z);
 const bubar = (...sisa) => { for (const k of Object.keys(G.AKTOR)) if (!sisa.includes(k)) pergi(k); };
 const ket = (h2, p, tb = B('Mengerti', 'Got it')) => G.lembar(`<h2>${h2}</h2>${p.map((q) => `<p>${q}</p>`).join('')}<div class="br"><button class="tb utama" data-k="x">${tb}</button></div>`);
@@ -193,7 +193,7 @@ async function diAtap(f, h, sp) {
     letak(f, mulai[0], TA, mulai[1], 1.2); G.R.lead = f; G.R.teman = null; f.pose(bungkuk, 8); f.ek = 'tekad'; J.koin = J.sulit ? 1 : J.siagaA >= 3 ? 3 : 2; pasang(); tulisKoin(); G.kamJelajah(...mulai, true); await G.gelap(false); tombol.classList.add('ada');
     const hs = await G.jelajah({ laju: AT.LAJU, npc: titik, tuju: () => { const i = [0, 1].find((n) => !J.dengarA.includes(n)); return i === undefined ? AT.AKHIR : AT.DENGAR[i]; }, teks: ' ', ket: '', tiap: (dt) => { if (G.R.ket === '') tujuan(); return tik(dt) ? 'ketahuan' : 0; }, picu: (x, z) => usai() && Math.hypot(x - AT.AKHIR[0], z - AT.AKHIR[1]) < 0.55 }); tombol.classList.remove('ada');
     if (hs !== 'ketahuan') { beres(); benda.forEach((m) => G.S0.remove(m)); f.pose({ nama: 'intip' }); f.ek = 'biasa'; await jeda(0.4); return; }
-    J.siagaA++; G.simpan(); const q = kawal.reduce((a, b) => (b.p.curiga > a.p.curiga ? b : a)); q.t.e.textContent = '!'; q.o.ek = 'marah'; f.ek = 'takut'; f.pose({ hx: -0.15, ax: -0.9, bx: -0.9 }, 18); G.bunyi('alarm'); G.goyang(0.2); await jeda(0.4); G.AKTOR.jaga = q.o; const n = Math.min(2, J.siagaA - 1); await kata('jaga', ['Ada yang bergerak di balok atap!', 'Tikusnya pakai jubah!', 'Lagi?! Ambil tangga!'][n], ['Something moved on the beams!', 'The rat is wearing a cloak!', 'Again?! Fetch a ladder!'][n], { ek: 'marah' }); delete G.AKTOR.jaga; await G.gelap(true); beres();
+    J.siagaA++; G.simpan(); const q = kawal.reduce((a, b) => (b.p.curiga > a.p.curiga ? b : a)); q.t.e.textContent = '!'; q.o.ek = 'marah'; f.ek = 'takut'; f.pose({ hx: -0.15, ax: -0.9, bx: -0.9 }, 18); G.bunyi('alarm'); G.goyang(0.2); await jeda(0.4); G.AKTOR.jaga = q.o; const n = Math.min(2, J.siagaA - 1); await kata('jaga', ['Ada yang bergerak di balok atap!', 'Tikusnya pakai jubah!', 'Lagi?! Ambil tangga!'][n], ['Something moved on the beams!', 'The rat is wearing a cloak!', 'Again?! Fetch a ladder!'][n], { ek: 'marah' }); delete G.AKTOR.jaga; await G.gelap(true, 'lentera'); beres();
     if (J.siagaA === 1) await ket(B('Ketahuan', 'Spotted'), [B('Kamu menyelinap keluar lewat genting dan mencoba lagi dari tempat terakhir.', 'You slip out through the tiles and try again from the last safe place.'), B('<b>Lingkaran hijau</b>: diam di situ sampai cahayanya lewat.', '<b>Green rings</b>: stand still there until the light has passed.'), B('<b>Lempar koin</b>: cahaya terdekat pergi ke arah bunyinya.', '<b>Toss coin</b>: the nearest light goes to the sound.')]);
   }
 }

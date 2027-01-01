@@ -1,10 +1,10 @@
 // Dua bagian main di malam hari: menyalakan lentera kabut (Finn bab 1, aturan: suluh.js) dan mencuri kunci di dermaga besar (Finn bab 2, aturan: susup.js).
-import * as G from './app.js?v=17';
-import * as S from './susup.js?v=17';
-import * as SL from './suluh.js?v=17';
-import { F, W, setKabut, orang, pergi, monster, hadap, kamDua, siap, kata, jeda } from './panggung.js?v=17';
-import { T, pendarT, KOTA } from './mesin.js?v=17'; import { B } from '../juragan-3d/bahasa.js?v=17';
-import { bubar, ket, menyusup, lenteraBaru, bawaLentera } from './cerita2.js?v=17';
+import * as G from './app.js?v=18';
+import * as S from './susup.js?v=18';
+import * as SL from './suluh.js?v=18';
+import { F, W, setKabut, orang, pergi, monster, hadap, kamDua, siap, kata, jeda } from './panggung.js?v=18';
+import { T, pendarT, KOTA } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
+import { bubar, ket, menyusup, lenteraBaru, bawaLentera } from './cerita2.js?v=18';
 const balok = (w, h, d, m, x, y, z, a = 0) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(x, y, z); q.rotation.y = a; q.castShadow = q.receiveShadow = true; return q; };
 
 // ---------- lentera kabut ----------

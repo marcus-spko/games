@@ -12,7 +12,7 @@ Diperbarui 27 Des 2026.
 | Jamu Run Level 11 "Naga Lapar" (uji) | `lab/jamu-ladang/` | Halaman uji, belum ditautkan. Dibuat `tools/jamu-ladang.py`; gambar `naga.py darat` + `kemas_ladang.py --darat` |
 | Jamu Run Level 12 "Keris Cakil" (uji) | `lab/jamu-cakil/` | Halaman uji, belum ditautkan. `app.js` dan `index.html` dibuat `tools/jamu-cakil.py` dari `lab/jamu-naga/`; gambar `cakil.py` + `kemas_cakil.py` |
 | Jamu Run Level 13 "Malam Badai" (uji) | `lab/jamu-badai/` | Halaman uji, belum ditautkan. `app.js` dan `index.html` dibuat `tools/jamu-badai.py` dari `lab/jamu-cakil/`; gambar `kalong.py` + `kemas_badai.py` |
-| The Silent Gong (RPG, 1 pemain) | `lab/silent-gong/` | Uji 16, belum di beranda. Buku tokoh: `lab/gong/`. Halaman uji sorot lentera: `lab/gong-sorot/` |
+| The Silent Gong (RPG, 1 pemain) | `lab/silent-gong/` | Uji 17, belum di beranda. Buku tokoh: `lab/gong/`. Halaman uji sorot lentera: `lab/gong-sorot/` |
 | Juragan Klinik 3D (1–4 pemain) | `lab/juragan-3d/` | Versi utama di beranda. Versi lama untuk 5–6 pemain dan statistik grup: `juragan-klinik/` |
 | Benteng Samurai (lawan bot tanpa internet, atau 1 lawan 1 online; 3D) | `benteng-samurai/` | Prototipe v0.3.1. Berikutnya: mode 4 pemain dan peningkatan gambar |
 | Warung Makan Oma (1 pemain, tanpa internet) | `warung-oma/` | Prototipe v0.3 |
