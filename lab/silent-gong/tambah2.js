@@ -1,12 +1,12 @@
 // Finn bab 2, tambahan uji 16: mengejar pengintai di atap, pertarungan di dermaga, kotak musik di lantai dua, dan lampu kantor yang kehabisan minyak. Dipakai cerita2.js dan tengah2.js.
-import * as G from './app.js?v=18';
-import * as SL from './suluh.js?v=18';
-import * as ND from './nada.js?v=18';
-import { F, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=18';
-import { bubar, ket } from './cerita2.js?v=18';
-import { kejar } from './aksi.js?v=18';
-import { tiang, bawaApi, kabutKecil } from './malam.js?v=18';
-import { T, KOTA } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
+import * as G from './app.js?v=19';
+import * as SL from './suluh.js?v=19';
+import * as ND from './nada.js?v=19';
+import { F, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=19';
+import { bubar, ket } from './cerita2.js?v=19';
+import { kejar } from './aksi.js?v=19';
+import { tiang, bawaApi, kabutKecil } from './malam.js?v=19';
+import { T, KOTA } from './mesin.js?v=19'; import { B } from '../juragan-3d/bahasa.js?v=19';
 const M = 'bram', PNG = { nama: 'Pengintai', kam: null };
 
 // ---------- pengintai di atas genting ----------

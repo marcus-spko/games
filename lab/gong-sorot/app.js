@@ -6,7 +6,7 @@ buka(`<h2>Menyiapkan ${TEMPAT.toLowerCase()}…</h2><p>Adegan sebelum menyusup d
 const bar = document.createElement('div'); bar.id = 'sr'; bar.className = 'sembunyi'; bar.innerHTML = `<div class="g"><button id="s0" aria-pressed="false">Tanpa</button><button id="s1" aria-pressed="true">Dengan</button></div><div id="sf" aria-label="fps">–</div><button id="su">Ukur fps</button><button id="sm">Hemat 0</button><button id="st">${UJI.sel ? 'Ke dermaga' : 'Ke sel'}</button>`; $('#ui').append(bar);
 
 // Nomor versi modul dibaca dari game utama supaya halaman ini memakai modul yang sama persis.
-window.__versi = (await (await fetch('app.js?v=18')).text()).match(/dunia\.js\?v=(\d+)/)[1];
+window.__versi = (await (await fetch('app.js?v=19')).text()).match(/dunia\.js\?v=(\d+)/)[1];
 const S = await import('../silent-gong/susup.js?v=' + window.__versi);
 while (!window.__sg || $('#muat')) await tidur(80);
 await import('./pemain.js');

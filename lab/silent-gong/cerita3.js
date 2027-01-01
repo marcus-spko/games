@@ -1,9 +1,9 @@
 // Bab 3, "Sidang": pagi sesudah kantor pelabuhan. Mencari bukti di halaman balai kota yang bertingkat, menyusup di balok atap, mematahkan kebohongan saksi dari atas, lalu The Warden. Tiap bagian bisa dimulai sendiri.
-import * as G from './app.js?v=18';
-import * as AT from './atap.js?v=18';
-import { KESAKSIAN, SABAR, periksa, GARIS, CATATAN } from './sidang.js?v=18';
-import { bukaKunci } from './cerita2.js?v=18'; import { tahanGagal } from './awal1.js?v=18'; import { kembalikanPedang, gentingTerbuka } from './tambah3.js?v=18'; import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=18';
-import { T, lantaiKe } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
+import * as G from './app.js?v=19';
+import * as AT from './atap.js?v=19';
+import { KESAKSIAN, SABAR, periksa, GARIS, CATATAN } from './sidang.js?v=19';
+import { bukaKunci } from './cerita2.js?v=19'; import { tahanGagal } from './awal1.js?v=19'; import { kembalikanPedang, gentingTerbuka } from './tambah3.js?v=19'; import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=19';
+import { T, lantaiKe } from './mesin.js?v=19'; import { B } from '../juragan-3d/bahasa.js?v=19';
 const M = 'bram', R = 'rowan', L = 'lyra', P = 'sipir', TA = 3.5, V3 = (x, y, z) => new T.Vector3(x, y, z);
 const bubar = (...sisa) => { for (const k of Object.keys(G.AKTOR)) if (!sisa.includes(k)) pergi(k); };
 const ket = (h2, p, tb = B('Mengerti', 'Got it')) => G.lembar(`<h2>${h2}</h2>${p.map((q) => `<p>${q}</p>`).join('')}<div class="br"><button class="tb utama" data-k="x">${tb}</button></div>`);

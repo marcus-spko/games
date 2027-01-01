@@ -1,10 +1,10 @@
 // Finn bab 3, tambahan uji 16: mengembalikan pedang dan kunci sebelum penjaga sadar, lalu kembali ke balok atap di bawah genting yang sudah dibuka. Dipakai cerita3.js.
-import * as G from './app.js?v=18';
-import * as S from './susup.js?v=18';
-import * as AT from './atap.js?v=18';
-import { F, orang, kata, jeda } from './panggung.js?v=18';
-import { menyusup, ket } from './cerita2.js?v=18';
-import { T } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
+import * as G from './app.js?v=19';
+import * as S from './susup.js?v=19';
+import * as AT from './atap.js?v=19';
+import { F, orang, kata, jeda } from './panggung.js?v=19';
+import { menyusup, ket } from './cerita2.js?v=19';
+import { T } from './mesin.js?v=19'; import { B } from '../juragan-3d/bahasa.js?v=19';
 const TA = 3.5;
 
 export async function kembalikanPedang(rak, g) {

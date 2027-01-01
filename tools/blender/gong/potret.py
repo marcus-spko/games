@@ -8,12 +8,13 @@ JS = """async([j,ek,mu])=>{const g=__sg,T=g.M3.T,R=g.M3.R,S=g.S;await g.butuh(j)
 film = lambda x: np.clip((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0, 1)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': 400, 'height': 300}); pg.goto('http://localhost:8765/games/lab/silent-gong/?dpr=1&uji=1'); pg.wait_for_function("window.__sg&&!document.querySelector('#muat')", timeout=200000); pg.evaluate("__sg.henti()")
-    for j, E in [(j, ('biasa', 'tekad', 'takut', 'senang', 'marah', 'heran')) for j in ('finn', 'wren', 'rowan', 'kapten', 'nan', 'pip', 'bram', 'jaga', 'lyra')] + [('ringer', ('',)), ('sipir', ('',))]:
+    for j, E in [(j, ('biasa', 'tekad', 'takut', 'senang', 'marah', 'heran')) for j in ('finn', 'wren', 'rowan', 'kapten', 'nan', 'pip', 'bram', 'jaga', 'lyra', 'finn_shade', 'finn_trickster')] + [('ringer', ('',)), ('sipir', ('',))]:
         if os.sys.argv[1:] and j not in os.sys.argv[1:]: continue
-        L = []
+        L = []; jj = j.split('_')[0] # finn_shade = Finn dengan baju job
+        if jj == 'finn': pg.evaluate("(k) => __sg.gantiBaju(k)", j[5:])
         for ek in E:
             for mu in range(4 if ek else 1): # mulut tutup, setengah, terbuka, kedip
-                a = np.frombuffer(base64.b64decode(pg.evaluate(JS, [j, ek, mu])), np.float32).reshape(N, N, 4)[::-1]; al = np.clip(a[..., 3:], 0, 1); c = a[..., :3] / np.maximum(al, .02); c = film(c * 1.05); l = (c * [.3, .59, .11]).sum(2, keepdims=True); c = np.clip(l + (c - l) * 1.06, 0, 1) ** (1 / 2.2); q = np.dstack([c[..., ::-1], al]); L.append(cv2.resize((q * 255 + .5).astype(np.uint8), (256, 256), interpolation=cv2.INTER_AREA))
+                a = np.frombuffer(base64.b64decode(pg.evaluate(JS, [jj, ek, mu])), np.float32).reshape(N, N, 4)[::-1]; al = np.clip(a[..., 3:], 0, 1); c = a[..., :3] / np.maximum(al, .02); c = film(c * 1.05); l = (c * [.3, .59, .11]).sum(2, keepdims=True); c = np.clip(l + (c - l) * 1.06, 0, 1) ** (1 / 2.2); q = np.dstack([c[..., ::-1], al]); L.append(cv2.resize((q * 255 + .5).astype(np.uint8), (256, 256), interpolation=cv2.INTER_AREA))
             if ek in ('', 'tekad'): cv2.imwrite(f"{O}/{j}{'_' + ek if ek else ''}.webp", L[-4 if mu else 0], [cv2.IMWRITE_WEBP_QUALITY, 88]) # kartu pertarungan memakai wajah tekad
         if len(L) == 24: cv2.imwrite(f"{O}/{j}.webp", np.vstack([np.hstack(L[k * 4:k * 4 + 4]) for k in range(6)]), [cv2.IMWRITE_WEBP_QUALITY, 86]) # satu lembar: 6 ekspresi ke bawah, 4 keadaan ke samping
         print(j, flush=True)

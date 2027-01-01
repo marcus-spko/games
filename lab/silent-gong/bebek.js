@@ -1,7 +1,7 @@
 // Sersan, bebek yang mengikuti Rowan (Finn bab 1). Dibentuk langsung di kode: badan, leher, kepala, paruh, kaki.
-import * as G from './app.js?v=18';
-import { T } from './mesin.js?v=18';
-import { tinggi } from './dunia.js?v=18';
+import * as G from './app.js?v=19';
+import { T } from './mesin.js?v=19';
+import { tinggi } from './dunia.js?v=19';
 const bh = (c, k = 0.85) => new T.MeshStandardMaterial({ color: c, roughness: k }), PUTIH = bh('#d9d2c0'), COKELAT = bh('#7a6248'), PARUH = bh('#d98a24', 0.5), HITAM = bh('#14100c', 0.25);
 export function bebek(x, z, a = 0) {
   const o = new T.Group(), b = new T.Group(), bola = (r, s, p, m, ke = b) => { const q = new T.Mesh(new T.SphereGeometry(r, 18, 12), m); q.scale.set(...s); q.position.set(...p); q.castShadow = true; ke.add(q); return q; };

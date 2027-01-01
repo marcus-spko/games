@@ -1,10 +1,10 @@
 // Bab 2, "Buku Besar": siang sampai subuh sesudah malam gong bisu. Finn mencari bukti di kantor pelabuhan bersama Bram, kawan lama yang dulu ia tinggalkan. Tiap bagian bisa dimulai sendiri.
-import * as G from './app.js?v=18';
-import * as S from './susup.js?v=18';
-import { jalur, bolehInjak } from './dunia.js?v=18';
-import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=18';
-import { T } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
-import { pasangJejak, copet, lantaiDua } from './tengah2.js?v=18'; import { kejar } from './aksi.js?v=18'; import { curiKunci } from './malam.js?v=18'; import { kejarPengintai, kabutDermaga, lampuKantor } from './tambah2.js?v=18';
+import * as G from './app.js?v=19';
+import * as S from './susup.js?v=19';
+import { jalur, bolehInjak } from './dunia.js?v=19';
+import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, laga, kata, jeda } from './panggung.js?v=19';
+import { T } from './mesin.js?v=19'; import { B } from '../juragan-3d/bahasa.js?v=19';
+import { pasangJejak, copet, lantaiDua } from './tengah2.js?v=19'; import { kejar } from './aksi.js?v=19'; import { curiKunci } from './malam.js?v=19'; import { kejarPengintai, kabutDermaga, lampuKantor } from './tambah2.js?v=19';
 const M = 'bram', OZ = 0.7; // OZ = medan pertarungan di kamar Harrow digeser ke depan meja
 export const bubar = (...sisa) => { for (const k of Object.keys(G.AKTOR)) if (!sisa.includes(k)) pergi(k); };
 const berdua = (x, z = 0, a = 1.4) => { const f = orang(F, x, z, a), b = orang(M, x - 1.5, z - 0.5, a); G.R.lead = f; G.R.teman = b; G.kamJelajah(x, z, true); return [f, b]; };
