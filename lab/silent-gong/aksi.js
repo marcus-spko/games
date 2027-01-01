@@ -1,9 +1,9 @@
 // Dua cara main yang dipakai di beberapa bab: berlari di atap kota (aturan: kejar.js) dan "tahan dan lepas" (aturan: intai.js).
-import * as G from './app.js?v=17';
-import * as KJ from './kejar.js?v=17';
-import * as IT from './intai.js?v=17';
-import { aturLintas } from './dunia.js?v=17';
-import { T, panahBaru } from './mesin.js?v=17'; import { B } from '../juragan-3d/bahasa.js?v=17';
+import * as G from './app.js?v=18';
+import * as KJ from './kejar.js?v=18';
+import * as IT from './intai.js?v=18';
+import { aturLintas } from './dunia.js?v=18';
+import { T, panahBaru } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
 const $ = (q) => document.querySelector(q);
 // menjalankan f(dt) tiap bingkai sampai f mengembalikan nilai
 export const tiapBingkai = (f) => new Promise((r) => { let l = G.jamKini(); const k = { t: 0, d: 1e9, r: () => {}, f: () => { const j = G.jamKini(), dt = Math.min(0.05, j - l); l = j; if (dt <= 0) return; const h = f(dt); if (h) { k.f = null; k.t = 1; k.d = 1e-9; r(h); } } }; G.an.push(k); });

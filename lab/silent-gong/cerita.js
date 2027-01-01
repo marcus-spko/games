@@ -1,9 +1,9 @@
 // Cerita uji main: satu malam di Port Saffron. Tiap bagian bisa dimulai sendiri, jadi simpanan cukup mencatat nomor bagiannya.
-import * as G from './app.js?v=17';
-import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, siap, kotakB, laga, liar, kata, jeda } from './panggung.js?v=17';
-import { bab2, bubar } from './cerita2.js?v=17';
-import { bab3 } from './cerita3.js?v=17';
-import { siang, menara, atapKota } from './awal1.js?v=17'; import { lenteraKabut, pasangLentera, buangLentera } from './malam.js?v=17';
+import * as G from './app.js?v=18';
+import { F, W, C, setKabut, orang, pergi, monster, hadap, kamDua, siap, kotakB, laga, liar, kata, jeda } from './panggung.js?v=18';
+import { bab2, bubar } from './cerita2.js?v=18';
+import { bab3 } from './cerita3.js?v=18';
+import { siang, menara, atapKota } from './awal1.js?v=18'; import { lenteraKabut, pasangLentera, buangLentera } from './malam.js?v=18';
 
 const BAGIAN = [
   // 0 ─ tawaran dan persiapan · 1 ─ menara gong · 2 ─ kejar-kejaran di atap (awal1.js)
@@ -95,7 +95,7 @@ const BAGIAN = [
   },
   // 9 ─ penutup
   async (awal) => {
-    await G.butuh(F, W, 'rowan', C); if (awal) { await G.waktuAwal('malam'); siap(26); } await G.gelap(true); buangLentera(); setKabut(0.30, 0.1); await G.waktuAwal('subuh'); const f = orang(F, -10.6, 1.5, -2.2), w = orang(W, -9.4, 1.8, -2.2); const r = orang('rowan', -19.0, -0.2, 1.5), k = orang(C, -20.9, -0.2, 1.5); r.pose({ ax: -0.55, az: -0.6, bx: -0.55, bz: -0.6, hx: 0.2 }); G.kamera([-12.8, 0.95, 0.4], [-13.1, 2.7, 9.2], 2, true); await jeda(0.3); await G.gelap(false); G.MS.putar('jelajah');
+    await G.butuh(F, W, 'rowan', C); if (awal) { await G.waktuAwal('malam'); siap(26); } await G.gelap(true, 'kabut', 'subuh'); buangLentera(); setKabut(0.30, 0.1); await G.waktuAwal('subuh'); const f = orang(F, -10.6, 1.5, -2.2), w = orang(W, -9.4, 1.8, -2.2); const r = orang('rowan', -19.0, -0.2, 1.5), k = orang(C, -20.9, -0.2, 1.5); r.pose({ ax: -0.55, az: -0.6, bx: -0.55, bz: -0.6, hx: 0.2 }); G.kamera([-12.8, 0.95, 0.4], [-13.1, 2.7, 9.2], 2, true); await jeda(0.3); await G.gelap(false); G.MS.putar('jelajah');
     await kata(null, 'Menjelang pagi.', 'Close to dawn.'); G.jalanKe(k, -16.2, -0.2, 1.9); await G.jalanKe(r, -14.2, -0.2, 1.9); hadap('rowan', F); r.pose({ ax: -0.55, az: -0.6, bx: -0.55, bz: -0.6 }); k.arahT = 1.4;
     await kata(C, 'Rowan, ksatria penjaga menara. Tertidur saat bertugas. Kota ini hampir hilang karenanya.', 'Rowan, knight of the tower watch. Asleep at his post. The city was nearly lost for it.', { ek: 'tekad' });
     await kata('rowan', 'Aku tidak pernah meninggalkan pos itu. Dan aku tidak tidur. Ada yang memanggil namaku… dari dalam gong.', 'I never left my post. And I did not sleep. Something called my name… from inside the gong.', { ek: 'tekad' }); await G.bukti('nama'); await kata('rowan', 'Dan ada yang datang ke kakiku siang itu, bertanya apakah aku pernah tertidur.', 'And someone came to me that noon, and asked if I ever fall asleep.', { ek: 'sakit', kam: ['wajah', F] }); G.AKTOR[F].ek = 'takut'; await kata(C, 'Siapa?', 'Who?', { ek: 'heran', kam: ['wajah', 'rowan'] }); await kata('rowan', '…Seorang teman. Ia tidak ada hubungannya.', '…A friend. He has nothing to do with this.', { ek: 'tekad', kam: ['wajah', F] });

@@ -1,10 +1,10 @@
 // Finn bab 3, tambahan uji 16: mengembalikan pedang dan kunci sebelum penjaga sadar, lalu kembali ke balok atap di bawah genting yang sudah dibuka. Dipakai cerita3.js.
-import * as G from './app.js?v=17';
-import * as S from './susup.js?v=17';
-import * as AT from './atap.js?v=17';
-import { F, orang, kata, jeda } from './panggung.js?v=17';
-import { menyusup, ket } from './cerita2.js?v=17';
-import { T } from './mesin.js?v=17'; import { B } from '../juragan-3d/bahasa.js?v=17';
+import * as G from './app.js?v=18';
+import * as S from './susup.js?v=18';
+import * as AT from './atap.js?v=18';
+import { F, orang, kata, jeda } from './panggung.js?v=18';
+import { menyusup, ket } from './cerita2.js?v=18';
+import { T } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
 const TA = 3.5;
 
 export async function kembalikanPedang(rak, g) {
@@ -21,7 +21,7 @@ export async function gentingTerbuka(f, bahanSorot, bahanBatang, letak, bungkuk)
     const s = AT.lubangBaru(J.sulit, coba >= 3); letak(f, mulai[0], TA, mulai[1], 1.2); G.R.lead = f; G.R.teman = null; f.pose(bungkuk, 8); f.ek = 'tekad'; G.V.lubang = { s, mulai: () => mulai }; const cg = G.tanda('curiga', '?', () => (s.curiga > 0.02 ? [f.akar.position.x, TA + 1.75, f.akar.position.z] : null)); G.kamJelajah(...mulai, true); if (!coba) G.MS.putar('menyusup'); await G.gelap(false);
     if (!coba) await ket(B('Genting terbuka', 'Open roof'), [B('Mereka membuka genting untuk mencarimu. Sekarang matahari masuk lewat lubangnya.', 'They took up the tiles to look for you. Now the sun comes in through the holes.'), B('<b>Cahaya hilang timbul bersama awan.</b> Lewat saat gelap. Kalau kau kena cahaya, bayanganmu jatuh ke lantai sidang.', '<b>The light comes and goes with the clouds.</b> Cross while it is dark. If it hits you, your shadow falls on the courtroom floor.')], B('Mulai', 'Start'));
     const h = await G.jelajah({ laju: AT.LAJU, npc: [], tuju: () => (mulai === AT.SINGGAH ? AT.AKHIR : AT.SINGGAH), teks: B('Kembali ke atas mimbar saksi', 'Get back above the witness stand'), ket: B('Lewati lubang genting saat awan lewat', 'Cross the holes while a cloud passes'), tiap: (dt) => { const p = f.akar.position, aman = Math.hypot(p.x - mulai[0], p.z - mulai[1]) < 0.45, k = AT.langkahL(s, p.x, p.z, dt); if (aman) s.curiga = 0; s.L.forEach((l, i) => { const q = L[i], v = l.k > 0 ? l.k : -l.k * 0.22; q.s.visible = v > 0.01; q.b.visible = l.k > 0.02; q.s.material.uniforms.uC.value = l.k > 0.5 && Math.hypot(l.x - p.x, l.z - p.z) < AT.JARI_L ? 0.4 + s.curiga * 0.6 : 0; q.s.scale.setScalar(AT.JARI_L * (l.k > 0 ? 0.75 + 0.25 * l.k : 0.75)); }); cg.e.textContent = s.curiga >= 1 ? '!' : '?'; cg.e.style.setProperty('--n', s.curiga.toFixed(2)); if (mulai !== AT.SINGGAH && Math.hypot(p.x - AT.SINGGAH[0], p.z - AT.SINGGAH[1]) < 0.6) { mulai = AT.SINGGAH; G.bunyi('tepat', 3); } return k && !aman ? 'ketahuan' : 0; }, picu: (x, z) => mulai === AT.SINGGAH && Math.hypot(x - AT.AKHIR[0], z - AT.AKHIR[1]) < 0.55 });
-    cg.hapus(); G.V.lubang = null; if (h !== 'ketahuan') break; J.siagaL = (J.siagaL || 0) + 1; coba++; f.ek = 'takut'; f.pose({ hx: -0.15, ax: -0.9, bx: -0.9 }, 18); G.bunyi('alarm'); await jeda(0.4); const j = orang('jaga', 24.0, 1.4, 0.6); j.ek = 'heran'; G.kamera([24.2, 2.0, 1.0], [22.6, 1.9, 7.4], 3, true); await kata('jaga', ...[['Bayangan itu… punya syal?', 'That shadow… is it wearing a scarf?'], ['Burung. Burung yang besar sekali.', 'A bird. A very big bird.'], ['Aku tidak lihat apa-apa. Aku lelah.', 'I saw nothing. I am tired.']][Math.min(2, coba - 1)], { ek: 'heran', kam: null }); await G.gelap(true); G.keluar(G.AKTOR.jaga); delete G.AKTOR.jaga;
+    cg.hapus(); G.V.lubang = null; if (h !== 'ketahuan') break; J.siagaL = (J.siagaL || 0) + 1; coba++; f.ek = 'takut'; f.pose({ hx: -0.15, ax: -0.9, bx: -0.9 }, 18); G.bunyi('alarm'); await jeda(0.4); const j = orang('jaga', 24.0, 1.4, 0.6); j.ek = 'heran'; G.kamera([24.2, 2.0, 1.0], [22.6, 1.9, 7.4], 3, true); await kata('jaga', ...[['Bayangan itu… punya syal?', 'That shadow… is it wearing a scarf?'], ['Burung. Burung yang besar sekali.', 'A bird. A very big bird.'], ['Aku tidak lihat apa-apa. Aku lelah.', 'I saw nothing. I am tired.']][Math.min(2, coba - 1)], { ek: 'heran', kam: null }); G.kamJelajah(f.akar.position.x, f.akar.position.z, true); await G.gelap(true, 'lentera'); G.keluar(G.AKTOR.jaga); delete G.AKTOR.jaga;
   }
   buang(); J.genting3 = 1; f.pose({ nama: 'intip' }); f.ek = 'biasa'; await G.dapatExp(G.A.EXP.sinar, B('genting terbuka', 'the open roof')); G.simpan(); await G.gelap(true);
 }

@@ -1,11 +1,11 @@
 // Finn bab 1, bagian awal: tawaran di siang hari, persiapan, menara gong saat senja, lalu kejar-kejaran di atap. Dipakai cerita.js.
-import * as G from './app.js?v=17';
-import { bubar, ket } from './cerita2.js?v=17';
-import { F, W, setKabut, orang, pergi, hadap, kamDua, kata, jeda } from './panggung.js?v=17';
-import { kejar, tahanLepas } from './aksi.js?v=17';
-import { bebek } from './bebek.js?v=17';
-import { deritG } from './dunia.js?v=17';
-import { T } from './mesin.js?v=17'; import { B } from '../juragan-3d/bahasa.js?v=17';
+import * as G from './app.js?v=18';
+import { bubar, ket } from './cerita2.js?v=18';
+import { F, W, setKabut, orang, pergi, hadap, kamDua, kata, jeda } from './panggung.js?v=18';
+import { kejar, tahanLepas } from './aksi.js?v=18';
+import { bebek } from './bebek.js?v=18';
+import { deritG } from './dunia.js?v=18';
+import { T } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
 const R_ = 'rowan', X = 'anon', penjaga = (x, z, a) => { const o = G.masuk(new G.Sosok('jaga')); o.taruh(x, z, a); return o; }, dari = async (o, ...isi) => { G.AKTOR.jaga = o; await kata('jaga', ...isi); delete G.AKTOR.jaga; };
 
 // ---------- 0: pembuka, tawaran, persiapan ----------
@@ -52,7 +52,7 @@ export async function siang() {
     { x: -15.0, z: 1.8, sosok: jp, nama: B('Penjaga', 'Guard'), t: 1.72, rute: [[-17.8, 1.9], [-13.4, 1.6]], gumam: B('Sembilan tahun Rowan tidak pernah terlambat memukul gong…', 'Nine years, and Rowan has never once struck that gong late…'), aksi: async () => { await dari(jp, 'Penjaga menara? Orang itu tidak pernah tidur. Aku pernah bertaruh soal itu, dan aku kalah.', 'The tower guard? That man never sleeps. I made a bet on it once, and I lost.'); } },
   ];
   let t0 = ''; await G.jelajah({ npc, tuju: () => (!J.siap.kait ? [10.7, -1.75, 1.6] : !J.siap.pip ? [-10.2, 1.6] : [-28.4, -0.8]), tunjuk: J.siap.kait || J.siap.pip || J.siap.rowan ? null : [-31.0, 0, B('Menara Gong', 'The Gong Tower')], teks: ' ', tiap: () => { const n = tl().length, t = B(`Bersiap untuk malam ini (kurang ${n})`, `Get ready for tonight (${n} left)`); if (n && t !== t0) { t0 = t; G.tulisTujuan(t, B('Urutannya bebas: halaman gudang, Pip di pasar, menara', 'In any order: the warehouse yard, Pip in the market, the tower')); } return n ? 0 : 1; } });
-  await kata(F, '(Masuk, keluar, dan orang di dalamnya. Tinggal menunggu matahari.)', '(The way in, the way out, and the man inside. Now I only wait for the sun.)', { ek: 'tekad' }); await G.gelap(true); G.keluar(jb); G.keluar(jp); G.S0.remove(kt); sr.buang(); for (const k of ['nan', 'pip', R_]) pergi(k);
+  await kata(F, '(Masuk, keluar, dan orang di dalamnya. Tinggal menunggu matahari.)', '(The way in, the way out, and the man inside. Now I only wait for the sun.)', { ek: 'tekad' }); await G.gelap(true, 'kabut', 'sore'); G.keluar(jb); G.keluar(jp); G.S0.remove(kt); sr.buang(); for (const k of ['nan', 'pip', R_]) pergi(k);
 }
 // mengulang "tahan dan lepas" sampai berhasil
 export async function tahanGagal({ kam, gagal, ...o }) { let n = 0; for (;;) { if (kam) G.kamera(kam[0], kam[1], 3, !n); const h = await tahanLepas({ ...o, bantu: n }); if (h === 'berhasil') return n; G.bunyi('alarm'); G.J.lepasG = (G.J.lepasG || 0) + 1; G.AKTOR[F].ek = 'takut'; await gagal?.(n); G.AKTOR[F].ek = 'tekad'; n++; } }

@@ -1,10 +1,10 @@
 // Finn bab 2, bagian tambahan: mencari jejak di pasar pada siang hari, dan lantai dua kantor Harrow pada malam hari. Dipakai cerita2.js.
-import * as G from './app.js?v=17';
-import { F, C, setKabut, orang, pergi, hadap, kata, jeda } from './panggung.js?v=17';
-import { bubar, ket } from './cerita2.js?v=17';
-import { tahanGagal } from './awal1.js?v=17';
-import { JEJAK, PALSU, MALAM_, POLA } from './petunjuk2.js?v=17';
-import { pasangKotak, buangKotak, kotakMusik } from './tambah2.js?v=17'; import { T } from './mesin.js?v=17'; import { B } from '../juragan-3d/bahasa.js?v=17';
+import * as G from './app.js?v=18';
+import { F, C, setKabut, orang, pergi, hadap, kata, jeda } from './panggung.js?v=18';
+import { bubar, ket } from './cerita2.js?v=18';
+import { tahanGagal } from './awal1.js?v=18';
+import { JEJAK, PALSU, MALAM_, POLA } from './petunjuk2.js?v=18';
+import { pasangKotak, buangKotak, kotakMusik } from './tambah2.js?v=18'; import { T } from './mesin.js?v=18'; import { B } from '../juragan-3d/bahasa.js?v=18';
 const lantaiCakram = (warna, r) => { const m = new T.Mesh(new T.CircleGeometry(r, 18).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: warna, roughness: 0.25, transparent: true, opacity: 0, depthWrite: false })); m.renderOrder = 3; m.position.y = 0.022; return m; };
 
 // ---------- tetesan lilin: terlihat hanya dari dekat, dan ada dua jejak lain yang menyesatkan ----------
